@@ -201,7 +201,8 @@ class RoomToolsSheet extends StatelessWidget {
                       builder: (_) => RoomMusicSheet(
                         room: room,
                         currentUserId: appState.currentUser.id,
-                        canManageMusic: room.creatorUid == appState.currentUser.id,
+                        canManageMusic: room.creatorUid == appState.currentUser.id ||
+                            room.hostId == appState.currentUser.id,
                         musicService: appState.roomMusicService,
                       ),
                     );
