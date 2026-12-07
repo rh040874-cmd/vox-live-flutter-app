@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import '../models/agency_model.dart';
 import 'local_cache_service.dart';
@@ -171,32 +172,39 @@ class AgencyService {
       throw ArgumentError('agencyId, agencyName, and ownerUserId are required.');
     }
 
-    final normalizedRate =
-        (commissionRate > 1.0 ? commissionRate / 100.0 : commissionRate)
-            .clamp(0.0, 0.9);
-    final now = DateTime.now();
+    final callerUid = FirebaseAuth.instance.currentUser?.uid;
+    if (callerUid == null || callerUid != cleanOwnerId) {
+      throw StateError('The signed-in account must own the agency being created.');
+    }
 
-    final agencyRef = _firestore.collection('agencies').doc(cleanAgencyId);
-    await agencyRef.set(<String, dynamic>{
+    final normalizedRate =
+        commissionRate > 1.0 ? commissionRate / 100.0 : commissionRate;
+    if (!normalizedRate.isFinite || normalizedRate < 0.05 || normalizedRate > 0.5) {
+      throw ArgumentError('Agency commission rate must be between 5% and 50%.');
+    }
+
+    // Agency creation and verified owner-profile linking are committed by the
+    // trusted Worker in one transaction; client rules keep agency fields read-only.
+    final payload = await _backendApi.post('/v1/agency/create', <String, dynamic>{
       'agencyId': cleanAgencyId,
       'agencyName': cleanName,
-      'ownerUserId': cleanOwnerId,
       'commissionRate': normalizedRate,
-      'totalHosts': 0,
-      'accumulatedRevenue': 0,
-      'totalDiamondsVolume': 0,
-      'status': 'active',
-      'createdAt': FieldValue.serverTimestamp(),
-      'updatedAt': FieldValue.serverTimestamp(),
     });
+    if (payload['success'] != true ||
+        (payload['agencyId'] ?? '').toString() != cleanAgencyId) {
+      throw StateError('The room server did not confirm agency creation.');
+    }
 
     final created = AgencyModel(
       agencyId: cleanAgencyId,
-      agencyName: cleanName,
-      ownerUserId: cleanOwnerId,
-      commissionRate: normalizedRate,
-      totalHosts: 0,
-      createdAt: now,
+      agencyName: (payload['agencyName'] ?? cleanName).toString(),
+      ownerUserId: (payload['ownerUserId'] ?? callerUid).toString(),
+      commissionRate: (payload['commissionRate'] as num?)?.toDouble() ?? normalizedRate,
+      totalHosts: (payload['totalHosts'] as num?)?.toInt() ?? 0,
+      accumulatedRevenue: (payload['accumulatedRevenue'] as num?)?.toInt() ?? 0,
+      totalDiamondsVolume: (payload['totalDiamondsVolume'] as num?)?.toInt() ?? 0,
+      status: (payload['status'] ?? 'active').toString(),
+      createdAt: DateTime.now(),
     );
     await _cacheService.cacheAgencySummary(created);
     return created;
