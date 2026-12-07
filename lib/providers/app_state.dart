@@ -1340,10 +1340,22 @@ class AppState extends ChangeNotifier {
         member.uid != _currentUser.id &&
         member.role != 'host'
       ).toList();
-      if (candidates.isNotEmpty) {
+
+      // If the member stream has not populated yet, use current occupied seats
+      // as a fallback list of room participants.
+      String? successorUid = candidates.isNotEmpty ? candidates.first.uid : null;
+      successorUid ??= room.seats
+          .where((seat) =>
+              seat.seatIndex != 0 &&
+              seat.occupant != null &&
+              seat.occupant!.id != _currentUser.id)
+          .map((seat) => seat.occupant!.id)
+          .firstOrNull;
+
+      if (successorUid != null && successorUid.isNotEmpty) {
         try {
           await transferRoomHost(
-            newHostUid: candidates.first.uid,
+            newHostUid: successorUid,
             reason: 'Current host left; transfer host role automatically.',
           );
         } catch (error) {
