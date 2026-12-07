@@ -359,9 +359,31 @@ class RoomService {
   Future<RoomModel?> fetchRoomOnce(String roomId) async {
     final cleanRoomId = roomId.trim();
     if (cleanRoomId.isEmpty) return null;
-    final snapshot = await _firestore.collection('rooms').doc(cleanRoomId).get();
-    if (!snapshot.exists || snapshot.data() == null) return null;
-    return RoomModel.fromMap(snapshot.id, snapshot.data()!);
+    final roomRef = _firestore.collection('rooms').doc(cleanRoomId);
+    final roomSnapshot = await roomRef.get();
+    final roomData = roomSnapshot.data();
+    if (!roomSnapshot.exists || roomData == null) return null;
+
+    final rawSeatCount = (roomData['seatCount'] as num?)?.toInt() ?? 15;
+    final seatCount = const [10, 15, 20].contains(rawSeatCount) ? rawSeatCount : 15;
+    final seatsSnapshot = await roomRef.collection('seats').orderBy('seatIndex').get();
+    final seatMap = <int, VoiceSeat>{};
+    for (final seatDoc in seatsSnapshot.docs) {
+      final data = seatDoc.data();
+      final index = (data['seatIndex'] as num?)?.toInt();
+      if (index == null || index < 0 || index >= seatCount) continue;
+      try {
+        seatMap[index] = VoiceSeat.fromMap(index, data);
+      } catch (_) {
+        seatMap[index] = VoiceSeat(seatIndex: index);
+      }
+    }
+
+    final seats = List<VoiceSeat>.generate(
+      seatCount,
+      (index) => seatMap[index] ?? VoiceSeat(seatIndex: index),
+    );
+    return RoomModel.fromMap(roomSnapshot.id, roomData, seats: seats);
   }
 
   /// Real-time stream for single room metadata document
