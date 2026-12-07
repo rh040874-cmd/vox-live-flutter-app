@@ -274,6 +274,34 @@ class RoomService {
     }
   }
 
+  /// Streams the signed-in user's own live room independently of the ranked Discover feed.
+  /// This keeps Mine > My Room reliable even when the room is outside the top 50 results.
+  Stream<RoomModel?> streamOwnedRoom(String ownerId) {
+    final cleanOwnerId = ownerId.trim();
+    if (cleanOwnerId.isEmpty || cleanOwnerId == 'guest') {
+      return Stream<RoomModel?>.value(null);
+    }
+    return _firestore
+        .collection('rooms')
+        .where('ownerId', isEqualTo: cleanOwnerId)
+        .snapshots()
+        .map((snapshot) {
+      for (final doc in snapshot.docs) {
+        final data = doc.data();
+        if (data['status'] != 'live') continue;
+        try {
+          return RoomModel.fromMap(doc.id, data);
+        } catch (error) {
+          debugPrint('[VOX LIVE RoomService] Invalid owned room ${doc.id}: $error');
+        }
+      }
+      return null;
+    }).handleError((Object error) {
+      debugPrint('[VOX LIVE RoomService] Owned room stream error: $error');
+      return null;
+    });
+  }
+
   /// Real-time stream for single room metadata document
   Stream<RoomModel?> streamRoom(String roomId) {
     return _firestore.collection('rooms').doc(roomId).snapshots().map((doc) {
