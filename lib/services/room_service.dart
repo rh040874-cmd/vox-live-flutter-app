@@ -614,6 +614,220 @@ class RoomService {
     }
   }
 
+  /// Locks a room only after the owner supplies a valid four-digit PIN.
+  /// The Cloudflare Worker must store a salted hash, never the raw PIN.
+  Future<void> lockRoomWithPin({
+    required String roomId,
+    required String pin,
+  }) async {
+    if (!RegExp(r'^\\d{4} (`lock_room`, `unlock_room`, `mute_all`, `kick_room`, `update_settings`).
+  Future<void> moderateRoom({
+    required String roomId,
+    required String action,
+    int? seatIndex,
+    String? targetUserId,
+    bool? muted,
+    Map<String, dynamic>? settings,
+  }) async {
+    try {
+      await _roomApi.post('/v1/rooms/moderate', <String, dynamic>{
+        'roomId': roomId.trim(),
+        'action': action,
+        if (seatIndex != null) 'seatIndex': seatIndex,
+        if (targetUserId != null) 'targetUserId': targetUserId.trim(),
+        if (muted != null) 'muted': muted,
+        if (settings != null) 'settings': settings,
+      });
+    } catch (e) {
+      throw Exception(_handleError(e));
+    }
+  }
+
+  /// Atomically and idempotently transfers Host ownership (Seat 0) via `POST /v1/rooms/transfer-host`.
+  Future<Map<String, dynamic>> transferRoomHost({
+    required String roomId,
+    required String newHostUid,
+    required String operationId,
+    String? reason,
+  }) async {
+    try {
+      return await _roomApi.post('/v1/rooms/transfer-host', <String, dynamic>{
+        'roomId': roomId.trim(),
+        'newHostUid': newHostUid.trim(),
+        'operationId': operationId.trim(),
+        if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
+      });
+    } catch (e) {
+      throw Exception(_handleError(e));
+    }
+  }
+
+  /// Promotes or demotes a room participant ('co_host', 'moderator', 'participant', 'audience').
+  Future<Map<String, dynamic>> manageRoomRole({
+    required String roomId,
+    required String targetUserId,
+    required String role,
+  }) async {
+    try {
+      return await _roomApi.post('/v1/rooms/manage-role', <String, dynamic>{
+        'roomId': roomId.trim(),
+        'targetUserId': targetUserId.trim(),
+        'role': role.trim(),
+      });
+    } catch (e) {
+      throw Exception(_handleError(e));
+    }
+  }
+
+  /// Host / Admin Operation: Atomically closes the room and tears down LiveKit SFU room.
+  Future<void> closeRoom({
+    required String roomId,
+    required String callerHostId,
+  }) async {
+    try {
+      final opId = 'close_${roomId.trim()}_${DateTime.now().millisecondsSinceEpoch}';
+      await _roomApi.post('/v1/rooms/close', <String, dynamic>{
+        'roomId': roomId.trim(),
+        'operationId': opId,
+      });
+    } catch (e) {
+      throw Exception(_handleError(e));
+    }
+  }
+
+  String _handleError(Object error) {
+    if (error is RoomBackendException) {
+      return error.userFriendlyMessage;
+    }
+    final str = error.toString();
+    if (str.contains('permission-denied') || str.contains('PERMISSION_DENIED')) {
+      return 'Action not permitted by room security rules.';
+    }
+    if (str.contains('Exception: ')) {
+      return str.replaceAll('Exception: ', '');
+    }
+    return str;
+  }
+}
+).hasMatch(pin)) {
+      throw ArgumentError('Room PIN must contain exactly four digits.');
+    }
+    try {
+      await _roomApi.post('/v1/rooms/lock-with-pin', <String, dynamic>{
+        'roomId': roomId.trim(),
+        'pin': pin,
+      });
+    } catch (e) {
+      throw Exception(_handleError(e));
+    }
+  }
+
+  /// Verifies a PIN before a non-owner can enter a locked room.
+  Future<bool> verifyRoomPin({
+    required String roomId,
+    required String pin,
+  }) async {
+    if (!RegExp(r'^\\d{4} (`lock_room`, `unlock_room`, `mute_all`, `kick_room`, `update_settings`).
+  Future<void> moderateRoom({
+    required String roomId,
+    required String action,
+    int? seatIndex,
+    String? targetUserId,
+    bool? muted,
+    Map<String, dynamic>? settings,
+  }) async {
+    try {
+      await _roomApi.post('/v1/rooms/moderate', <String, dynamic>{
+        'roomId': roomId.trim(),
+        'action': action,
+        if (seatIndex != null) 'seatIndex': seatIndex,
+        if (targetUserId != null) 'targetUserId': targetUserId.trim(),
+        if (muted != null) 'muted': muted,
+        if (settings != null) 'settings': settings,
+      });
+    } catch (e) {
+      throw Exception(_handleError(e));
+    }
+  }
+
+  /// Atomically and idempotently transfers Host ownership (Seat 0) via `POST /v1/rooms/transfer-host`.
+  Future<Map<String, dynamic>> transferRoomHost({
+    required String roomId,
+    required String newHostUid,
+    required String operationId,
+    String? reason,
+  }) async {
+    try {
+      return await _roomApi.post('/v1/rooms/transfer-host', <String, dynamic>{
+        'roomId': roomId.trim(),
+        'newHostUid': newHostUid.trim(),
+        'operationId': operationId.trim(),
+        if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
+      });
+    } catch (e) {
+      throw Exception(_handleError(e));
+    }
+  }
+
+  /// Promotes or demotes a room participant ('co_host', 'moderator', 'participant', 'audience').
+  Future<Map<String, dynamic>> manageRoomRole({
+    required String roomId,
+    required String targetUserId,
+    required String role,
+  }) async {
+    try {
+      return await _roomApi.post('/v1/rooms/manage-role', <String, dynamic>{
+        'roomId': roomId.trim(),
+        'targetUserId': targetUserId.trim(),
+        'role': role.trim(),
+      });
+    } catch (e) {
+      throw Exception(_handleError(e));
+    }
+  }
+
+  /// Host / Admin Operation: Atomically closes the room and tears down LiveKit SFU room.
+  Future<void> closeRoom({
+    required String roomId,
+    required String callerHostId,
+  }) async {
+    try {
+      final opId = 'close_${roomId.trim()}_${DateTime.now().millisecondsSinceEpoch}';
+      await _roomApi.post('/v1/rooms/close', <String, dynamic>{
+        'roomId': roomId.trim(),
+        'operationId': opId,
+      });
+    } catch (e) {
+      throw Exception(_handleError(e));
+    }
+  }
+
+  String _handleError(Object error) {
+    if (error is RoomBackendException) {
+      return error.userFriendlyMessage;
+    }
+    final str = error.toString();
+    if (str.contains('permission-denied') || str.contains('PERMISSION_DENIED')) {
+      return 'Action not permitted by room security rules.';
+    }
+    if (str.contains('Exception: ')) {
+      return str.replaceAll('Exception: ', '');
+    }
+    return str;
+  }
+}
+).hasMatch(pin)) return false;
+    try {
+      final response = await _roomApi.post('/v1/rooms/verify-pin', <String, dynamic>{
+        'roomId': roomId.trim(),
+        'pin': pin,
+      });
+      return response['verified'] == true;
+    } catch (e) {
+      throw Exception(_handleError(e));
+    }
+  }
+
   /// Generic server moderation/settings wrapper (`lock_room`, `unlock_room`, `mute_all`, `kick_room`, `update_settings`).
   Future<void> moderateRoom({
     required String roomId,
