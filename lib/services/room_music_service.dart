@@ -157,7 +157,7 @@ class RoomMusicService {
 
     final currentPositionMs = _player.position.inMilliseconds;
     if ((currentPositionMs - expectedPositionMs).abs() > 1800) {
-      await _player.seek(Duration(milliseconds: expectedPositionMs.clamp(0, 1 << 31)));
+      await _player.seek(Duration(milliseconds: expectedPositionMs.clamp(0, 1 << 31).toInt()));
     }
 
     if (isPlaying) {
