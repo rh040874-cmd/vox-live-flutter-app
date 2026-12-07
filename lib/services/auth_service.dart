@@ -136,10 +136,17 @@ class AuthService {
 
   /// Validates room admission against the Worker Live Room backend (`/v1/rooms/join`)
   /// so banned/suspended users cannot enter or remain inside live voice rooms.
-  Future<Map<String, dynamic>> validateRoomJoinWithServer(String roomId) async {
+  Future<Map<String, dynamic>> validateRoomJoinWithServer(
+    String roomId, {
+    String? pin,
+  }) async {
+    final cleanPin = pin?.trim();
     return _roomApi.post(
       '/v1/rooms/join',
-      <String, dynamic>{'roomId': roomId.trim()},
+      <String, dynamic>{
+        'roomId': roomId.trim(),
+        if (cleanPin != null && cleanPin.isNotEmpty) 'pin': cleanPin,
+      },
     );
   }
 
