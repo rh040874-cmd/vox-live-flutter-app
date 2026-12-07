@@ -355,6 +355,15 @@ class RoomService {
     return controller.stream;
   }
 
+  /// Reads one committed room snapshot after a trusted Worker update.
+  Future<RoomModel?> fetchRoomOnce(String roomId) async {
+    final cleanRoomId = roomId.trim();
+    if (cleanRoomId.isEmpty) return null;
+    final snapshot = await _firestore.collection('rooms').doc(cleanRoomId).get();
+    if (!snapshot.exists || snapshot.data() == null) return null;
+    return RoomModel.fromMap(snapshot.id, snapshot.data()!);
+  }
+
   /// Real-time stream for single room metadata document
   Stream<RoomModel?> streamRoom(String roomId) {
     return _firestore.collection('rooms').doc(roomId).snapshots().map((doc) {
