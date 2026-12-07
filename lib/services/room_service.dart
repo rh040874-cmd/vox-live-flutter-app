@@ -389,6 +389,8 @@ class RoomService {
     required UserModel host,
     String roomMode = 'Public',
     String? countryCode,
+    int seatCount = 10,
+    String? thumbnailUrl,
   }) async {
     try {
       final cleanCountry = IsoCountries.normalizeCode(countryCode ?? host.countryCode);
@@ -404,6 +406,8 @@ class RoomService {
         'category': category,
         'theme': theme,
         'roomMode': roomMode,
+        'seatCount': const [10, 15, 20].contains(seatCount) ? seatCount : 10,
+        if (thumbnailUrl != null && thumbnailUrl.trim().isNotEmpty) 'thumbnail': thumbnailUrl.trim(),
         if (validCountry != null) 'countryCode': validCountry,
         'operationId': opId,
       });
@@ -425,11 +429,12 @@ class RoomService {
       for (final doc in seatsSnap.docs) {
         final sData = doc.data();
         final idx = (sData['seatIndex'] as num?)?.toInt();
-        if (idx != null && idx >= 0 && idx < 15) {
+        if (idx != null && idx >= 0 && idx < seatCount) {
           seatMap[idx] = VoiceSeat.fromMap(idx, sData);
         }
       }
-      final seats = List.generate(15, (i) => seatMap[i] ?? VoiceSeat(seatIndex: i));
+      final safeSeatCount = const [10, 15, 20].contains(seatCount) ? seatCount : 10;
+      final seats = List.generate(safeSeatCount, (i) => seatMap[i] ?? VoiceSeat(seatIndex: i));
 
       if (roomDoc.exists && roomDoc.data() != null) {
         return RoomModel.fromMap(roomDoc.id, roomDoc.data()!, seats: seats);
@@ -446,6 +451,8 @@ class RoomService {
         countryCode: resolvedMeta?.code ?? '',
         countryName: resolvedMeta?.name ?? '',
         countryFlag: resolvedMeta?.flagEmoji ?? '🌐',
+        thumbnail: thumbnailUrl,
+        seatCount: safeSeatCount,
         seats: seats,
       );
     } catch (e) {
