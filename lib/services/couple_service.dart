@@ -201,8 +201,14 @@ class CoupleService {
       }
     }
 
+    // Capture the resolved reference in a non-nullable local before the
+    // transaction callback. The mutable nullable variable above cannot be
+    // promoted safely inside an async closure.
+    final resolvedCoupleRef = coupleRef;
+    if (resolvedCoupleRef == null) return null;
+
     return _firestore.runTransaction<CoupleModel?>((transaction) async {
-      final snap = await transaction.get(coupleRef!);
+      final snap = await transaction.get(resolvedCoupleRef);
       if (!snap.exists || snap.data() == null) return null;
 
       final current = CoupleModel.fromDocument(snap);
@@ -211,7 +217,7 @@ class CoupleService {
       final nextPoints = current.intimacyPoints + pointsDelta;
       final nextLevel = CoupleModel.calculateBadgeLevel(nextPoints);
 
-      transaction.update(coupleRef, <String, dynamic>{
+      transaction.update(resolvedCoupleRef, <String, dynamic>{
         'intimacyPoints': nextPoints,
         'badgeLevel': nextLevel,
         'updatedAt': FieldValue.serverTimestamp(),
