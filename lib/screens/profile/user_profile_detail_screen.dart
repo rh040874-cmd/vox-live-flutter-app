@@ -337,10 +337,6 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                                 age: selectedAge,
                                 countryCode: selectedCountry?.code,
                               );
-                              if (selectedCountry != null &&
-                                  selectedCountry!.code != appState.currentUser.countryCode) {
-                                await appState.updateCountryProfile(selectedCountry!);
-                              }
                               if (ctx.mounted) Navigator.pop(ctx);
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
