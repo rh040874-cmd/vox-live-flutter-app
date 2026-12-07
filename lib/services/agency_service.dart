@@ -201,53 +201,14 @@ class AgencyService {
       throw ArgumentError('monthlyTarget must be greater than zero.');
     }
 
-    final agencyRef = _firestore.collection('agencies').doc(cleanAgencyId);
-    final hostRef = _firestore.collection('host_earnings').doc(cleanHostId);
-
-    await _firestore.runTransaction<void>((transaction) async {
-      final agencySnap = await transaction.get(agencyRef);
-      if (!agencySnap.exists || agencySnap.data() == null) {
-        throw StateError('Agency $cleanAgencyId does not exist.');
-      }
-      final existingHostSnap = await transaction.get(hostRef);
-      final existingAgencyId =
-          (existingHostSnap.data()?['agencyId'] as String?)?.trim() ?? '';
-      if (existingHostSnap.exists &&
-          existingAgencyId.isNotEmpty &&
-          existingAgencyId != cleanAgencyId) {
-        throw StateError(
-          'This host is already registered with another agency. '
-          'A verified agency-transfer process is required before re-registering.',
-        );
-      }
-      final alreadyRegisteredHere = existingHostSnap.exists &&
-          existingAgencyId == cleanAgencyId;
-
-      if (!alreadyRegisteredHere) {
-        transaction.update(agencyRef, <String, dynamic>{
-          'totalHosts': FieldValue.increment(1),
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
-      }
-
-      transaction.set(
-        hostRef,
-        <String, dynamic>{
-          'hostUserId': cleanHostId,
-          'agencyId': cleanAgencyId,
-          'hostName': hostName.trim().isEmpty ? 'Broadcaster' : hostName.trim(),
-          if (hostAvatar.trim().isNotEmpty) 'hostAvatar': hostAvatar.trim(),
-          'totalDiamondsEarned': existingHostSnap.exists
-              ? ((existingHostSnap.data()?['totalDiamondsEarned'] as num?)?.toInt() ?? 0)
-              : 0,
-          'monthlyTarget': monthlyTarget,
-          'commissionCut': existingHostSnap.exists
-              ? ((existingHostSnap.data()?['commissionCut'] as num?)?.toInt() ?? 0)
-              : 0,
-          'updatedAt': FieldValue.serverTimestamp(),
-        },
-        SetOptions(merge: true),
-      );
+    // Host membership and agency counters are written together by the trusted
+    // Worker transaction. The client never creates or moves host_earnings docs.
+    await _backendApi.post('/v1/agency/register-host', <String, dynamic>{
+      'agencyId': cleanAgencyId,
+      'hostUserId': cleanHostId,
+      'hostName': hostName.trim(),
+      if (hostAvatar.trim().isNotEmpty) 'hostAvatar': hostAvatar.trim(),
+      'monthlyTarget': monthlyTarget,
     });
   }
 
