@@ -436,6 +436,17 @@ class AppState extends ChangeNotifier {
   List<RoomModel> _rooms = [];
   List<RoomModel> get rooms => _rooms;
 
+  /// The user's persistent room, identified by creator rather than current host.
+  RoomModel? get myRoom {
+    final uid = _currentUser.id;
+    if (uid.isEmpty || uid == 'guest') return null;
+    if (_activeRoom != null && _activeRoom!.creatorUid == uid) return _activeRoom;
+    for (final room in _rooms) {
+      if (room.creatorUid == uid) return room;
+    }
+    return null;
+  }
+
   bool _isLoadingRooms = true;
   bool get isLoadingRooms => _isLoadingRooms;
 
@@ -1921,7 +1932,14 @@ class AppState extends ChangeNotifier {
       seatCount: seatCount,
       thumbnailUrl: thumbnailUrl,
     );
+    final existingIndex = _rooms.indexWhere((room) => room.id == newRoom.id);
+    if (existingIndex >= 0) {
+      _rooms[existingIndex] = newRoom;
+    } else {
+      _rooms.insert(0, newRoom);
+    }
     enterRoom(newRoom);
+    notifyListeners();
     return newRoom;
   }
 
