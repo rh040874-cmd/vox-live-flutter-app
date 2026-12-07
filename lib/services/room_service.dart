@@ -453,6 +453,7 @@ class RoomService {
         countryCode: resolvedMeta?.code ?? '',
         countryName: resolvedMeta?.name ?? '',
         countryFlag: resolvedMeta?.flagEmoji ?? '🌐',
+        ownerId: host.id,
         thumbnail: thumbnailUrl,
         seatCount: safeSeatCount,
         seats: seats,
