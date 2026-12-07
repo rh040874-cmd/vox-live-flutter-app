@@ -195,6 +195,11 @@ class UserModel {
     return true;
   }
 
+  /// An agency is shown as verified only when membership is active and a real
+  /// non-empty agency name is present in the account profile.
+  bool get hasVerifiedAgency =>
+      isAgencyMember && (agencyName?.trim().isNotEmpty ?? false);
+
   /// VIP 4+ grants anti-kick in public rooms; VIP 7 grants it in all rooms.
   bool get hasPublicRoomAntiKickProtection => activeVipTierLevel >= 4;
 
