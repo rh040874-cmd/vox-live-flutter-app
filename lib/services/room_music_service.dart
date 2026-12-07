@@ -102,7 +102,7 @@ class RoomMusicService {
     _loadedTrackId = null;
     try {
       await _player.stop();
-      await _player.clearAudioSources();
+      // stop() clears the active playback state; just_audio 0.9.46 has no clearAudioSources API.
     } catch (error) {
       debugPrint('[RoomMusicService] player detach notice: $error');
     }
