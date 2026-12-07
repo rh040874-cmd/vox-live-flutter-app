@@ -52,8 +52,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if git diff --quiet -- pubspec.lock; then
-            echo "pubspec.lock is already current."
+          if [ -z "$(git status --porcelain -- pubspec.lock)" ]; then
+            echo "pubspec.lock is already committed and unchanged."
             exit 0
           fi
           git config user.name "github-actions[bot]"
