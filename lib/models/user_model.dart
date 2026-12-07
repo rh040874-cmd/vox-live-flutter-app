@@ -86,6 +86,7 @@ class UserModel {
   final DateTime? banExpiresAt;
   final String? activeBanId;
   final bool isAgencyMember;
+  final String? agencyId;
   final String? agencyName;
   final String? entranceEffect;
   final String? equippedVehicle;
@@ -148,6 +149,7 @@ class UserModel {
     this.banExpiresAt,
     this.activeBanId,
     this.isAgencyMember = false,
+    this.agencyId,
     this.agencyName,
     this.entranceEffect,
     this.equippedVehicle,
@@ -198,7 +200,9 @@ class UserModel {
   /// An agency is shown as verified only when membership is active and a real
   /// non-empty agency name is present in the account profile.
   bool get hasVerifiedAgency =>
-      isAgencyMember && (agencyName?.trim().isNotEmpty ?? false);
+      isAgencyMember &&
+      (agencyId?.trim().isNotEmpty ?? false) &&
+      (agencyName?.trim().isNotEmpty ?? false);
 
   /// VIP 4+ grants anti-kick in public rooms; VIP 7 grants it in all rooms.
   bool get hasPublicRoomAntiKickProtection => activeVipTierLevel >= 4;
@@ -298,6 +302,7 @@ class UserModel {
       if (banExpiresAt != null) 'banExpiresAt': banExpiresAt!.toIso8601String(),
       if (activeBanId != null) 'activeBanId': activeBanId,
       'isAgencyMember': isAgencyMember,
+      if (agencyId != null) 'agencyId': agencyId,
       if (agencyName != null) 'agencyName': agencyName,
       if (entranceEffect != null) 'entranceEffect': entranceEffect,
       if (equippedVehicle != null) 'equippedVehicle': equippedVehicle,
@@ -407,6 +412,9 @@ class UserModel {
       banExpiresAt: parsedBanExpiresAt,
       activeBanId: data['activeBanId'] as String?,
       isAgencyMember: data['isAgencyMember'] == true,
+      agencyId: (data['agencyId'] as String?)?.trim().isNotEmpty == true
+          ? (data['agencyId'] as String).trim()
+          : null,
       agencyName: data['agencyName'] as String?,
       entranceEffect: data['entranceEffect'] as String?,
       equippedVehicle: data['equippedVehicle'] as String?,
@@ -481,6 +489,8 @@ class UserModel {
     String? activeBanId,
     bool clearActiveBanId = false,
     bool? isAgencyMember,
+    String? agencyId,
+    bool clearAgencyId = false,
     String? agencyName,
     bool clearAgencyName = false,
     String? entranceEffect,
@@ -546,6 +556,7 @@ class UserModel {
       banExpiresAt: clearBanExpiresAt ? null : (banExpiresAt ?? this.banExpiresAt),
       activeBanId: clearActiveBanId ? null : (activeBanId ?? this.activeBanId),
       isAgencyMember: isAgencyMember ?? this.isAgencyMember,
+      agencyId: clearAgencyId ? null : (agencyId ?? this.agencyId),
       agencyName: clearAgencyName ? null : (agencyName ?? this.agencyName),
       entranceEffect: clearEntranceEffect ? null : (entranceEffect ?? this.entranceEffect),
       equippedVehicle: clearEquippedVehicle ? null : (equippedVehicle ?? this.equippedVehicle),
