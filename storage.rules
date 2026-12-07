@@ -38,10 +38,10 @@ service firebase.storage {
       allow delete: if ownsPath(uid);
     }
 
-    // A user can upload music only to their own UID namespace.
-    // The Worker must separately validate room ownership before adding a playlist track.
+    // Raw music objects remain private to their uploader. Room participants
+    // receive audio only through the authenticated Worker streaming endpoint.
     match /users/{uid}/room-music/{roomId}/{fileName} {
-      allow read: if signedIn();
+      allow read: if ownsPath(uid);
       allow create, update: if ownsPath(uid) && validAudio();
       allow delete: if ownsPath(uid);
     }
