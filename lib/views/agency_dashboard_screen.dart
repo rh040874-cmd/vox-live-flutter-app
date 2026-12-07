@@ -152,7 +152,6 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
 
   Future<void> _showRegisterHostDialog(AppState appState, AgencyModel agency) async {
     final uidController = TextEditingController();
-    final nameController = TextEditingController();
     final targetController = TextEditingController(text: '100000');
 
     await showDialog<void>(
@@ -172,14 +171,10 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
                   labelStyle: TextStyle(color: Colors.white70),
                 ),
               ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: nameController,
-                style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(
-                  labelText: 'Host Display Name',
-                  labelStyle: TextStyle(color: Colors.white70),
-                ),
+              const SizedBox(height: 8),
+              const Text(
+                'The host name and profile picture will be read from the verified VOX account profile.',
+                style: TextStyle(color: Colors.white54, fontSize: 11),
               ),
               const SizedBox(height: 10),
               TextField(
@@ -203,8 +198,7 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
             style: ElevatedButton.styleFrom(backgroundColor: VoxTheme.primaryPurple),
             onPressed: () async {
               final hostUid = uidController.text.trim();
-              final hostName = nameController.text.trim();
-              final target = int.tryParse(targetController.text.trim()) ?? 100000;
+              final target = int.tryParse(targetController.text.trim()) ?? 0;
               if (hostUid.isEmpty || target <= 0) return;
               Navigator.pop(ctx);
               setState(() => _isBusy = true);
@@ -212,7 +206,6 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
                 await appState.agencyService.registerHostToAgency(
                   agencyId: agency.agencyId,
                   hostUserId: hostUid,
-                  hostName: hostName.isEmpty ? 'Broadcaster' : hostName,
                   monthlyTarget: target,
                 );
                 if (mounted) {
@@ -467,6 +460,10 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
               );
             }
 
+            if (agency.ownerUserId != ownerUid) {
+              return _buildMemberAgencyView(appState, agency);
+            }
+
             return Column(
               children: [
                 // Overview Card
@@ -596,6 +593,109 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildMemberAgencyView(AppState appState, AgencyModel agency) {
+    final uid = appState.currentUser.id;
+    return Column(
+      children: [
+        Container(
+          width: double.infinity,
+          margin: const EdgeInsets.fromLTRB(14, 8, 14, 10),
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            gradient: const LinearGradient(
+              colors: [Color(0xFF0F3D30), Color(0xFF140F2D)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            border: Border.all(color: VoxTheme.emeraldGreen.withOpacity(0.45)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.corporate_fare_rounded, color: VoxTheme.emeraldGreen, size: 24),
+              const SizedBox(height: 10),
+              Text(
+                agency.agencyName,
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Agency member · ' + agency.commissionPercent.toString() + '% commission arrangement',
+                style: const TextStyle(color: VoxTheme.emeraldGreen, fontSize: 11, fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: StreamBuilder<HostEarningsModel?>(
+            stream: appState.agencyService.streamHostEarnings(uid),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
+                return const Center(child: CircularProgressIndicator(color: VoxTheme.emeraldGreen));
+              }
+              final host = snapshot.data;
+              if (host == null) {
+                return const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Text(
+                      'Your agency membership record is not available. Please contact the agency owner.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+                    ),
+                  ),
+                );
+              }
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(14, 6, 14, 20),
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: VoxTheme.surface,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: Colors.white10),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('My Agency Progress', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            _buildKpiTile('My Diamonds', _formatNumber(host.totalDiamondsEarned), VoxTheme.neonCyan),
+                            const SizedBox(width: 8),
+                            _buildKpiTile('Monthly Target', _formatNumber(host.monthlyTarget), VoxTheme.goldAccent),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: LinearProgressIndicator(
+                            value: host.targetProgress,
+                            minHeight: 9,
+                            backgroundColor: Colors.white10,
+                            color: host.targetProgress >= 1.0 ? VoxTheme.goldAccent : VoxTheme.emeraldGreen,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          host.targetCompletionPercent.toString() + '% of monthly target',
+                          style: const TextStyle(color: Colors.white70, fontSize: 11),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 
