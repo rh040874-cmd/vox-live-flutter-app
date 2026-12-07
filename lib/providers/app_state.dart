@@ -1902,17 +1902,18 @@ class AppState extends ChangeNotifier {
     return true;
   }
 
-  void updateRoomSettings({
+  Future<void> updateRoomSettings({
     required String title,
     required String mode,
     required String theme,
     int? seatCount,
     String? thumbnailUrl,
-  }) {
+  }) async {
     if (_activeRoom == null) return;
     if (seatCount != null && !const [10, 15, 20].contains(seatCount)) {
       throw ArgumentError.value(seatCount, 'seatCount', 'Choose 10, 15, or 20 seats.');
     }
+
     final currentRoom = _activeRoom!;
     if (seatCount != null && seatCount < currentRoom.seatCount) {
       final occupiedBeyondLimit = currentRoom.seats
@@ -1925,32 +1926,49 @@ class AppState extends ChangeNotifier {
 
     final roomId = currentRoom.id;
     final nextTitle = title.trim().isEmpty ? currentRoom.title : title.trim();
-    final nextRoom = currentRoom.copyWith(
-      title: nextTitle,
-      roomMode: mode,
-      activeTheme: theme,
-      thumbnail: thumbnailUrl ?? currentRoom.thumbnail,
-      seatCount: seatCount ?? currentRoom.seatCount,
-      seats: seatCount == null
-          ? currentRoom.seats
-          : List.generate(
-              seatCount,
-              (index) => index < currentRoom.seats.length
-                  ? currentRoom.seats[index]
-                  : VoiceSeat(seatIndex: index),
-            ),
-      lifecycleState: currentRoom.isRoomLocked ? 'locked' : 'active',
+    final requestedThumbnail = thumbnailUrl?.trim();
+
+    // Never optimistically show Seat Mode or Room Picture as saved. The Worker
+    // response is followed by a Firestore readback so unsupported backend fields
+    // are detected and the UI stays aligned with persisted room state.
+    await _roomService.moderateRoom(
+      roomId: roomId,
+      action: 'update_settings',
+      settings: <String, dynamic>{
+        'title': nextTitle,
+        'activeTheme': theme,
+        if (mode.trim().isNotEmpty) 'roomMode': mode.trim(),
+        if (seatCount != null) 'seatCount': seatCount,
+        if (requestedThumbnail != null && requestedThumbnail.isNotEmpty)
+          'thumbnail': requestedThumbnail,
+      },
     );
-    _activeRoom = nextRoom;
 
+    final persistedRoom = await _roomService.fetchRoomOnce(roomId);
+    if (persistedRoom == null) {
+      throw StateError('Room settings were submitted, but the saved room could not be reloaded.');
+    }
+
+    final unsupportedSettings = <String>[];
+    if (seatCount != null && persistedRoom.seatCount != seatCount) {
+      unsupportedSettings.add('Seat Mode');
+    }
+    if (requestedThumbnail != null &&
+        requestedThumbnail.isNotEmpty &&
+        persistedRoom.thumbnail != requestedThumbnail) {
+      unsupportedSettings.add('Room Picture');
+    }
+
+    // Keep app state synchronized with the actual server document, including
+    // when the currently deployed Worker does not yet persist newer settings.
+    _activeRoom = persistedRoom;
     final roomIndex = _rooms.indexWhere((room) => room.id == roomId);
-    if (roomIndex >= 0) _rooms[roomIndex] = nextRoom;
-    notifyListeners();
+    if (roomIndex >= 0) _rooms[roomIndex] = persistedRoom;
 
-    if (seatCount != null) {
+    if (persistedRoom.seatCount != currentRoom.seatCount) {
       _activeSeatsSubscription?.cancel();
       _activeSeatsSubscription = _roomService
-          .streamRoomSeats(roomId, seatCount: seatCount)
+          .streamRoomSeats(roomId, seatCount: persistedRoom.seatCount)
           .listen((seats) {
         if (_activeRoom?.id == roomId) {
           _activeRoom = _activeRoom!.copyWith(seats: seats);
@@ -1960,22 +1978,14 @@ class AppState extends ChangeNotifier {
         debugPrint('[AppState] Room seat stream update failed: $error');
       });
     }
+    notifyListeners();
 
-    unawaited(
-      _roomService.moderateRoom(
-        roomId: roomId,
-        action: 'update_settings',
-        settings: {
-          'title': nextTitle,
-          'activeTheme': theme,
-          if (seatCount != null) 'seatCount': seatCount,
-          if (thumbnailUrl != null && thumbnailUrl.trim().isNotEmpty)
-            'thumbnail': thumbnailUrl.trim(),
-        },
-      ).catchError((Object error) {
-        debugPrint('[AppState] Room settings persist error: $error');
-      }),
-    );
+    if (unsupportedSettings.isNotEmpty) {
+      throw StateError(
+        '${unsupportedSettings.join(' and ')} could not be saved by the current room server. '
+        'The room was refreshed with its actual saved settings.',
+      );
+    }
   }
 
   Future<RoomModel> createRoom({
