@@ -13,6 +13,7 @@ on:
       - 'pubspec.yaml'
       - 'pubspec.lock'
       - 'test/**'
+      - 'scripts/**'
   workflow_dispatch:
 
 permissions:
@@ -43,6 +44,9 @@ jobs:
         run: |
           flutter --version
           java -version
+
+      - name: Verify Android Firebase package configuration
+        run: node scripts/verify-firebase-android-config.cjs
 
       - name: Resolve Flutter dependencies
         run: flutter pub get
