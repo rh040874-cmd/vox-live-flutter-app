@@ -539,16 +539,31 @@ class RoomService {
           .orderBy('seatIndex')
           .get();
 
+      final roomData = roomDoc.data();
+      final persistedCount = (roomData?['seatCount'] as num?)?.toInt();
+      final discoveredCount = seatsSnap.docs.length;
+      final safeSeatCount = const [10, 15, 20].contains(persistedCount)
+          ? persistedCount!
+          : const [10, 15, 20].contains(discoveredCount)
+              ? discoveredCount
+              : 15;
+
       final Map<int, VoiceSeat> seatMap = {};
       for (final doc in seatsSnap.docs) {
         final sData = doc.data();
         final idx = (sData['seatIndex'] as num?)?.toInt();
-        if (idx != null && idx >= 0 && idx < seatCount) {
-          seatMap[idx] = VoiceSeat.fromMap(idx, sData);
+        if (idx != null && idx >= 0 && idx < safeSeatCount) {
+          try {
+            seatMap[idx] = VoiceSeat.fromMap(idx, sData);
+          } catch (_) {
+            seatMap[idx] = VoiceSeat(seatIndex: idx);
+          }
         }
       }
-      final safeSeatCount = const [10, 15, 20].contains(seatCount) ? seatCount : 10;
-      final seats = List.generate(safeSeatCount, (i) => seatMap[i] ?? VoiceSeat(seatIndex: i));
+      final seats = List.generate(
+        safeSeatCount,
+        (i) => seatMap[i] ?? VoiceSeat(seatIndex: i),
+      );
 
       if (roomDoc.exists && roomDoc.data() != null) {
         return RoomModel.fromMap(roomDoc.id, roomDoc.data()!, seats: seats);
