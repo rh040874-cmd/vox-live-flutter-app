@@ -1041,7 +1041,6 @@ class RoomToolsSheet extends StatelessWidget {
         ),
           ),
         ),
-      ),
     ).whenComplete(() async {
       final pendingUrl = pendingThumbnailUploadUrl;
       pendingThumbnailUploadUrl = null;
