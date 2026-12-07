@@ -88,21 +88,10 @@ class MainShellScreen extends StatelessWidget {
       );
       controller.dispose();
       if (pin == null || !context.mounted) return;
-      try {
-        final verified = await appState.verifyRoomPin(roomId: room.id, pin: pin);
-        if (!verified) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Incorrect room PIN.'), backgroundColor: Color(0xFFEF4444)),
-          );
-          return;
-        }
-        verifiedRoomPin = pin;
-      } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString().replaceAll('Exception: ', '')), backgroundColor: const Color(0xFFEF4444)),
-        );
-        return;
-      }
+      // The PIN is re-verified transactionally by enterRoom's authoritative
+      // Worker join request. Avoid a separate verification request that could
+      // race or double-count failed attempts before membership is committed.
+      verifiedRoomPin = pin;
     }
     if (!context.mounted) return;
     final entered = await appState.enterRoom(room, roomPin: verifiedRoomPin);
