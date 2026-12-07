@@ -32,7 +32,7 @@ class MainShellScreen extends StatelessWidget {
     VoxNavigationController navController,
     RoomModel room,
   ) async {
-    final isOwner = room.hostId == appState.currentUser.id;
+    final isOwner = room.hostId == appState.currentUser.id || room.creatorUid == appState.currentUser.id;
     if (room.isRoomLocked && !isOwner) {
       final controller = TextEditingController();
       final pin = await showDialog<String>(
