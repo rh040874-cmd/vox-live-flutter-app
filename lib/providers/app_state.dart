@@ -1321,11 +1321,14 @@ class AppState extends ChangeNotifier {
     if (room == null) return;
 
     if (room.hostId == _currentUser.id) {
-      final successor = _roomMembers.where((member) =>
+      final eligibleSuccessors = _roomMembers.where((member) =>
         member.status == 'active' &&
         member.uid != _currentUser.id &&
         member.role != 'host'
-      ).firstOrNull;
+      ).toList();
+      final successor = eligibleSuccessors.isNotEmpty
+          ? eligibleSuccessors.first
+          : null;
 
       if (successor != null) {
         try {
