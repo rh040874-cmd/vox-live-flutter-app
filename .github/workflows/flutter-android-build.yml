@@ -11,6 +11,7 @@ on:
       - 'lib/**'
       - 'assets/**'
       - 'pubspec.yaml'
+      - 'pubspec.lock'
       - 'test/**'
   workflow_dispatch:
 
@@ -45,6 +46,14 @@ jobs:
 
       - name: Resolve Flutter dependencies
         run: flutter pub get
+
+      - name: Upload resolved dependency lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: vox-live-pubspec-lock
+          path: pubspec.lock
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Analyze Dart source
         id: analyze
