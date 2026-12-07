@@ -444,22 +444,26 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
                           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
                         ),
                         const SizedBox(height: 8),
-                        const Text(
-                          'Register a Talent Agency to onboard hosts, track monthly diamond quotas, and settle automatic commission splits.',
+                        Text(
+                          appState.currentUser.isAgencyMember
+                              ? 'This account is marked as an agency member, but its verified agency link is unavailable. Contact the agency owner or platform support; creating another agency is blocked.'
+                              : 'Register a Talent Agency to onboard hosts, track monthly diamond quotas, and settle automatic commission splits.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+                          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12, height: 1.5),
                         ),
-                        const SizedBox(height: 18),
-                        ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: VoxTheme.emeraldGreen,
-                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        if (!appState.currentUser.isAgencyMember) ...[
+                          const SizedBox(height: 18),
+                          ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: VoxTheme.emeraldGreen,
+                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            ),
+                            onPressed: _isBusy ? null : () => _showCreateAgencyDialog(appState),
+                            icon: const Icon(Icons.add_business_rounded, color: Colors.white),
+                            label: const Text('Create Talent Agency', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                           ),
-                          onPressed: _isBusy ? null : () => _showCreateAgencyDialog(appState),
-                          icon: const Icon(Icons.add_business_rounded, color: Colors.white),
-                          label: const Text('Create Talent Agency', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                        ),
+                        ],
                       ],
                     ),
                   ),
