@@ -406,7 +406,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                     // Leave / Close Room Button
                     IconButton(
                       icon: const Icon(Icons.close_rounded, color: Colors.white, size: 20),
-                      tooltip: (currentRoom.host.id == appState.currentUser.id) ? 'Close Broadcast' : 'Leave Room',
+                      tooltip: (currentRoom.host.id == appState.currentUser.id) ? 'Leave Room (Keep Live)' : 'Leave Room',
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                       onPressed: () => _handleCloseOrLeave(context, appState, currentRoom),
@@ -896,71 +896,61 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
     );
   }
 
-  // --- Room Close & Leave Handling ---
+  // --- Room Leave Handling: leaving never closes the persistent room ---
   void _handleCloseOrLeave(BuildContext context, AppState appState, RoomModel currentRoom) {
     final isHost = currentRoom.host.id == appState.currentUser.id;
 
-    if (isHost) {
-      showDialog(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          backgroundColor: const Color(0xFF1E1742),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: Row(
-            children: const [
-              Icon(Icons.warning_amber_rounded, color: Color(0xFFEF4444)),
-              SizedBox(width: 8),
-              Text('End Live Broadcast?', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-            ],
-          ),
-          content: const Text(
-            'Closing this lounge will archive the stage and end the broadcast for all 15 armchairs.',
-            style: TextStyle(color: Colors.white70, fontSize: 13),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.pop(ctx);
-                appState.setStageMinimized(true);
-              },
-              child: const Text('Minimize', style: TextStyle(color: Color(0xFF00E5FF))),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFEF4444),
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              onPressed: () async {
-                Navigator.pop(ctx);
-                _hasHandledRoomClosed = true;
-                try {
-                  await appState.closeRoom();
-                  widget.onLeaveRoom();
-                } catch (e) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(e.toString().replaceAll('Exception: ', '')),
-                        backgroundColor: const Color(0xFFEF4444),
-                      ),
-                    );
-                  }
-                }
-              },
-              child: const Text('End Broadcast', style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
-          ],
-        ),
-      );
-    } else {
+    if (!isHost) {
       appState.leaveRoomAndVacateSeat();
       widget.onLeaveRoom();
+      return;
     }
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1742),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text(
+          'Leave Your Room?',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+        ),
+        content: const Text(
+          'Your room will remain live. Other members will stay connected, and host control will be handed to an eligible active member when possible.',
+          style: TextStyle(color: Colors.white70, fontSize: 13),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Stay in Room', style: TextStyle(color: Colors.white54)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF8A2BE2),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            onPressed: () async {
+              Navigator.pop(ctx);
+              try {
+                await appState.leaveRoomAsHost();
+                if (context.mounted) widget.onLeaveRoom();
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(e.toString().replaceAll('Exception: ', '')),
+                      backgroundColor: const Color(0xFFEF4444),
+                    ),
+                  );
+                }
+              }
+            },
+            child: const Text('Leave Room', style: TextStyle(fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
   }
 
   // --- Seat Interaction Handling for configured room capacity ---
