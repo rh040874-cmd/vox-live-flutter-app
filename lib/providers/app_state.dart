@@ -1314,6 +1314,37 @@ class AppState extends ChangeNotifier {
     });
   }
 
+  /// Leaves the current room without archiving/closing it.
+  /// When the owner leaves, hand host authority to an active member where possible.
+  Future<void> leaveRoomAsHost() async {
+    final room = _activeRoom;
+    if (room == null) return;
+
+    if (room.hostId == _currentUser.id) {
+      final successor = _roomMembers.where((member) =>
+        member.status == 'active' &&
+        member.uid != _currentUser.id &&
+        member.role != 'host'
+      ).firstOrNull;
+
+      if (successor != null) {
+        try {
+          await transferRoomHost(
+            newHostUid: successor.uid,
+            reason: 'Current host left the room; host role handed over automatically.',
+          );
+        } catch (error) {
+          // The room is still left through the normal membership endpoint.
+          // The server must keep the room live even if no successor is available.
+          debugPrint('[AppState] Automatic host handover failed: $error');
+        }
+      }
+    }
+
+    // Do not call closeRoom(): the persistent room and remaining members stay live.
+    leaveRoom();
+  }
+
   void leaveRoom() {
     final closingRoomId = _activeRoom?.id;
     _activeRoomSubscription?.cancel();
