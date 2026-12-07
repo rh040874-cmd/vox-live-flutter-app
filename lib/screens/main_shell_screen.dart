@@ -428,9 +428,9 @@ class MainShellScreen extends StatelessWidget {
             // Close Room button
             IconButton(
               icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 18),
-              tooltip: (appState.activeRoom?.host.id == appState.currentUser.id) ? 'End Broadcast' : 'Leave Room',
+              tooltip: (appState.activeRoom?.host.id == appState.currentUser.id || appState.activeRoom?.creatorUid == appState.currentUser.id) ? 'Leave Room (Keep Live)' : 'Leave Room',
               onPressed: () {
-                final isHost = appState.activeRoom?.host.id == appState.currentUser.id;
+                final isHost = appState.activeRoom?.host.id == appState.currentUser.id || appState.activeRoom?.creatorUid == appState.currentUser.id;
                 if (isHost) {
                   _showHostMiniDockEndBroadcastDialog(context, appState, navController);
                 } else {
