@@ -323,7 +323,9 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
-                    onPressed: () async {
+                    onPressed: isUploadingPicture
+                        ? null
+                        : () async {
                       appState.updateProfile(
                         name: nameController.text.trim(),
                         bio: bioController.text.trim(),
