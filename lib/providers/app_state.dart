@@ -1649,19 +1649,9 @@ class AppState extends ChangeNotifier {
     return _roomService.verifyRoomPin(roomId: roomId, pin: pin);
   }
 
+  /// Backward-compatible exit handler. The room must remain persistent.
   Future<void> closeRoom() async {
-    if (_activeRoom == null) return;
-    try {
-      final roomId = _activeRoom!.id;
-      await _roomService.closeRoom(
-        roomId: roomId,
-        callerHostId: _currentUser.id,
-      );
-      leaveRoom();
-    } catch (e) {
-      debugPrint('Error closing room: $e');
-      rethrow;
-    }
+    await leaveRoomAsHost();
   }
 
   // Backward-compatible wrappers
