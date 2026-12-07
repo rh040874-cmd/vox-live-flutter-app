@@ -77,6 +77,7 @@ class AppState extends ChangeNotifier {
   StreamSubscription<User?>? _authSubscription;
   StreamSubscription<UserModel?>? _profileSubscription;
   StreamSubscription<List<RoomModel>>? _roomsSubscription;
+  StreamSubscription<RoomModel?>? _ownedRoomSubscription;
   StreamSubscription<RoomModel?>? _activeRoomSubscription;
   StreamSubscription<List<VoiceSeat>>? _activeSeatsSubscription;
   StreamSubscription<List<RoomMemberModel>>? _roomMembersSubscription;
@@ -439,14 +440,20 @@ class AppState extends ChangeNotifier {
   // Active Voice Rooms List (Firestore-backed)
   List<RoomModel> _rooms = [];
   List<RoomModel> get rooms => _rooms;
+  RoomModel? _ownedRoom;
 
-  /// Returns the room created by the signed-in user, not just the first room.
+  /// Returns the owner's persistent live room independently of Discover ranking.
   RoomModel? get myRoom {
     final uid = _currentUser.id;
     if (uid.isEmpty || uid == 'guest') return null;
-    if (_activeRoom != null && _activeRoom!.creatorUid == uid) return _activeRoom;
+    if (_ownedRoom != null && _ownedRoom!.creatorUid == uid && _ownedRoom!.isLive) {
+      return _ownedRoom;
+    }
+    if (_activeRoom != null && _activeRoom!.creatorUid == uid && _activeRoom!.isLive) {
+      return _activeRoom;
+    }
     for (final room in _rooms) {
-      if (room.creatorUid == uid) return room;
+      if (room.creatorUid == uid && room.isLive) return room;
     }
     return null;
   }
@@ -681,6 +688,7 @@ class AppState extends ChangeNotifier {
           notifyListeners();
         });
         _initRoomsStream();
+        _initOwnedRoomStream(user.uid);
         if (VoxAppConfig.isRoomApiConfigured) {
           unawaited(loadDiscoverRoomsPage());
         }
@@ -693,6 +701,9 @@ class AppState extends ChangeNotifier {
         _profileSubscription = null;
         _roomsSubscription?.cancel();
         _roomsSubscription = null;
+        _ownedRoomSubscription?.cancel();
+        _ownedRoomSubscription = null;
+        _ownedRoom = null;
         _bannersSubscription?.cancel();
         _bannersSubscription = null;
         _giftCatalogSubscription?.cancel();
@@ -886,6 +897,17 @@ class AppState extends ChangeNotifier {
       _isLoadingRooms = false;
       _roomsError = err.toString().replaceAll('Exception: ', '');
       notifyListeners();
+    });
+  }
+
+  void _initOwnedRoomStream(String ownerId) {
+    _ownedRoomSubscription?.cancel();
+    _ownedRoom = null;
+    _ownedRoomSubscription = _roomService.streamOwnedRoom(ownerId).listen((room) {
+      _ownedRoom = room;
+      notifyListeners();
+    }, onError: (Object error) {
+      debugPrint('[VOX LIVE AppState] Owned room stream error: $error');
     });
   }
 
@@ -1990,6 +2012,7 @@ class AppState extends ChangeNotifier {
       thumbnailUrl: thumbnailUrl,
     );
 
+    _ownedRoom = newRoom;
     final existingIndex = _rooms.indexWhere((room) => room.id == newRoom.id);
     if (existingIndex >= 0) {
       _rooms[existingIndex] = newRoom;
@@ -2812,6 +2835,7 @@ class AppState extends ChangeNotifier {
     _authSubscription?.cancel();
     _profileSubscription?.cancel();
     _roomsSubscription?.cancel();
+    _ownedRoomSubscription?.cancel();
     _bannersSubscription?.cancel();
     _giftCatalogSubscription?.cancel();
     _activeRoomSubscription?.cancel();
