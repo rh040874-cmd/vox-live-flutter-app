@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - import-vox-live-source
+      - feature/vox-live-room-profile-upgrades
     paths:
       - '.github/workflows/flutter-android-build.yml'
       - 'android/**'
