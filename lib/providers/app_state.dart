@@ -1174,7 +1174,7 @@ class AppState extends ChangeNotifier {
   }
 
   // --- Voice Room Navigation & Control ---
-  void enterRoom(RoomModel room) {
+  void enterRoom(RoomModel room, {String? roomPin}) {
     if (_currentUser.isCurrentlyBanned) {
       unawaited(_handleForcedBanSignOut(
         uid: _currentUser.id,
@@ -1209,7 +1209,9 @@ class AppState extends ChangeNotifier {
     notifyListeners();
 
     if (_firebaseUser != null && VoxAppConfig.isRoomApiConfigured) {
-      _authService.validateRoomJoinWithServer(room.id).catchError((Object err) async {
+      _authService
+          .validateRoomJoinWithServer(room.id, pin: roomPin)
+          .catchError((Object err) async {
         if (err is RoomBackendException) {
           if (err.isAuthDenied) {
             await _handleForcedBanSignOut(
