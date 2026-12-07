@@ -1243,21 +1243,40 @@ class AppState extends ChangeNotifier {
         leaveRoom();
         return;
       }
+      final previousSeatCount = _activeRoom?.seatCount;
       final currentSeats = _activeRoom?.seats;
       _activeRoom = updatedRoom.copyWith(
         seats: (currentSeats != null && currentSeats.isNotEmpty)
             ? currentSeats
             : updatedRoom.seats,
       );
+
+      // Re-subscribe when the owner changes the saved seat capacity.
+      if (previousSeatCount != null &&
+          previousSeatCount != updatedRoom.seatCount) {
+        _activeSeatsSubscription?.cancel();
+        _activeSeatsSubscription = _roomService
+            .streamRoomSeats(room.id, seatCount: updatedRoom.seatCount)
+            .listen((seatsList) {
+          if (_activeRoom?.id == room.id) {
+            _activeRoom = _activeRoom!.copyWith(seats: seatsList);
+            _syncAudioPermissionsFromRoom();
+            notifyListeners();
+          }
+        }, onError: (Object error) {
+          debugPrint('[AppState] Room seat capacity stream error: $error');
+        });
+      }
+
       _syncAudioPermissionsFromRoom();
       notifyListeners();
     }, onError: (err) {
       debugPrint('Error streaming active room: $err');
     });
 
-    // 2. Live stream of 15 seats collection
+    // 2. Live stream of the configured seat collection
     _activeSeatsSubscription?.cancel();
-    _activeSeatsSubscription = _roomService.streamRoomSeats(room.id).listen((seatsList) {
+    _activeSeatsSubscription = _roomService.streamRoomSeats(room.id, seatCount: room.seatCount).listen((seatsList) {
       if (_activeRoom != null) {
         _activeRoom = _activeRoom!.copyWith(seats: seatsList);
         _syncAudioPermissionsFromRoom();
