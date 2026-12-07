@@ -93,6 +93,8 @@ class VoxAppConfig {
   // Optimistic UI & Local Cache Tuning
   static const bool optimisticUiEnabled = true;
   static const int localCacheTtlSeconds = 86400; // 24 hours
+  static const int defaultVoiceRoomSeats = 10;
+  static const List<int> supportedVoiceRoomSeatCounts = <int>[10, 15, 20];
   static const int maxVoiceRoomSeats = 20;
 
   static bool get isAgoraFallbackConfigured => agoraAppId.trim().isNotEmpty;
