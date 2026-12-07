@@ -4,6 +4,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
+import '../config/app_config.dart';
 import 'dart:async';
 import 'room_backend_api.dart';
 
@@ -118,10 +119,15 @@ class RoomMusicService {
 
   Future<void> _applyLatestPlayback() async {
     final state = _latestPlayback;
-    if (state == null || _activeRoomId == null) return;
-
-    final trackId = (state['trackId'] ?? state['currentTrackId'] ?? '').toString();
-    if (trackId.isEmpty) return;
+    if (_activeRoomId == null) return;
+    final trackId = (state?['trackId'] ?? state?['currentTrackId'] ?? '').toString();
+    if (state == null || trackId.isEmpty) {
+      if (_player.playing || _loadedTrackId != null) {
+        await _player.stop();
+      }
+      _loadedTrackId = null;
+      return;
+    }
     Map<String, dynamic>? track;
     for (final candidate in _tracks) {
       if ((candidate['id'] ?? candidate['trackId'] ?? '').toString() == trackId) {
@@ -131,8 +137,23 @@ class RoomMusicService {
     }
     if (track == null) return;
 
-    final url = (track['downloadUrl'] ?? track['audioUrl'] ?? track['url'] ?? '').toString();
-    if (url.isEmpty) return;
+    // Never persist or expose Firebase download-token URLs to room listeners.
+    // Media bytes are streamed through the authenticated Worker endpoint.
+    final storagePath = (track['storagePath'] ?? '').toString().trim();
+    if (storagePath.isEmpty) return;
+    final idToken = await _auth.currentUser?.getIdToken();
+    if (idToken == null || idToken.trim().isEmpty) {
+      throw StateError('Your session expired. Sign in again to listen to room music.');
+    }
+    final streamUri = Uri.parse(
+      '${VoxAppConfig.normalizedRoomApiBaseUrl}/v1/rooms/music/stream',
+    ).replace(
+      queryParameters: <String, String>{
+        'roomId': _activeRoomId!,
+        'trackId': trackId,
+      },
+    );
+    final url = streamUri.toString();
 
     final isPlaying = state['isPlaying'] == true ||
         (state['status'] ?? '').toString().toLowerCase() == 'playing';
@@ -151,7 +172,12 @@ class RoomMusicService {
 
     if (_loadedTrackId != trackId) {
       await _player.stop();
-      await _player.setUrl(url);
+      await _player.setUrl(
+        url,
+        headers: <String, String>{
+          'Authorization': 'Bearer ${idToken.trim()}',
+        },
+      );
       _loadedTrackId = trackId;
     }
 
@@ -237,13 +263,10 @@ class RoomMusicService {
         },
       ),
     );
-    final downloadUrl = await storageRef.getDownloadURL();
-
     try {
       return await _roomApi.post('/v1/rooms/music/add-track', <String, dynamic>{
         'roomId': cleanRoomId,
         'title': _titleFromFileName(file.name),
-        'downloadUrl': downloadUrl,
         'storagePath': storagePath,
         'fileSize': file.size,
         'format': extension,
