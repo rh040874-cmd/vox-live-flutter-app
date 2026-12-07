@@ -48,6 +48,20 @@ jobs:
       - name: Verify Android Firebase package configuration
         run: node scripts/verify-firebase-android-config.cjs
 
+      - name: Verify complete Flutter project structure
+        run: |
+          test -f pubspec.yaml
+          test -f pubspec.lock
+          test -f lib/main.dart
+          test -f lib/firebase_options.dart
+          test -f android/app/build.gradle
+          test -f android/app/google-services.json
+          test -f android/gradlew
+          test -f ios/Runner/Info.plist
+          test -d assets
+          test -d test
+          test -d lib
+
       - name: Resolve Flutter dependencies
         run: flutter pub get
 
