@@ -822,6 +822,7 @@ class RoomToolsSheet extends StatelessWidget {
     String selectedTheme = room.activeTheme;
     String? selectedThumbnail = room.thumbnail;
     bool isUploadingRoomImage = false;
+    bool isSavingSettings = false;
 
     showDialog(
       context: context,
@@ -966,19 +967,41 @@ class RoomToolsSheet extends StatelessWidget {
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
-              onPressed: isUploadingRoomImage
+              onPressed: (isUploadingRoomImage || isSavingSettings)
                   ? null
-                  : () {
-                      appState.updateRoomSettings(
-                        title: titleCtrl.text,
-                        mode: room.roomMode,
-                        theme: selectedTheme,
-                        seatCount: selectedSeatCount,
-                        thumbnailUrl: selectedThumbnail,
-                      );
-                      Navigator.pop(dialogCtx);
+                  : () async {
+                      setDialogState(() => isSavingSettings = true);
+                      try {
+                        await appState.updateRoomSettings(
+                          title: titleCtrl.text,
+                          mode: room.roomMode,
+                          theme: selectedTheme,
+                          seatCount: selectedSeatCount,
+                          thumbnailUrl: selectedThumbnail,
+                        );
+                        if (dialogCtx.mounted) Navigator.pop(dialogCtx);
+                      } catch (error) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(error.toString().replaceAll('Exception: ', '')),
+                              backgroundColor: const Color(0xFFEF4444),
+                            ),
+                          );
+                        }
+                      } finally {
+                        if (dialogCtx.mounted) {
+                          setDialogState(() => isSavingSettings = false);
+                        }
+                      }
                     },
-              child: const Text('Save Settings', style: TextStyle(fontWeight: FontWeight.bold)),
+              child: isSavingSettings
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Save Settings', style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         ),
