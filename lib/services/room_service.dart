@@ -579,7 +579,7 @@ class RoomService {
     required String callerHostId,
   }) async {
     if (seatIndex < 0 || seatIndex >= 20) {
-      throw Exception('Invalid seat index #$seatIndex. Must be between 0 and 14.');
+      throw Exception('Invalid seat index #$seatIndex. Must be between 0 and 19.');
     }
 
     try {
