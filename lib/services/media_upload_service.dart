@@ -79,7 +79,8 @@ class MediaUploadService {
     final lowerName = name.toLowerCase();
     if (lowerName.endsWith('.png')) return 'png';
     if (lowerName.endsWith('.webp')) return 'webp';
-    return 'jpg';
+    if (lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg')) return 'jpg';
+    throw StateError('Please choose a JPG, PNG or WEBP image.');
   }
 
   String _contentTypeFor(String extension) {
