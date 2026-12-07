@@ -39,6 +39,7 @@ import '../services/admin_service.dart';
 import '../services/local_cache_service.dart';
 import '../services/audio_connection_manager.dart';
 import '../services/vip_service.dart';
+import '../services/room_music_service.dart';
 
 class AppState extends ChangeNotifier {
   final AuthService _authService = AuthService();
@@ -60,6 +61,9 @@ class AppState extends ChangeNotifier {
   final AdminService _adminService = AdminService();
   final LocalCacheService _localCacheService = LocalCacheService();
   final VipService _vipService = VipService();
+  final RoomMusicService _roomMusicService = RoomMusicService();
+
+  RoomMusicService get roomMusicService => _roomMusicService;
   late final WebRtcAudioEngine _webRtcAudioEngine = WebRtcAudioEngine(
     signalingService: _webrtcSignalingService,
     voiceService: _voiceService,
@@ -1166,6 +1170,7 @@ class AppState extends ChangeNotifier {
     _seatRequests = [];
     _roomEvents = [];
     _activeRoom = room;
+    unawaited(_roomMusicService.attachRoom(room.id));
     _isStageMinimized = false;
     _chatMessages = [
       ChatMessage(
@@ -1361,6 +1366,7 @@ class AppState extends ChangeNotifier {
 
   void leaveRoom() {
     final closingRoomId = _activeRoom?.id;
+    unawaited(_roomMusicService.detachRoom());
     _activeRoomSubscription?.cancel();
     _activeRoomSubscription = null;
     _activeSeatsSubscription?.cancel();
@@ -2780,6 +2786,7 @@ class AppState extends ChangeNotifier {
     _giftBannerDismissTimer?.cancel();
     _audioConnectionManager.dispose();
     _webRtcAudioEngine.dispose();
+    unawaited(_roomMusicService.dispose());
     super.dispose();
   }
 }
