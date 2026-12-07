@@ -404,6 +404,7 @@ class RoomService {
       final opId = 'create_${host.id}_${DateTime.now().millisecondsSinceEpoch}';
       final payload = await _roomApi.post('/v1/rooms/create', <String, dynamic>{
         'title': title.trim().isEmpty ? "${host.name}'s VIP Lounge" : title.trim(),
+        'ownerId': host.id,
         'category': category,
         'theme': theme,
         'roomMode': roomMode,
@@ -468,7 +469,7 @@ class RoomService {
     required UserModel user,
   }) async {
     if (targetSeatIndex < 0 || targetSeatIndex >= 20) {
-      throw Exception('Invalid seat index #$targetSeatIndex. Must be between 0 and 14.');
+      throw Exception('Invalid seat index #$targetSeatIndex. Must be between 0 and 19.');
     }
 
     try {
@@ -554,8 +555,8 @@ class RoomService {
     required bool currentLockState,
     required String callerHostId,
   }) async {
-    if (seatIndex < 1 || seatIndex >= 15) {
-      throw Exception('Invalid guest seat index #$seatIndex. Must be between 1 and 14.');
+    if (seatIndex < 1 || seatIndex >= 20) {
+      throw Exception('Invalid guest seat index #$seatIndex. Must be between 1 and 19.');
     }
 
     try {
