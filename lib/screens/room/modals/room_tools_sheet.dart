@@ -332,7 +332,7 @@ class RoomToolsSheet extends StatelessWidget {
                   ),
                   icon: const Icon(Icons.power_settings_new_rounded, size: 18),
                   label: const Text(
-                    'End Live Broadcast (Archive Stage)',
+                    'Leave Room (Keep Live)',
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   ),
                   onPressed: () {
@@ -358,11 +358,11 @@ class RoomToolsSheet extends StatelessWidget {
           children: const [
             Icon(Icons.warning_amber_rounded, color: Color(0xFFEF4444)),
             SizedBox(width: 8),
-            Text('End Live Broadcast?', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+            Text('Leave Your Room?', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
           ],
         ),
         content: const Text(
-          'Closing this audio lounge will vacate all 15 armchair seats and archive the session.',
+          'Your room will stay live and saved. Other members will remain connected.',
           style: TextStyle(color: Colors.white70, fontSize: 12),
         ),
         actions: [
@@ -379,7 +379,7 @@ class RoomToolsSheet extends StatelessWidget {
             onPressed: () async {
               Navigator.pop(ctx);
               try {
-                await appState.closeRoom();
+                await appState.leaveRoomAsHost();
               } catch (e) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -391,7 +391,7 @@ class RoomToolsSheet extends StatelessWidget {
                 }
               }
             },
-            child: const Text('End Broadcast', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text('Leave Room', style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
