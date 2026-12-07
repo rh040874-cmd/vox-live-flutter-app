@@ -338,7 +338,6 @@ class RoomService {
         .collection('rooms')
         .where('hostId', isEqualTo: cleanOwnerId)
         .where('status', isEqualTo: 'live')
-        .where('roomMode', isEqualTo: 'Public')
         .snapshots()
         .listen(
       (snapshot) => replaceFromSnapshot(snapshot, hostedRooms, 'hosted'),
