@@ -210,8 +210,18 @@ class AgencyService {
         throw StateError('Agency $cleanAgencyId does not exist.');
       }
       final existingHostSnap = await transaction.get(hostRef);
+      final existingAgencyId =
+          (existingHostSnap.data()?['agencyId'] as String?)?.trim() ?? '';
+      if (existingHostSnap.exists &&
+          existingAgencyId.isNotEmpty &&
+          existingAgencyId != cleanAgencyId) {
+        throw StateError(
+          'This host is already registered with another agency. '
+          'A verified agency-transfer process is required before re-registering.',
+        );
+      }
       final alreadyRegisteredHere = existingHostSnap.exists &&
-          (existingHostSnap.data()?['agencyId'] as String?) == cleanAgencyId;
+          existingAgencyId == cleanAgencyId;
 
       if (!alreadyRegisteredHere) {
         transaction.update(agencyRef, <String, dynamic>{
