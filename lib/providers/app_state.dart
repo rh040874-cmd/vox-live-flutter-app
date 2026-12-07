@@ -1597,12 +1597,34 @@ class AppState extends ChangeNotifier {
     );
   }
 
-  Future<void> toggleRoomLock() async {
+  Future<void> toggleRoomLock({String? pin}) async {
     if (_activeRoom == null) return;
-    final currentlyLocked = _activeRoom!.isRoomLocked;
-    await _roomService.moderateRoom(
-      roomId: _activeRoom!.id,
-      action: currentlyLocked ? 'unlock_room' : 'lock_room',
+    final room = _activeRoom!;
+    if (room.isRoomLocked) {
+      await _roomService.moderateRoom(
+        roomId: room.id,
+        action: 'unlock_room',
+      );
+      return;
+    }
+
+    final cleanPin = pin?.trim() ?? '';
+    if (!RegExp(r'^\\d{4}$').hasMatch(cleanPin)) {
+      throw ArgumentError('Enter a four-digit PIN before locking the room.');
+    }
+    await _roomService.lockRoomWithPin(
+      roomId: room.id,
+      pin: cleanPin,
+    );
+  }
+
+  Future<bool> verifyRoomPin({
+    required String roomId,
+    required String pin,
+  }) {
+    return _roomService.verifyRoomPin(
+      roomId: roomId,
+      pin: pin,
     );
   }
 
