@@ -395,7 +395,6 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
         ),
           ),
         ),
-      ),
     ).whenComplete(() async {
       final uncommittedUrl = pendingAvatarUploadUrl;
       pendingAvatarUploadUrl = null;
