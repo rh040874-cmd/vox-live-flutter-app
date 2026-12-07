@@ -11,7 +11,9 @@ void main() {
     test('normalizes trailing slash safely and validates scheme', () {
       expect(VoxAppConfig.roomApiTimeout, const Duration(seconds: 15));
       expect(VoxAppConfig.firebaseProjectId, 'vox-live-48978');
-      expect(VoxAppConfig.maxVoiceRoomSeats, 15);
+      expect(VoxAppConfig.defaultVoiceRoomSeats, 10);
+      expect(VoxAppConfig.maxVoiceRoomSeats, 20);
+      expect(VoxAppConfig.supportedVoiceRoomSeatCounts, [10, 15, 20]);
     });
 
     test('rejects null, empty, malformed, and placeholder Worker URLs', () {
