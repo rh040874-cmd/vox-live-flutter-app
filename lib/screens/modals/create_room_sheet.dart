@@ -394,7 +394,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
                   elevation: 8,
                   shadowColor: const Color(0xFF8A2BE2).withOpacity(0.5),
                 ),
-                onPressed: _isCreating ? null : () async {
+                onPressed: (_isCreating || _isUploadingRoomImage) ? null : () async {
                   setState(() => _isCreating = true);
                   try {
                     final newRoom = await appState.createRoom(
