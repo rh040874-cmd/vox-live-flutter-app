@@ -81,6 +81,7 @@ class VoiceSeat {
 
 class RoomModel {
   final String id;
+  final String ownerId;
   final String title;
   final UserModel host;
   final String category; // 'Music Jam', 'Late Night Talk', 'Gaming & Anime', etc.
@@ -117,6 +118,7 @@ class RoomModel {
 
   // Convenient getter for security rule and host verification
   String get hostId => host.id;
+  String get creatorUid => ownerId.trim().isNotEmpty ? ownerId : host.id;
   bool get isLive =>
       status == 'live' &&
       lifecycleState != 'closed' &&
@@ -150,6 +152,7 @@ class RoomModel {
 
   RoomModel({
     required this.id,
+    this.ownerId = '',
     required this.title,
     required this.host,
     this.category = 'Music & Chill',
@@ -187,6 +190,7 @@ class RoomModel {
 
   RoomModel copyWith({
     String? id,
+    String? ownerId,
     String? title,
     UserModel? host,
     String? category,
@@ -223,6 +227,7 @@ class RoomModel {
   }) {
     return RoomModel(
       id: id ?? this.id,
+      ownerId: ownerId ?? this.ownerId,
       title: title ?? this.title,
       host: host ?? this.host,
       category: category ?? this.category,
@@ -263,6 +268,7 @@ class RoomModel {
   Map<String, dynamic> toMap() {
     return {
       'id': id,
+      'ownerId': creatorUid,
       'title': title,
       'hostId': host.id,
       'hostName': host.name,
@@ -340,6 +346,7 @@ class RoomModel {
 
     return RoomModel(
       id: docId,
+      ownerId: (data['ownerId'] ?? data['createdByUid'] ?? data['hostId'] ?? '').toString(),
       title: (data['title'] as String?) ?? 'Live Audio Lounge',
       host: hostUser,
       category: (data['category'] as String?) ?? 'Music Jam',
