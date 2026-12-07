@@ -5,6 +5,7 @@ import '../../../providers/app_state.dart';
 import '../../../theme/vox_theme.dart';
 import '../../modals/report_modal_sheet.dart';
 import 'audio_settings_sheet.dart';
+import '../../../services/media_upload_service.dart';
 
 class RoomToolsSheet extends StatelessWidget {
   final VoidCallback onOpenThemePicker;
@@ -238,15 +239,25 @@ class RoomToolsSheet extends StatelessWidget {
                     },
                   ),
                   _buildToolItem(
-                    icon: Icons.public_rounded,
+                    icon: Icons.event_seat_rounded,
                     color: const Color(0xFF38BDF8),
-                    label: 'Room Mode',
-                    subtitle: room.roomMode,
-                    onTap: () => _showRoomModeDialog(context, appState),
+                    label: 'Seat Mode',
+                    subtitle: '${room.seatCount} Seats',
+                    onTap: () => _showSeatModeDialog(context, appState),
                   ),
                 ],
 
                 if (isHost) ...[
+                  _buildToolItem(
+                    icon: Icons.palette_rounded,
+                    color: const Color(0xFFE879F9),
+                    label: 'Room Theme',
+                    subtitle: 'Change Background',
+                    onTap: () {
+                      Navigator.pop(context);
+                      onOpenThemePicker();
+                    },
+                  ),
                   _buildToolItem(
                     icon: Icons.admin_panel_settings_rounded,
                     color: const Color(0xFFC084FC),
@@ -536,35 +547,56 @@ class RoomToolsSheet extends StatelessWidget {
     );
   }
 
-  // --- 2. Room Mode Modal ---
-  void _showRoomModeDialog(BuildContext context, AppState appState) {
+  // --- Seat Mode: persistent room capacity selector ---
+  void _showSeatModeDialog(BuildContext context, AppState appState) {
     Navigator.pop(context);
-    const modes = ['Public', 'Private (PIN)', 'VIP Only (Lv. 10+)', 'Party Mode'];
+    final room = appState.activeRoom;
+    if (room == null) return;
 
+    const capacities = [10, 15, 20];
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1742),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: const Text('Select Room Mode', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+        title: const Text(
+          'Seat Mode',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
-          children: modes.map((m) {
-            final isCurrent = appState.activeRoom?.roomMode == m;
+          children: capacities.map((count) {
+            final selected = room.seatCount == count;
             return ListTile(
               leading: Icon(
-                m.contains('Public')
-                    ? Icons.public_rounded
-                    : (m.contains('Private')
-                        ? Icons.lock_rounded
-                        : (m.contains('VIP') ? Icons.workspace_premium_rounded : Icons.celebration_rounded)),
-                color: isCurrent ? const Color(0xFF00E5FF) : Colors.white54,
+                Icons.event_seat_rounded,
+                color: selected ? const Color(0xFF00E5FF) : Colors.white54,
               ),
-              title: Text(m, style: TextStyle(color: isCurrent ? const Color(0xFF00E5FF) : Colors.white, fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal)),
-              trailing: isCurrent ? const Icon(Icons.check_rounded, color: Color(0xFF00E5FF)) : null,
+              title: Text(
+                '$count Seats',
+                style: TextStyle(
+                  color: selected ? const Color(0xFF00E5FF) : Colors.white,
+                  fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                ),
+              ),
+              trailing: selected ? const Icon(Icons.check_rounded, color: Color(0xFF00E5FF)) : null,
               onTap: () {
                 Navigator.pop(ctx);
-                appState.setRoomMode(m);
+                try {
+                  appState.updateRoomSettings(
+                    title: room.title,
+                    mode: room.roomMode,
+                    theme: room.activeTheme,
+                    seatCount: count,
+                  );
+                } catch (e) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(e.toString().replaceAll('Exception: ', '')),
+                      backgroundColor: const Color(0xFFEF4444),
+                    ),
+                  );
+                }
               },
             );
           }).toList(),
@@ -683,15 +715,17 @@ class RoomToolsSheet extends StatelessWidget {
     );
   }
 
-  // --- 8. Room Settings Dialog ---
+  // --- Room Settings: title, seat capacity, theme, and room cover ---
   void _showSettingsDialog(BuildContext context, AppState appState) {
     Navigator.pop(context);
     final room = appState.activeRoom;
     if (room == null) return;
 
     final titleCtrl = TextEditingController(text: room.title);
-    String selectedMode = room.roomMode;
+    int selectedSeatCount = room.seatCount;
     String selectedTheme = room.activeTheme;
+    String? selectedThumbnail = room.thumbnail;
+    bool isUploadingRoomImage = false;
 
     showDialog(
       context: context,
@@ -699,7 +733,10 @@ class RoomToolsSheet extends StatelessWidget {
         builder: (dialogCtx, setDialogState) => AlertDialog(
           backgroundColor: const Color(0xFF1E1742),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          title: const Text('Room Configuration', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+          title: const Text(
+            'Room Settings',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
+          ),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -721,19 +758,75 @@ class RoomToolsSheet extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 14),
-                const Text('Room Mode', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
+                const Text('Room Picture', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: SizedBox(
+                        width: 64,
+                        height: 64,
+                        child: selectedThumbnail == null
+                            ? const ColoredBox(
+                                color: Color(0xFF140F2D),
+                                child: Icon(Icons.image_rounded, color: Colors.white54),
+                              )
+                            : Image.network(selectedThumbnail!, fit: BoxFit.cover),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: isUploadingRoomImage
+                            ? null
+                            : () async {
+                                setDialogState(() => isUploadingRoomImage = true);
+                                try {
+                                  final url = await MediaUploadService().pickAndUploadImage(
+                                    uid: appState.currentUser.id,
+                                    folder: 'room-covers',
+                                  );
+                                  if (url != null) {
+                                    setDialogState(() => selectedThumbnail = url);
+                                  }
+                                } catch (e) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(e.toString().replaceAll('Exception: ', '')),
+                                        backgroundColor: const Color(0xFFEF4444),
+                                      ),
+                                    );
+                                  }
+                                } finally {
+                                  if (dialogCtx.mounted) {
+                                    setDialogState(() => isUploadingRoomImage = false);
+                                  }
+                                }
+                              },
+                        icon: isUploadingRoomImage
+                            ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.upload_rounded, size: 15),
+                        label: const Text('Upload New Picture', style: TextStyle(fontSize: 10)),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                const Text('Seat Mode', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 6,
-                  children: ['Public', 'Private (PIN)', 'VIP Only', 'Party'].map((m) {
-                    final isSel = selectedMode == m;
+                  children: [10, 15, 20].map((count) {
+                    final isSelected = selectedSeatCount == count;
                     return ChoiceChip(
-                      label: Text(m, style: TextStyle(fontSize: 10, color: isSel ? Colors.white : Colors.white70)),
-                      selected: isSel,
+                      label: Text('$count Seats', style: TextStyle(fontSize: 10, color: isSelected ? Colors.white : Colors.white70)),
+                      selected: isSelected,
                       selectedColor: VoxTheme.primaryPurple,
                       backgroundColor: const Color(0xFF140F2D),
-                      onSelected: (val) {
-                        if (val) setDialogState(() => selectedMode = m);
+                      onSelected: (value) {
+                        if (value) setDialogState(() => selectedSeatCount = count);
                       },
                     );
                   }).toList(),
@@ -748,15 +841,17 @@ class RoomToolsSheet extends StatelessWidget {
                     {'id': 'golden-stage', 'name': '👑 Golden'},
                     {'id': 'cyber-neon', 'name': '⚡ Cyber'},
                     {'id': 'purple-haze', 'name': '💜 Purple'},
+                    {'id': 'emerald-lounge', 'name': '🌿 Emerald'},
+                    {'id': 'ruby-palace', 'name': '💎 Ruby'},
                   ].map((th) {
-                    final isSel = selectedTheme == th['id'];
+                    final isSelected = selectedTheme == th['id'];
                     return ChoiceChip(
-                      label: Text(th['name']!, style: TextStyle(fontSize: 10, color: isSel ? Colors.white : Colors.white70)),
-                      selected: isSel,
+                      label: Text(th['name']!, style: TextStyle(fontSize: 10, color: isSelected ? Colors.white : Colors.white70)),
+                      selected: isSelected,
                       selectedColor: const Color(0xFF8A2BE2),
                       backgroundColor: const Color(0xFF140F2D),
-                      onSelected: (val) {
-                        if (val) setDialogState(() => selectedTheme = th['id']!);
+                      onSelected: (value) {
+                        if (value) setDialogState(() => selectedTheme = th['id']!);
                       },
                     );
                   }).toList(),
@@ -775,14 +870,18 @@ class RoomToolsSheet extends StatelessWidget {
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
-              onPressed: () {
-                appState.updateRoomSettings(
-                  title: titleCtrl.text,
-                  mode: selectedMode,
-                  theme: selectedTheme,
-                );
-                Navigator.pop(dialogCtx);
-              },
+              onPressed: isUploadingRoomImage
+                  ? null
+                  : () {
+                      appState.updateRoomSettings(
+                        title: titleCtrl.text,
+                        mode: room.roomMode,
+                        theme: selectedTheme,
+                        seatCount: selectedSeatCount,
+                        thumbnailUrl: selectedThumbnail,
+                      );
+                      Navigator.pop(dialogCtx);
+                    },
               child: const Text('Save Settings', style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
