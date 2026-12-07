@@ -14,6 +14,10 @@ on:
       - 'pubspec.lock'
       - 'test/**'
       - 'scripts/**'
+      - 'firebase/**'
+      - 'firebase.json'
+      - '.firebaserc'
+      - 'VOX_LIVE_HANDOVER.md'
   workflow_dispatch:
 
 permissions:
