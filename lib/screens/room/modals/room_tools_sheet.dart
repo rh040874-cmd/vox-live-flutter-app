@@ -821,6 +821,7 @@ class RoomToolsSheet extends StatelessWidget {
     int selectedSeatCount = room.seatCount;
     String selectedTheme = room.activeTheme;
     String? selectedThumbnail = room.thumbnail;
+    String? pendingThumbnailUploadUrl;
     bool isUploadingRoomImage = false;
     bool isSavingSettings = false;
 
@@ -885,7 +886,20 @@ class RoomToolsSheet extends StatelessWidget {
                                     folder: 'room-covers',
                                   );
                                   if (url != null) {
-                                    setDialogState(() => selectedThumbnail = url);
+                                    final previousPendingUrl = pendingThumbnailUploadUrl;
+                                     pendingThumbnailUploadUrl = url;
+                                     setDialogState(() => selectedThumbnail = url);
+                                     if (previousPendingUrl != null) {
+                                       try {
+                                         await MediaUploadService().deleteUploadedImageIfOwned(
+                                           uid: appState.currentUser.id,
+                                           folder: 'room-covers',
+                                           downloadUrl: previousPendingUrl,
+                                         );
+                                       } catch (cleanupError) {
+                                         debugPrint('[RoomSettings] Previous temporary cover cleanup failed: $cleanupError');
+                                       }
+                                     }
                                   }
                                 } catch (e) {
                                   if (context.mounted) {
@@ -979,8 +993,26 @@ class RoomToolsSheet extends StatelessWidget {
                           seatCount: selectedSeatCount,
                           thumbnailUrl: selectedThumbnail,
                         );
+                        if (pendingThumbnailUploadUrl != null &&
+                            appState.activeRoom?.thumbnail == pendingThumbnailUploadUrl) {
+                          pendingThumbnailUploadUrl = null;
+                        }
                         if (dialogCtx.mounted) Navigator.pop(dialogCtx);
                       } catch (error) {
+                        final pendingUrl = pendingThumbnailUploadUrl;
+                        if (pendingUrl != null &&
+                            appState.activeRoom?.thumbnail != pendingUrl) {
+                          pendingThumbnailUploadUrl = null;
+                          try {
+                            await MediaUploadService().deleteUploadedImageIfOwned(
+                              uid: appState.currentUser.id,
+                              folder: 'room-covers',
+                              downloadUrl: pendingUrl,
+                            );
+                          } catch (cleanupError) {
+                            debugPrint('[RoomSettings] Uncommitted cover cleanup failed: $cleanupError');
+                          }
+                        }
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
@@ -1006,7 +1038,23 @@ class RoomToolsSheet extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ).whenComplete(() async {
+      final pendingUrl = pendingThumbnailUploadUrl;
+      pendingThumbnailUploadUrl = null;
+      if (pendingUrl != null &&
+          appState.activeRoom?.thumbnail != pendingUrl) {
+        try {
+          await MediaUploadService().deleteUploadedImageIfOwned(
+            uid: appState.currentUser.id,
+            folder: 'room-covers',
+            downloadUrl: pendingUrl,
+          );
+        } catch (error) {
+          debugPrint('[RoomSettings] Cancelled cover cleanup failed: $error');
+        }
+      }
+      titleCtrl.dispose();
+    });
   }
 
   void _showSeatQueueModal(BuildContext context, AppState appState) {
