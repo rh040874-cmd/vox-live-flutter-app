@@ -55,7 +55,7 @@ class MediaUploadService {
       throw StateError('Please select an image smaller than 8 MB.');
     }
 
-    final extension = _extensionFor(picked.name, picked.mimeType);
+    final extension = _extensionFor(picked.name);
     final contentType = _contentTypeFor(extension);
     final timestamp = DateTime.now().millisecondsSinceEpoch;
     final objectPath = 'users/$cleanUid/$cleanFolder/$timestamp.$extension';
@@ -75,12 +75,10 @@ class MediaUploadService {
     return ref.getDownloadURL();
   }
 
-  String _extensionFor(String name, String? mimeType) {
+  String _extensionFor(String name) {
     final lowerName = name.toLowerCase();
     if (lowerName.endsWith('.png')) return 'png';
     if (lowerName.endsWith('.webp')) return 'webp';
-    if (mimeType == 'image/png') return 'png';
-    if (mimeType == 'image/webp') return 'webp';
     return 'jpg';
   }
 
