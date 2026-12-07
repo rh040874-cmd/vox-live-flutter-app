@@ -274,32 +274,85 @@ class RoomService {
     }
   }
 
-  /// Streams the signed-in user's own live room independently of the ranked Discover feed.
-  /// This keeps Mine > My Room reliable even when the room is outside the top 50 results.
+  /// Streams the signed-in user's room independently of the ranked Discover feed.
+  ///
+  /// The current deployed Worker stores the active host in [hostId] but does not
+  /// yet persist the original owner after host transfer. Listen to both fields:
+  /// [hostId] keeps existing rooms discoverable now, while [ownerId] supports the
+  /// persistent-owner contract once the Worker source migration is deployed.
   Stream<RoomModel?> streamOwnedRoom(String ownerId) {
     final cleanOwnerId = ownerId.trim();
     if (cleanOwnerId.isEmpty || cleanOwnerId == 'guest') {
       return Stream<RoomModel?>.value(null);
     }
-    return _firestore
-        .collection('rooms')
-        .where('ownerId', isEqualTo: cleanOwnerId)
-        .snapshots()
-        .map((snapshot) {
+
+    final controller = StreamController<RoomModel?>();
+    final Map<String, RoomModel> ownerRooms = <String, RoomModel>{};
+    final Map<String, RoomModel> hostedRooms = <String, RoomModel>{};
+    StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? ownerSub;
+    StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? hostSub;
+
+    void emitBestMatch() {
+      if (controller.isClosed) return;
+      final candidates = <RoomModel>[
+        ...ownerRooms.values,
+        ...hostedRooms.values,
+      ].where((room) => room.isLive).toList();
+      controller.add(candidates.isEmpty ? null : candidates.first);
+    }
+
+    void replaceFromSnapshot(
+      QuerySnapshot<Map<String, dynamic>> snapshot,
+      Map<String, RoomModel> destination,
+      String source,
+    ) {
+      destination.clear();
       for (final doc in snapshot.docs) {
         final data = doc.data();
         if (data['status'] != 'live') continue;
         try {
-          return RoomModel.fromMap(doc.id, data);
+          final room = RoomModel.fromMap(doc.id, data);
+          if (room.isLive) destination[doc.id] = room;
         } catch (error) {
-          debugPrint('[VOX LIVE RoomService] Invalid owned room ${doc.id}: $error');
+          debugPrint('[VOX LIVE RoomService] Invalid $source room ${doc.id}: $error');
         }
       }
-      return null;
-    }).handleError((Object error) {
-      debugPrint('[VOX LIVE RoomService] Owned room stream error: $error');
-      return null;
-    });
+      emitBestMatch();
+    }
+
+    ownerSub = _firestore
+        .collection('rooms')
+        .where('ownerId', isEqualTo: cleanOwnerId)
+        .snapshots()
+        .listen(
+      (snapshot) => replaceFromSnapshot(snapshot, ownerRooms, 'owned'),
+      onError: (Object error) {
+        // Older Worker documents do not contain ownerId yet. Keep the hostId
+        // stream active instead of failing the whole My Room lookup.
+        debugPrint('[VOX LIVE RoomService] Original-owner room query unavailable: $error');
+      },
+    );
+
+    hostSub = _firestore
+        .collection('rooms')
+        .where('hostId', isEqualTo: cleanOwnerId)
+        .snapshots()
+        .listen(
+      (snapshot) => replaceFromSnapshot(snapshot, hostedRooms, 'hosted'),
+      onError: (Object error) {
+        debugPrint('[VOX LIVE RoomService] Host room stream error: $error');
+        emitBestMatch();
+      },
+    );
+
+    controller.onCancel = () async {
+      await ownerSub?.cancel();
+      await hostSub?.cancel();
+      ownerSub = null;
+      hostSub = null;
+    };
+
+    return controller.stream;
   }
 
   /// Real-time stream for single room metadata document
