@@ -1615,15 +1615,15 @@ class AppState extends ChangeNotifier {
 
   Future<void> kickOccupant(int seatIndex, String targetOccupantId) async {
     if (_activeRoom == null) return;
-    final protectedSeat = _activeRoom!.seats.firstWhere(
-      (seat) => seat.seatIndex == seatIndex,
-      orElse: () => VoiceSeat(seatIndex: seatIndex),
-    );
-    final targetUser = protectedSeat.occupant;
-    if (targetUser != null &&
-        (targetUser.hasUniversalAntiKickProtection ||
-            (_activeRoom!.roomMode == 'Public' &&
-                targetUser.hasPublicRoomAntiKickProtection))) {
+    final matchingMembers = _roomMembers
+        .where((member) => member.uid == targetOccupantId)
+        .toList();
+    if (matchingMembers.isEmpty || !matchingMembers.first.antiKickVerified) {
+      throw Exception(
+        'Kick is temporarily disabled because the room server has not verified this member\'s Anti-Kick entitlement.',
+      );
+    }
+    if (matchingMembers.first.antiKickProtected) {
       throw Exception('This member is protected by Anti-Kick.');
     }
     try {
@@ -1647,7 +1647,12 @@ class AppState extends ChangeNotifier {
   Future<void> kickParticipantFromRoom(String targetUid) async {
     if (_activeRoom == null) return;
     final members = _roomMembers.where((member) => member.uid == targetUid).toList();
-    if (members.isNotEmpty && members.first.antiKickProtected) {
+    if (members.isEmpty || !members.first.antiKickVerified) {
+      throw Exception(
+        'Kick is temporarily disabled because the room server has not verified this member\'s Anti-Kick entitlement.',
+      );
+    }
+    if (members.first.antiKickProtected) {
       throw Exception('This member is protected by Anti-Kick.');
     }
     await _roomService.moderateRoom(
