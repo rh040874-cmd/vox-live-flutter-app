@@ -541,8 +541,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
     final user = widget.isCurrentUser ? appState.currentUser : (widget.user ?? appState.currentUser);
-    final hasRegisteredAgency = user.isAgencyMember &&
-        (user.agencyName?.trim().isNotEmpty ?? false);
+    final hasRegisteredAgency = user.hasVerifiedAgency;
 
     return Scaffold(
       backgroundColor: VoxTheme.backgroundStart,
