@@ -8,6 +8,7 @@ import 'user_profile_detail_screen.dart';
 import 'modals/settings_sheet.dart';
 import 'modals/visitors_sheet.dart';
 import 'vip_club_screen.dart';
+import 'my_wallet_screen.dart';
 import 'modals/family_agency_sheet.dart';
 import 'modals/host_center_sheet.dart';
 import '../../widgets/avatar_frame_widget.dart';
@@ -85,24 +86,34 @@ class ProfileScreen extends StatelessWidget {
   }
 
   void _showFamily(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => const FamilyAgencySheet(initialTab: 0),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          backgroundColor: const Color(0xFF140F2D),
+          body: SafeArea(
+            child: FamilyAgencySheet(initialTab: 0, fullScreen: true),
+          ),
+        ),
+      ),
     );
   }
 
   void _showAgency(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => const FamilyAgencySheet(initialTab: 1),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          backgroundColor: const Color(0xFF140F2D),
+          body: SafeArea(
+            child: FamilyAgencySheet(initialTab: 1, fullScreen: true),
+          ),
+        ),
+      ),
     );
   }
 
-  @override
+    @override
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
     final user = appState.currentUser;
@@ -502,7 +513,12 @@ class ProfileScreen extends StatelessWidget {
                   title: 'My Wallet',
                   subtitle: '${user.coins} Coins · ${user.diamonds} Diamonds',
                   trailingBadge: 'RECHARGE',
-                  onTap: onOpenRecharge,
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => MyWalletScreen(onRecharge: onOpenRecharge),
+                    ),
+                  ),
                 ),
                 const Divider(color: Colors.white10, height: 1),
 
