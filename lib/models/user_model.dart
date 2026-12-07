@@ -195,6 +195,11 @@ class UserModel {
     return true;
   }
 
+  /// VIP 4+ grants anti-kick in public rooms; VIP 7 grants it in all rooms.
+  bool get hasPublicRoomAntiKickProtection => activeVipTierLevel >= 4;
+
+  bool get hasUniversalAntiKickProtection => activeVipTierLevel >= 7;
+
   /// Authoritative non-expired standard VIP 1-7 status check.
   bool get hasActiveVip {
     if (!isVip) return false;
