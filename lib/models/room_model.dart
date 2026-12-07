@@ -333,7 +333,7 @@ class RoomModel {
         ? rawMods.map((e) => e.toString()).where((e) => e.isNotEmpty).toList()
         : const [];
 
-    final rawSeatCount = (data['seatCount'] as num?)?.toInt() ?? 15;
+    final rawSeatCount = (data['seatCount'] as num?)?.toInt() ?? (seats?.length ?? 15);
     final parsedSeatCount = const [10, 15, 20].contains(rawSeatCount)
         ? rawSeatCount
         : 15;
