@@ -1344,13 +1344,17 @@ class AppState extends ChangeNotifier {
       // If the member stream has not populated yet, use current occupied seats
       // as a fallback list of room participants.
       String? successorUid = candidates.isNotEmpty ? candidates.first.uid : null;
-      successorUid ??= room.seats
-          .where((seat) =>
-              seat.seatIndex != 0 &&
-              seat.occupant != null &&
-              seat.occupant!.id != _currentUser.id)
-          .map((seat) => seat.occupant!.id)
-          .firstOrNull;
+      if (successorUid == null) {
+        for (final seat in room.seats) {
+          final occupant = seat.occupant;
+          if (seat.seatIndex != 0 &&
+              occupant != null &&
+              occupant.id != _currentUser.id) {
+            successorUid = occupant.id;
+            break;
+          }
+        }
+      }
 
       if (successorUid != null && successorUid.isNotEmpty) {
         try {
