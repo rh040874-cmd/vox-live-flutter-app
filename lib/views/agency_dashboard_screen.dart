@@ -395,8 +395,15 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
     final ownerUid = appState.currentUser.id;
-    final agencyStream = widget.agencyId != null && widget.agencyId!.trim().isNotEmpty
-        ? appState.agencyService.streamAgency(widget.agencyId!.trim())
+    final requestedAgencyId = widget.agencyId?.trim() ?? '';
+    final linkedAgencyId = appState.currentUser.hasVerifiedAgency
+        ? (appState.currentUser.agencyId?.trim() ?? '')
+        : '';
+    final effectiveAgencyId = requestedAgencyId.isNotEmpty
+        ? requestedAgencyId
+        : linkedAgencyId;
+    final agencyStream = effectiveAgencyId.isNotEmpty
+        ? appState.agencyService.streamAgency(effectiveAgencyId)
         : appState.agencyByOwnerStream(ownerUid);
 
     return Scaffold(
