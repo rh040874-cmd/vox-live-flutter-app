@@ -1241,9 +1241,9 @@ class AppState extends ChangeNotifier {
       debugPrint('Error streaming active room: $err');
     });
 
-    // 2. Live stream of 15 seats collection
+    // 2. Live stream of the saved room seat capacity
     _activeSeatsSubscription?.cancel();
-    _activeSeatsSubscription = _roomService.streamRoomSeats(room.id).listen((seatsList) {
+    _activeSeatsSubscription = _roomService.streamRoomSeats(room.id, seatCount: room.seatCount).listen((seatsList) {
       if (_activeRoom != null) {
         _activeRoom = _activeRoom!.copyWith(seats: seatsList);
         _syncAudioPermissionsFromRoom();
@@ -2196,7 +2196,7 @@ class AppState extends ChangeNotifier {
             ChatMessage(
               id: 'msg_rm_lvl_${DateTime.now().millisecondsSinceEpoch}',
               senderName: 'STAGE LEVEL UP',
-              text: '👑 Room reached Level $calcRoomLevel [$badge]! All 15 seats enhanced with VIP perks!',
+              text: '👑 Room reached Level $calcRoomLevel [$badge]! All ${_activeRoom?.seatCount ?? 10} seats enhanced with VIP perks!',
               isSystem: true,
             ),
           );
