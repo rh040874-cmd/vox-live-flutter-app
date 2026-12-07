@@ -33,6 +33,7 @@ class MainShellScreen extends StatelessWidget {
     RoomModel room,
   ) async {
     final isOwner = room.hostId == appState.currentUser.id || room.creatorUid == appState.currentUser.id;
+    String? verifiedRoomPin;
     if (room.isRoomLocked && !isOwner) {
       final controller = TextEditingController();
       final pin = await showDialog<String>(
@@ -95,6 +96,7 @@ class MainShellScreen extends StatelessWidget {
           );
           return;
         }
+        verifiedRoomPin = pin;
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(e.toString().replaceAll('Exception: ', '')), backgroundColor: const Color(0xFFEF4444)),
@@ -103,7 +105,7 @@ class MainShellScreen extends StatelessWidget {
       }
     }
     if (!context.mounted) return;
-    appState.enterRoom(room);
+    appState.enterRoom(room, roomPin: verifiedRoomPin);
     navController.setLiveRoomActive(true, room.id);
   }
 
