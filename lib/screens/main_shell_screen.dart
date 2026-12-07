@@ -273,8 +273,14 @@ class MainShellScreen extends StatelessWidget {
                   ProfileScreen(
                     onOpenRecharge: () => _showRechargeModal(context),
                     onOpenMyRoom: () {
-                      if (appState.rooms.isNotEmpty) {
-                        _openRoomWithPinGate(context, appState, navController, appState.rooms[0]);
+                      final ownRoom = appState.myRoom;
+                      if (ownRoom != null) {
+                        _openRoomWithPinGate(context, appState, navController, ownRoom);
+                      } else {
+                        navController.setTab(VoxNavTab.room);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Create your room from the + button in Room List.')),
+                        );
                       }
                     },
                   ),
