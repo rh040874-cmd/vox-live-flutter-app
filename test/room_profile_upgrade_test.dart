@@ -113,13 +113,31 @@ void main() {
       expect(user.hasUniversalAntiKickProtection, isFalse);
     });
 
-    test('room member parses the server-provided Anti-Kick display flag', () {
-      final member = RoomMemberModel.fromMap('member-uid', <String, dynamic>{
+    test('room member requires explicit server verification of Anti-Kick state', () {
+      final unverified = RoomMemberModel.fromMap('member-uid', <String, dynamic>{
         'uid': 'member-uid',
+        'name': 'Unverified member',
+        'antiKickProtected': false,
+      });
+      expect(unverified.antiKickVerified, isFalse);
+
+      final protected = RoomMemberModel.fromMap('protected-uid', <String, dynamic>{
+        'uid': 'protected-uid',
         'name': 'Protected member',
+        'antiKickVerified': true,
         'antiKickProtected': true,
       });
-      expect(member.antiKickProtected, isTrue);
+      expect(protected.antiKickVerified, isTrue);
+      expect(protected.antiKickProtected, isTrue);
+
+      final eligible = RoomMemberModel.fromMap('eligible-uid', <String, dynamic>{
+        'uid': 'eligible-uid',
+        'name': 'Eligible member',
+        'antiKickVerified': true,
+        'antiKickProtected': false,
+      });
+      expect(eligible.antiKickVerified, isTrue);
+      expect(eligible.antiKickProtected, isFalse);
     });
   });
 }
