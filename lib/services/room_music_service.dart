@@ -239,14 +239,25 @@ class RoomMusicService {
     );
     final downloadUrl = await storageRef.getDownloadURL();
 
-    return _roomApi.post('/v1/rooms/music/add-track', <String, dynamic>{
-      'roomId': cleanRoomId,
-      'title': _titleFromFileName(file.name),
-      'downloadUrl': downloadUrl,
-      'storagePath': storagePath,
-      'fileSize': file.size,
-      'format': extension,
-    });
+    try {
+      return await _roomApi.post('/v1/rooms/music/add-track', <String, dynamic>{
+        'roomId': cleanRoomId,
+        'title': _titleFromFileName(file.name),
+        'downloadUrl': downloadUrl,
+        'storagePath': storagePath,
+        'fileSize': file.size,
+        'format': extension,
+      });
+    } catch (error) {
+      // Do not leave an orphaned media object when the trusted Worker rejects
+      // or cannot publish the track into the shared playlist.
+      try {
+        await storageRef.delete();
+      } catch (cleanupError) {
+        debugPrint('[RoomMusicService] failed to remove unpublished upload: $cleanupError');
+      }
+      rethrow;
+    }
   }
 
   Future<void> controlPlayback({
