@@ -1204,6 +1204,9 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
       final canModerateTarget = myRole == 'host' ||
           (myRole == 'co_host' && targetRole != 'host' && targetRole != 'co_host') ||
           (myRole == 'moderator' && targetRole == 'participant');
+      final isAntiKickProtected = occupant.hasUniversalAntiKickProtection ||
+          (currentRoom.roomMode == 'Public' && occupant.hasPublicRoomAntiKickProtection);
+      final canKickTarget = canModerateTarget && !isAntiKickProtected;
       final canHostActOnTarget = myRole == 'host' && occupant.id != appState.currentUser.id;
 
       showDialog(
@@ -1270,7 +1273,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                       }
                     },
                     itemBuilder: (pCtx) => [
-                      if (canModerateTarget && seatIndex != 0)
+                      if (canKickTarget && seatIndex != 0)
                         PopupMenuItem(
                           value: 'kick_room',
                           child: Row(
@@ -1393,7 +1396,8 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                         }
                       },
                     ),
-                    OutlinedButton.icon(
+                    if (canKickTarget)
+                      OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.redAccent,
                         side: const BorderSide(color: Colors.redAccent),
