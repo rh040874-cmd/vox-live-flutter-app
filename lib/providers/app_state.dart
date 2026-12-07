@@ -1609,7 +1609,7 @@ class AppState extends ChangeNotifier {
     }
 
     final cleanPin = pin?.trim() ?? '';
-    if (!RegExp(r'^\d{4}).hasMatch(cleanPin)) {
+    if (!RegExp(r'^[0-9]{4}$').hasMatch(cleanPin)) {
       throw ArgumentError('Enter a four-digit PIN before locking the room.');
     }
     await _roomService.lockRoomWithPin(
