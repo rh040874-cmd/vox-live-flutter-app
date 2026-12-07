@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../data/iso_countries.dart';
 import '../../providers/app_state.dart';
+import '../../services/media_upload_service.dart';
 import '../../models/user_model.dart';
 import '../../models/outfit_model.dart';
 import '../../theme/vox_theme.dart';
@@ -38,16 +39,6 @@ class UserProfileDetailScreen extends StatefulWidget {
 }
 
 class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
-  // Preset Avatars for Quick Profile Picture Change
-  final List<String> _presetAvatars = const [
-    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=240&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=240&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=240&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=240&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=240&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=240&auto=format&fit=crop&q=80',
-  ];
-
   void _copyNumericId(String id) {
     Clipboard.setData(ClipboardData(text: id));
     ScaffoldMessenger.of(context).showSnackBar(
@@ -70,6 +61,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
     final nameController = TextEditingController(text: appState.currentUser.name);
     final bioController = TextEditingController(text: appState.currentUser.bio);
     String selectedAvatar = appState.currentUser.avatar;
+    bool isUploadingPicture = false;
     int selectedAge = appState.currentUser.age;
     String selectedGender = appState.currentUser.gender;
     IsoCountry? selectedCountry = appState.currentUser.countryCode != null
@@ -112,35 +104,77 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                 ),
                 const SizedBox(height: 14),
 
-                // Choose Profile Picture
-                const Text('Choose Profile Picture:', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12, fontWeight: FontWeight.bold)),
+                // Upload a personal profile picture; preset avatars are removed.
+                const Text(
+                  'Profile Picture:',
+                  style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12, fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 8),
-                SizedBox(
-                  height: 60,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: _presetAvatars.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 10),
-                    itemBuilder: (ctx, index) {
-                      final av = _presetAvatars[index];
-                      final isSel = selectedAvatar == av;
-
-                      return GestureDetector(
-                        onTap: () => setModalState(() => selectedAvatar = av),
-                        child: Container(
-                          width: 56,
-                          height: 56,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: isSel ? const Color(0xFFF59E0B) : Colors.transparent,
-                              width: 3,
-                            ),
-                          ),
-                          child: ClipOval(child: Image.network(av, fit: BoxFit.cover)),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1E1742),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.white12),
+                  ),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 30,
+                        backgroundColor: const Color(0xFF34245C),
+                        backgroundImage: selectedAvatar.trim().isNotEmpty
+                            ? NetworkImage(selectedAvatar)
+                            : null,
+                        child: selectedAvatar.trim().isEmpty
+                            ? const Icon(Icons.person_rounded, color: Colors.white70, size: 30)
+                            : null,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: const [
+                            Text('Upload from Gallery', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                            SizedBox(height: 3),
+                            Text('JPG, PNG or WEBP · up to 8 MB', style: TextStyle(color: Colors.white54, fontSize: 10)),
+                          ],
                         ),
-                      );
-                    },
+                      ),
+                      const SizedBox(width: 8),
+                      OutlinedButton.icon(
+                        onPressed: isUploadingPicture
+                            ? null
+                            : () async {
+                                setModalState(() => isUploadingPicture = true);
+                                try {
+                                  final imageUrl = await MediaUploadService().pickAndUploadImage(
+                                    uid: appState.currentUser.id,
+                                    folder: 'profile',
+                                  );
+                                  if (imageUrl != null) {
+                                    setModalState(() => selectedAvatar = imageUrl);
+                                  }
+                                } catch (e) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(e.toString().replaceAll('Exception: ', '')),
+                                        backgroundColor: const Color(0xFFEF4444),
+                                      ),
+                                    );
+                                  }
+                                } finally {
+                                  if (ctx.mounted) {
+                                    setModalState(() => isUploadingPicture = false);
+                                  }
+                                }
+                              },
+                        icon: isUploadingPicture
+                            ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.upload_rounded, size: 16),
+                        label: const Text('Upload', style: TextStyle(fontSize: 11)),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 16),
