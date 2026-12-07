@@ -113,6 +113,25 @@ class AgencyService {
     }
   }
 
+  /// Streams only the signed-in host's own agency earnings document.
+  /// Agency members must not query the full host roster or payout ledger.
+  Stream<HostEarningsModel?> streamHostEarnings(String hostUserId) async* {
+    final cleanUid = hostUserId.trim();
+    if (cleanUid.isEmpty) {
+      yield null;
+      return;
+    }
+    try {
+      await for (final doc
+          in _firestore.collection('host_earnings').doc(cleanUid).snapshots()) {
+        yield doc.exists ? HostEarningsModel.fromDocument(doc) : null;
+      }
+    } catch (error) {
+      debugPrint('[AgencyService] streamHostEarnings error: $error');
+      yield null;
+    }
+  }
+
   /// Streams commission payout settlement history for [agencyId] newest-first.
   Stream<List<AgencyPayoutModel>> streamPayoutHistory(
     String agencyId, {
@@ -188,8 +207,6 @@ class AgencyService {
   Future<void> registerHostToAgency({
     required String agencyId,
     required String hostUserId,
-    required String hostName,
-    String hostAvatar = '',
     int monthlyTarget = 100000,
   }) async {
     final cleanAgencyId = agencyId.trim();
@@ -206,8 +223,6 @@ class AgencyService {
     await _backendApi.post('/v1/agency/register-host', <String, dynamic>{
       'agencyId': cleanAgencyId,
       'hostUserId': cleanHostId,
-      'hostName': hostName.trim(),
-      if (hostAvatar.trim().isNotEmpty) 'hostAvatar': hostAvatar.trim(),
       'monthlyTarget': monthlyTarget,
     });
   }
