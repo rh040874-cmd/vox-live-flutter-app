@@ -1190,7 +1190,6 @@ class AppState extends ChangeNotifier {
     _seatRequests = [];
     _roomEvents = [];
     _activeRoom = room;
-    unawaited(_roomMusicService.attachRoom(room.id));
     _isStageMinimized = false;
     _chatMessages = [
       ChatMessage(
@@ -1209,42 +1208,55 @@ class AppState extends ChangeNotifier {
     notifyListeners();
 
     if (_firebaseUser != null && VoxAppConfig.isRoomApiConfigured) {
+      // Admission must succeed before private room listeners are attached.
+      // In particular, locked-room music/playlist listeners are denied until
+      // the Worker transaction has verified the PIN and created membership.
       _authService
           .validateRoomJoinWithServer(room.id, pin: roomPin)
-          .catchError((Object err) async {
-        if (err is RoomBackendException) {
-          if (err.isAuthDenied) {
-            await _handleForcedBanSignOut(
-              uid: _firebaseUser?.uid ?? _currentUser.id,
-              customMessage: err.userFriendlyMessage,
-            );
-          } else if (err.isAccessDenied ||
-              err.isRoomTerminated ||
-              err.isQuotaExceeded) {
-            _roomExitNotice = err.userFriendlyMessage;
-            leaveRoom();
-          }
-          return <String, dynamic>{};
+          .then<void>((_) {
+        if (_activeRoom?.id == room.id) {
+          unawaited(_roomMusicService.attachRoom(room.id));
         }
+      }).catchError((Object err) async {
+        if (_activeRoom?.id != room.id) return;
+        if (err is RoomBackendException && err.isAuthDenied) {
+          await _handleForcedBanSignOut(
+            uid: _firebaseUser?.uid ?? _currentUser.id,
+            customMessage: err.userFriendlyMessage,
+          );
+          return;
+        }
+
         final rawMsg = err.toString().replaceAll('Exception: ', '');
         final lower = rawMsg.toLowerCase();
-        if (lower.contains('account') &&
+        final isAuthFailure = lower.contains('account') &&
                 (lower.contains('banned') ||
                     lower.contains('suspended') ||
                     lower.contains('disabled')) ||
             lower.contains('session expired') ||
             lower.contains('not authenticated') ||
-            lower.contains('permission-denied')) {
+            lower.contains('permission-denied');
+
+        if (isAuthFailure) {
           await _handleForcedBanSignOut(
             uid: _firebaseUser?.uid ?? _currentUser.id,
-            customMessage: rawMsg,
+            customMessage: err is RoomBackendException
+                ? err.userFriendlyMessage
+                : rawMsg,
           );
-        } else {
-          _roomExitNotice = rawMsg;
-          leaveRoom();
+          return;
         }
-        return <String, dynamic>{};
+
+        // Fail closed for every Worker rejection, including PIN failures,
+        // throttling, room termination and transient network/database errors.
+        _roomExitNotice = err is RoomBackendException
+            ? err.userFriendlyMessage
+            : rawMsg;
+        leaveRoom();
       });
+    } else {
+      // Local/demo mode has no authoritative admission service.
+      unawaited(_roomMusicService.attachRoom(room.id));
     }
 
     _voiceService.setSessionCallbacks(
