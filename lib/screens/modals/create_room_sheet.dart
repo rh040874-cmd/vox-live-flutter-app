@@ -5,6 +5,7 @@ import '../../providers/app_state.dart';
 import '../../models/room_model.dart';
 import '../../theme/vox_theme.dart';
 import '../../widgets/country_picker_sheet.dart';
+import '../../services/media_upload_service.dart';
 
 class CreateRoomSheet extends StatefulWidget {
   final Function(RoomModel) onRoomCreated;
@@ -26,6 +27,9 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
   IsoCountry? _selectedCountry;
   bool _countryInitialized = false;
   bool _isCreating = false;
+  bool _isUploadingRoomImage = false;
+  int _selectedSeatCount = 10;
+  String? _selectedRoomImageUrl;
 
   static const List<String> _roomModes = [
     'Public',
@@ -152,6 +156,68 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
             ),
             const SizedBox(height: 16),
 
+            // Optional custom room cover image.
+            const Text('Room Picture (Optional)', style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1E1742),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.white12),
+              ),
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: SizedBox(
+                      width: 64,
+                      height: 64,
+                      child: _selectedRoomImageUrl == null
+                          ? const ColoredBox(
+                              color: Color(0xFF34245C),
+                              child: Icon(Icons.add_photo_alternate_rounded, color: Colors.white54, size: 26),
+                            )
+                          : Image.network(_selectedRoomImageUrl!, fit: BoxFit.cover),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text('Choose a cover picture for your room. It will appear in the room list.', style: TextStyle(color: Colors.white60, fontSize: 10)),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: (_isCreating || _isUploadingRoomImage)
+                        ? null
+                        : () async {
+                            setState(() => _isUploadingRoomImage = true);
+                            try {
+                              final url = await MediaUploadService().pickAndUploadImage(
+                                uid: appState.currentUser.id,
+                                folder: 'room-covers',
+                              );
+                              if (url != null && mounted) {
+                                setState(() => _selectedRoomImageUrl = url);
+                              }
+                            } catch (e) {
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text(e.toString().replaceAll('Exception: ', '')), backgroundColor: const Color(0xFFEF4444)),
+                                );
+                              }
+                            } finally {
+                              if (mounted) setState(() => _isUploadingRoomImage = false);
+                            }
+                          },
+                    icon: _isUploadingRoomImage
+                        ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.upload_rounded, size: 15),
+                    label: const Text('Upload', style: TextStyle(fontSize: 10)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
             // Room Category Selection
             const Text('Audio Category', style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
@@ -245,6 +311,26 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
             ),
             const SizedBox(height: 16),
 
+            // Select the room's persistent stage size.
+            const Text('Seat Mode', style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: [10, 15, 20].map((count) {
+                final selected = _selectedSeatCount == count;
+                return ChoiceChip(
+                  label: Text('$count Seats'),
+                  selected: selected,
+                  onSelected: _isCreating ? null : (_) => setState(() => _selectedSeatCount = count),
+                  selectedColor: const Color(0xFF8A2BE2),
+                  labelStyle: TextStyle(color: selected ? Colors.white : Colors.white70, fontSize: 11, fontWeight: FontWeight.bold),
+                  backgroundColor: const Color(0xFF1E1742),
+                  side: BorderSide(color: selected ? const Color(0xFF00E5FF) : Colors.white12),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 16),
+
             // Room Country Selector (ISO-3166-1 alpha-2, not ALL)
             const Text('Room Country / Region', style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
@@ -319,6 +405,8 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
                       theme: _selectedTheme,
                       roomMode: _selectedRoomMode,
                       countryCode: _selectedCountry?.code,
+                      seatCount: _selectedSeatCount,
+                      thumbnailUrl: _selectedRoomImageUrl,
                     );
                     if (mounted) {
                       Navigator.pop(context);
