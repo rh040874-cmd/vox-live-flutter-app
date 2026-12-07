@@ -347,10 +347,12 @@ class RoomModel {
         ? rawMods.map((e) => e.toString()).where((e) => e.isNotEmpty).toList()
         : const [];
 
-    final rawSeatCount = (data['seatCount'] as num?)?.toInt() ?? (seats?.length ?? 10);
+    final rawSeatCount = (data['seatCount'] as num?)?.toInt() ?? (seats?.length ?? 15);
+    // Legacy rooms created before seatCount was persisted used 15 seats.
+    // Preserve their existing capacity; only newly created rooms default to 10.
     final parsedSeatCount = const [10, 15, 20].contains(rawSeatCount)
         ? rawSeatCount
-        : 10;
+        : 15;
 
     return RoomModel(
       id: docId,
