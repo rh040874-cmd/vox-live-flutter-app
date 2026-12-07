@@ -541,6 +541,8 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
     final user = widget.isCurrentUser ? appState.currentUser : (widget.user ?? appState.currentUser);
+    final hasRegisteredAgency = user.isAgencyMember &&
+        (user.agencyName?.trim().isNotEmpty ?? false);
 
     return Scaffold(
       backgroundColor: VoxTheme.backgroundStart,
@@ -1206,12 +1208,34 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(user.agencyName ?? 'Royal Phoenix Talent Agency', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
-                                        const Text('Tap to open Agency Commission Dashboard', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 9)),
+                                        Text(
+                                          hasRegisteredAgency
+                                              ? user.agencyName!.trim()
+                                              : 'No Verified Agency Linked',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                        Text(
+                                          hasRegisteredAgency
+                                              ? 'Tap to open Agency Commission Dashboard'
+                                              : 'Open to check or create an agency',
+                                          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9),
+                                        ),
                                       ],
                                     ),
                                   ),
-                                  const Icon(Icons.verified_rounded, color: Color(0xFF10B981), size: 18),
+                                  Icon(
+                                    hasRegisteredAgency
+                                        ? Icons.verified_rounded
+                                        : Icons.arrow_forward_ios_rounded,
+                                    color: hasRegisteredAgency
+                                        ? const Color(0xFF10B981)
+                                        : const Color(0xFF94A3B8),
+                                    size: hasRegisteredAgency ? 18 : 14,
+                                  ),
                                 ],
                               ),
                             ),
