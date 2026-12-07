@@ -61,6 +61,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
     final nameController = TextEditingController(text: appState.currentUser.name);
     final bioController = TextEditingController(text: appState.currentUser.bio);
     String selectedAvatar = appState.currentUser.avatar;
+    String? pendingAvatarUploadUrl;
     bool isUploadingPicture = false;
     bool isSavingProfile = false;
     int selectedAge = appState.currentUser.age;
@@ -153,7 +154,20 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                                     folder: 'profile',
                                   );
                                   if (imageUrl != null) {
+                                    final previousPendingUrl = pendingAvatarUploadUrl;
+                                    pendingAvatarUploadUrl = imageUrl;
                                     setModalState(() => selectedAvatar = imageUrl);
+                                    if (previousPendingUrl != null) {
+                                      try {
+                                        await MediaUploadService().deleteUploadedImageIfOwned(
+                                          uid: appState.currentUser.id,
+                                          folder: 'profile',
+                                          downloadUrl: previousPendingUrl,
+                                        );
+                                      } catch (cleanupError) {
+                                        debugPrint('[Profile] Previous temporary avatar cleanup failed: $cleanupError');
+                                      }
+                                    }
                                   }
                                 } catch (e) {
                                   if (context.mounted) {
@@ -337,6 +351,8 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                                 age: selectedAge,
                                 countryCode: selectedCountry?.code,
                               );
+                              // Firestore now references this uploaded image.
+                              pendingAvatarUploadUrl = null;
                               if (ctx.mounted) Navigator.pop(ctx);
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
@@ -372,7 +388,23 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
           ),
         ),
       ),
-    );
+    ).whenComplete(() async {
+      final uncommittedUrl = pendingAvatarUploadUrl;
+      pendingAvatarUploadUrl = null;
+      if (uncommittedUrl != null) {
+        try {
+          await MediaUploadService().deleteUploadedImageIfOwned(
+            uid: appState.currentUser.id,
+            folder: 'profile',
+            downloadUrl: uncommittedUrl,
+          );
+        } catch (error) {
+          debugPrint('[Profile] Uncommitted avatar cleanup failed: $error');
+        }
+      }
+      nameController.dispose();
+      bioController.dispose();
+    });
   }
 
   void _showAssignBadgeModal(BuildContext context, AppState appState) {
