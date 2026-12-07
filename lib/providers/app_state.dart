@@ -1174,18 +1174,41 @@ class AppState extends ChangeNotifier {
   }
 
   // --- Voice Room Navigation & Control ---
-  void enterRoom(RoomModel room, {String? roomPin}) {
+  Future<bool> enterRoom(RoomModel room, {String? roomPin}) async {
     if (_currentUser.isCurrentlyBanned) {
-      unawaited(_handleForcedBanSignOut(
+      await _handleForcedBanSignOut(
         uid: _currentUser.id,
         reason: _currentUser.banReason,
         duration: _currentUser.banDuration,
         expiresAt: _currentUser.banExpiresAt,
-      ));
-      return;
+      );
+      return false;
     }
 
     _roomExitNotice = null;
+
+    // The Worker must commit room membership before any LiveKit token request.
+    // This also guarantees the submitted PIN has passed the authoritative join transaction.
+    if (_firebaseUser != null && VoxAppConfig.isRoomApiConfigured) {
+      try {
+        await _authService.validateRoomJoinWithServer(room.id, pin: roomPin);
+      } catch (error) {
+        if (error is RoomBackendException && error.isAuthDenied) {
+          await _handleForcedBanSignOut(
+            uid: _firebaseUser?.uid ?? _currentUser.id,
+            customMessage: error.userFriendlyMessage,
+          );
+        } else {
+          final message = error is RoomBackendException
+              ? error.userFriendlyMessage
+              : error.toString().replaceAll('Exception: ', '');
+          _roomExitNotice = message;
+          notifyListeners();
+        }
+        return false;
+      }
+    }
+
     _roomMembers = [];
     _seatRequests = [];
     _roomEvents = [];
@@ -1207,57 +1230,7 @@ class AppState extends ChangeNotifier {
     ];
     notifyListeners();
 
-    if (_firebaseUser != null && VoxAppConfig.isRoomApiConfigured) {
-      // Admission must succeed before private room listeners are attached.
-      // In particular, locked-room music/playlist listeners are denied until
-      // the Worker transaction has verified the PIN and created membership.
-      _authService
-          .validateRoomJoinWithServer(room.id, pin: roomPin)
-          .then<void>((_) {
-        if (_activeRoom?.id == room.id) {
-          unawaited(_roomMusicService.attachRoom(room.id));
-        }
-      }).catchError((Object err) async {
-        if (_activeRoom?.id != room.id) return;
-        if (err is RoomBackendException && err.isAuthDenied) {
-          await _handleForcedBanSignOut(
-            uid: _firebaseUser?.uid ?? _currentUser.id,
-            customMessage: err.userFriendlyMessage,
-          );
-          return;
-        }
-
-        final rawMsg = err.toString().replaceAll('Exception: ', '');
-        final lower = rawMsg.toLowerCase();
-        final isAuthFailure = lower.contains('account') &&
-                (lower.contains('banned') ||
-                    lower.contains('suspended') ||
-                    lower.contains('disabled')) ||
-            lower.contains('session expired') ||
-            lower.contains('not authenticated') ||
-            lower.contains('permission-denied');
-
-        if (isAuthFailure) {
-          await _handleForcedBanSignOut(
-            uid: _firebaseUser?.uid ?? _currentUser.id,
-            customMessage: err is RoomBackendException
-                ? err.userFriendlyMessage
-                : rawMsg,
-          );
-          return;
-        }
-
-        // Fail closed for every Worker rejection, including PIN failures,
-        // throttling, room termination and transient network/database errors.
-        _roomExitNotice = err is RoomBackendException
-            ? err.userFriendlyMessage
-            : rawMsg;
-        leaveRoom();
-      });
-    } else {
-      // Local/demo mode has no authoritative admission service.
-      unawaited(_roomMusicService.attachRoom(room.id));
-    }
+    unawaited(_roomMusicService.attachRoom(room.id));
 
     _voiceService.setSessionCallbacks(
       onReconnectSync: _syncAudioPermissionsFromRoom,
@@ -1381,6 +1354,7 @@ class AppState extends ChangeNotifier {
         _enqueueGiftBanner(event);
       }
     });
+    return true;
   }
 
   /// Leaves without closing or archiving the persistent room.
@@ -2049,7 +2023,10 @@ class AppState extends ChangeNotifier {
       _rooms.insert(0, newRoom);
     }
 
-    enterRoom(newRoom);
+    final entered = await enterRoom(newRoom);
+    if (!entered) {
+      throw StateError(_roomExitNotice ?? 'The room was created, but server admission failed.');
+    }
     notifyListeners();
     return newRoom;
   }
