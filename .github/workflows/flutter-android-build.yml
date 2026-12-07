@@ -58,6 +58,10 @@ jobs:
           test -f android/app/google-services.json
           test -f android/gradlew
           test -f ios/Runner/Info.plist
+          test -f firebase.json
+          test -f .firebaserc
+          test -f firebase/firestore.rules
+          test -f firebase/storage.rules
           test -d assets
           test -d test
           test -d lib
@@ -161,6 +165,8 @@ jobs:
           git archive --format=zip --prefix=VOX_LIVE/ HEAD > vox-live-flutter-complete-project.zip
           unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/pubspec.lock'
           unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/android/app/google-services.json'
+          unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/firebase/firestore.rules'
+          unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/firebase/storage.rules'
           unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/lib/main.dart'
 
       - name: Upload complete Flutter project ZIP
