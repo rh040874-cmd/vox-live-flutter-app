@@ -504,11 +504,22 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
 
               // 3. Add/Create Room Icon (➕)
               IconButton(
-                icon: const Icon(Icons.add_circle_outline_rounded, color: Color(0xFFF59E0B), size: 24),
-                tooltip: 'Create Live Stage',
+                icon: Icon(
+                  appState.myRoom != null ? Icons.meeting_room_rounded : Icons.add_circle_outline_rounded,
+                  color: appState.myRoom != null ? const Color(0xFF00E5FF) : const Color(0xFFF59E0B),
+                  size: 24,
+                ),
+                tooltip: appState.myRoom != null ? 'Open My Room' : 'Create Live Stage',
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                onPressed: () => _showCreateRoomSheet(context),
+                onPressed: () {
+                  final ownRoom = appState.myRoom;
+                  if (ownRoom != null) {
+                    widget.onOpenRoom(ownRoom);
+                  } else {
+                    _showCreateRoomSheet(context);
+                  }
+                },
               ),
             ],
           ),
