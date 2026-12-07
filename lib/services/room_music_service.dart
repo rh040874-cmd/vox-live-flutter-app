@@ -3,6 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
+import 'package:just_audio/just_audio.dart';
+import 'dart:async';
 import 'room_backend_api.dart';
 
 /// Shared music playlist and playback state for a VOX LIVE room.
@@ -25,6 +27,17 @@ class RoomMusicService {
   final FirebaseStorage _storage;
   final FirebaseAuth _auth;
   final RoomBackendApi _roomApi;
+  final AudioPlayer _player = AudioPlayer();
+  StreamSubscription<List<Map<String, dynamic>>>? _tracksSubscription;
+  StreamSubscription<Map<String, dynamic>?>? _playbackSubscription;
+  List<Map<String, dynamic>> _tracks = <Map<String, dynamic>>[];
+  Map<String, dynamic>? _latestPlayback;
+  String? _activeRoomId;
+  String? _loadedTrackId;
+  Future<void> _syncQueue = Future<void>.value();
+
+  AudioPlayer get player => _player;
+  String? get activeRoomId => _activeRoomId;
 
   static const int maxTrackBytes = 25 * 1024 * 1024;
   static const List<String> allowedExtensions = ['mp3', 'm4a', 'aac', 'wav'];
@@ -57,6 +70,119 @@ class RoomMusicService {
       debugPrint('[RoomMusicService] playback stream error: $error');
       return null;
     });
+  }
+
+  /// Keeps every room member's local player aligned with the same shared Firestore state.
+  /// Call when entering a room; the playback continues even when the music sheet is closed.
+  Future<void> attachRoom(String roomId) async {
+    final cleanId = roomId.trim();
+    if (cleanId.isEmpty) return;
+    if (_activeRoomId == cleanId) return;
+
+    await detachRoom();
+    _activeRoomId = cleanId;
+    _tracksSubscription = streamTracks(cleanId).listen((tracks) {
+      _tracks = tracks;
+      _queuePlaybackSync();
+    });
+    _playbackSubscription = streamPlayback(cleanId).listen((state) {
+      _latestPlayback = state;
+      _queuePlaybackSync();
+    });
+  }
+
+  Future<void> detachRoom() async {
+    await _tracksSubscription?.cancel();
+    await _playbackSubscription?.cancel();
+    _tracksSubscription = null;
+    _playbackSubscription = null;
+    _activeRoomId = null;
+    _latestPlayback = null;
+    _tracks = <Map<String, dynamic>>[];
+    _loadedTrackId = null;
+    try {
+      await _player.stop();
+      await _player.clearAudioSources();
+    } catch (error) {
+      debugPrint('[RoomMusicService] player detach notice: $error');
+    }
+  }
+
+  void _queuePlaybackSync() {
+    _syncQueue = _syncQueue
+        .then((_) => _applyLatestPlayback())
+        .catchError((Object error) {
+      debugPrint('[RoomMusicService] playback sync error: $error');
+    });
+  }
+
+  Future<void> _applyLatestPlayback() async {
+    final state = _latestPlayback;
+    if (state == null || _activeRoomId == null) return;
+
+    final trackId = (state['trackId'] ?? state['currentTrackId'] ?? '').toString();
+    if (trackId.isEmpty) return;
+    Map<String, dynamic>? track;
+    for (final candidate in _tracks) {
+      if ((candidate['id'] ?? candidate['trackId'] ?? '').toString() == trackId) {
+        track = candidate;
+        break;
+      }
+    }
+    if (track == null) return;
+
+    final url = (track['downloadUrl'] ?? track['audioUrl'] ?? track['url'] ?? '').toString();
+    if (url.isEmpty) return;
+
+    final isPlaying = state['isPlaying'] == true ||
+        (state['status'] ?? '').toString().toLowerCase() == 'playing';
+    final basePositionMs = (state['positionMs'] ?? state['currentPositionMs'] ?? 0) is num
+        ? ((state['positionMs'] ?? state['currentPositionMs'] ?? 0) as num).toInt()
+        : 0;
+
+    var expectedPositionMs = basePositionMs;
+    final updatedAt = _parseDateTime(state['updatedAt']);
+    if (isPlaying && updatedAt != null) {
+      final elapsed = DateTime.now().difference(updatedAt).inMilliseconds;
+      if (elapsed > 0 && elapsed < 24 * 60 * 60 * 1000) {
+        expectedPositionMs += elapsed;
+      }
+    }
+
+    if (_loadedTrackId != trackId) {
+      await _player.stop();
+      await _player.setUrl(url);
+      _loadedTrackId = trackId;
+    }
+
+    final currentPositionMs = _player.position.inMilliseconds;
+    if ((currentPositionMs - expectedPositionMs).abs() > 1800) {
+      await _player.seek(Duration(milliseconds: expectedPositionMs.clamp(0, 1 << 31)));
+    }
+
+    if (isPlaying) {
+      if (!_player.playing) {
+        unawaited(_player.play().catchError((Object error) {
+          debugPrint('[RoomMusicService] playback start error: $error');
+        }));
+      }
+    } else if (_player.playing) {
+      await _player.pause();
+    }
+  }
+
+  DateTime? _parseDateTime(dynamic value) {
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    if (value is String) return DateTime.tryParse(value);
+    if (value is num) return DateTime.fromMillisecondsSinceEpoch(value.toInt());
+    return null;
+  }
+
+  /// Cleanup when AppState is disposed.
+  Future<void> dispose() async {
+    await detachRoom();
+    await _player.dispose();
   }
 
   /// Picks one audio file, uploads it to the signed-in user's Storage folder,
