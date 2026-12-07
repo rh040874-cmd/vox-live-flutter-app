@@ -286,8 +286,9 @@ class RoomService {
     });
   }
 
-  /// Real-time stream for the 15 individual seat documents in a room (strictly 0..14)
-  Stream<List<VoiceSeat>> streamRoomSeats(String roomId) {
+  /// Real-time stream for the configured room seat documents (10, 15 or 20).
+  Stream<List<VoiceSeat>> streamRoomSeats(String roomId, {int seatCount = 15}) {
+    final count = const [10, 15, 20].contains(seatCount) ? seatCount : 15;
     return _firestore
         .collection('rooms')
         .doc(roomId)
@@ -300,7 +301,7 @@ class RoomService {
       for (final doc in snapshot.docs) {
         final data = doc.data();
         final rawIndex = (data['seatIndex'] as num?)?.toInt();
-        if (rawIndex != null && rawIndex >= 0 && rawIndex < 15) {
+        if (rawIndex != null && rawIndex >= 0 && rawIndex < count) {
           try {
             seatMap[rawIndex] = VoiceSeat.fromMap(rawIndex, data);
           } catch (_) {
@@ -309,8 +310,8 @@ class RoomService {
         }
       }
 
-      // Ensure a complete list of exactly 15 seats (indices 0..14) is always returned
-      return List.generate(15, (i) {
+      // Fill missing seat documents up to the configured room capacity.
+      return List.generate(count, (i) {
         return seatMap[i] ?? VoiceSeat(seatIndex: i);
       });
     });
@@ -466,7 +467,7 @@ class RoomService {
     required int targetSeatIndex,
     required UserModel user,
   }) async {
-    if (targetSeatIndex < 0 || targetSeatIndex >= 15) {
+    if (targetSeatIndex < 0 || targetSeatIndex >= 20) {
       throw Exception('Invalid seat index #$targetSeatIndex. Must be between 0 and 14.');
     }
 
@@ -486,7 +487,7 @@ class RoomService {
     required int seatIndex,
     required String userId,
   }) async {
-    if (seatIndex < 0 || seatIndex >= 15) {
+    if (seatIndex < 0 || seatIndex >= 20) {
       throw Exception('Invalid seat index #$seatIndex. Must be between 0 and 14.');
     }
 
