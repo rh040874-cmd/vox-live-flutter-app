@@ -375,7 +375,7 @@ class _RoomMusicSheetState extends State<RoomMusicSheet> {
               const Padding(
                 padding: EdgeInsets.only(top: 8),
                 child: Text(
-                  'Only the room owner can upload and control the playlist.',
+                  'Only the original room owner or current host can upload and control the playlist.',
                   style: TextStyle(color: Colors.white38, fontSize: 9),
                 ),
               ),
