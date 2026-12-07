@@ -397,6 +397,7 @@ class RoomMemberModel {
   final String role; // 'host', 'co_host', 'moderator', 'participant', 'audience'
   final String status; // 'active', 'left', 'kicked'
   final int? seatIndex;
+  final bool antiKickProtected;
 
   const RoomMemberModel({
     required this.uid,
@@ -406,6 +407,7 @@ class RoomMemberModel {
     this.role = 'audience',
     this.status = 'active',
     this.seatIndex,
+    this.antiKickProtected = false,
   });
 
   factory RoomMemberModel.fromMap(String docId, Map<String, dynamic> data) {
@@ -417,6 +419,7 @@ class RoomMemberModel {
       role: (data['role'] as String?) ?? 'audience',
       status: (data['status'] as String?) ?? 'active',
       seatIndex: (data['seatIndex'] as num?)?.toInt(),
+      antiKickProtected: data['antiKickProtected'] == true,
     );
   }
 }
