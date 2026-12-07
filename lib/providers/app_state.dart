@@ -996,6 +996,8 @@ class AppState extends ChangeNotifier {
     String displayName, {
     int? age,
     String? countryCode,
+    int seatCount = 10,
+    String? thumbnailUrl,
   }) async {
     try {
       _authErrorMessage = null;
@@ -1766,7 +1768,7 @@ class AppState extends ChangeNotifier {
     return true;
   }
 
-  void updateRoomSettings({required String title, required String mode, required String theme}) {
+  void updateRoomSettings({required String title, required String mode, required String theme, int? seatCount, String? thumbnailUrl}) {
     if (_activeRoom == null) return;
     final roomId = _activeRoom!.id;
     final nextTitle = title.trim().isEmpty ? _activeRoom!.title : title.trim();
@@ -1774,6 +1776,11 @@ class AppState extends ChangeNotifier {
       title: nextTitle,
       roomMode: mode,
       activeTheme: theme,
+      thumbnail: thumbnailUrl ?? _activeRoom!.thumbnail,
+      seatCount: seatCount ?? _activeRoom!.seatCount,
+      seats: seatCount != null
+          ? List.generate(seatCount, (i) => i < _activeRoom!.seats.length ? _activeRoom!.seats[i] : VoiceSeat(seatIndex: i))
+          : _activeRoom!.seats,
       lifecycleState: mode == 'Locked' ? 'locked' : 'active',
     );
     _chatMessages.add(
@@ -1797,6 +1804,8 @@ class AppState extends ChangeNotifier {
           'title': nextTitle,
           'roomMode': mode,
           'activeTheme': theme,
+          if (seatCount != null) 'seatCount': seatCount,
+          if (thumbnailUrl != null && thumbnailUrl.trim().isNotEmpty) 'thumbnail': thumbnailUrl.trim(),
         },
       ).catchError((err) {
         debugPrint('[AppState] Update room settings persist error: $err');
@@ -1827,6 +1836,8 @@ class AppState extends ChangeNotifier {
       host: _currentUser,
       roomMode: roomMode,
       countryCode: countryCode ?? _currentUser.countryCode,
+      seatCount: seatCount,
+      thumbnailUrl: thumbnailUrl,
     );
     enterRoom(newRoom);
     return newRoom;
