@@ -828,7 +828,9 @@ class RoomToolsSheet extends StatelessWidget {
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (dialogCtx, setDialogState) => AlertDialog(
+        builder: (dialogCtx, setDialogState) => PopScope(
+          canPop: !isUploadingRoomImage && !isSavingSettings,
+          child: AlertDialog(
           backgroundColor: const Color(0xFF1E1742),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           title: const Text(
@@ -1036,6 +1038,8 @@ class RoomToolsSheet extends StatelessWidget {
                   : const Text('Save Settings', style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
+        ),
+          ),
         ),
       ),
     ).whenComplete(() async {
