@@ -62,6 +62,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
     final bioController = TextEditingController(text: appState.currentUser.bio);
     String selectedAvatar = appState.currentUser.avatar;
     bool isUploadingPicture = false;
+    bool isSavingProfile = false;
     int selectedAge = appState.currentUser.age;
     String selectedGender = appState.currentUser.gender;
     IsoCountry? selectedCountry = appState.currentUser.countryCode != null
@@ -323,33 +324,51 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
-                    onPressed: isUploadingPicture
+                    onPressed: (isUploadingPicture || isSavingProfile)
                         ? null
                         : () async {
-                      appState.updateProfile(
-                        name: nameController.text.trim(),
-                        bio: bioController.text.trim(),
-                        avatar: selectedAvatar,
-                        gender: selectedGender,
-                        age: selectedAge,
-                        countryCode: selectedCountry?.code,
-                      );
-                      if (selectedCountry != null &&
-                          selectedCountry!.code != appState.currentUser.countryCode) {
-                        try {
-                          await appState.updateCountryProfile(selectedCountry!);
-                        } catch (_) {}
-                      }
-                      if (ctx.mounted) {
-                        Navigator.pop(ctx);
-                      }
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Profile updated successfully! ✨')),
-                        );
-                      }
-                    },
-                    child: const Text('Save Profile Changes', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                            setModalState(() => isSavingProfile = true);
+                            try {
+                              await appState.updateProfile(
+                                name: nameController.text.trim(),
+                                bio: bioController.text.trim(),
+                                avatar: selectedAvatar,
+                                gender: selectedGender,
+                                age: selectedAge,
+                                countryCode: selectedCountry?.code,
+                              );
+                              if (selectedCountry != null &&
+                                  selectedCountry!.code != appState.currentUser.countryCode) {
+                                await appState.updateCountryProfile(selectedCountry!);
+                              }
+                              if (ctx.mounted) Navigator.pop(ctx);
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('Profile updated successfully! ✨')),
+                                );
+                              }
+                            } catch (error) {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(error.toString().replaceAll('Exception: ', '')),
+                                    backgroundColor: const Color(0xFFEF4444),
+                                  ),
+                                );
+                              }
+                            } finally {
+                              if (ctx.mounted) {
+                                setModalState(() => isSavingProfile = false);
+                              }
+                            }
+                          },
+                    child: isSavingProfile
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Text('Save Profile Changes', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                   ),
                 ),
               ],
