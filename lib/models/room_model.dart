@@ -151,7 +151,7 @@ class RoomModel {
 
   String roleForUser(String uid, {bool? isSeated}) {
     if (uid.isEmpty) return 'audience';
-    if (host.id == uid) return 'host';
+    if (host.id == uid || creatorUid == uid) return 'host';
     if (coHostIds.contains(uid)) return 'co_host';
     if (moderatorIds.contains(uid)) return 'moderator';
     final seated = isSeated ?? seats.any((s) => s.occupant?.id == uid);
