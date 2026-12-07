@@ -5,8 +5,9 @@ import '../../../views/agency_dashboard_screen.dart';
 
 class FamilyAgencySheet extends StatefulWidget {
   final int initialTab;
+  final bool fullScreen;
 
-  const FamilyAgencySheet({super.key, this.initialTab = 0});
+  const FamilyAgencySheet({super.key, this.initialTab = 0, this.fullScreen = false});
 
   @override
   State<FamilyAgencySheet> createState() => _FamilyAgencySheetState();
@@ -29,23 +30,23 @@ class _FamilyAgencySheetState extends State<FamilyAgencySheet> {
     final appState = context.watch<AppState>();
 
     return Container(
-      height: MediaQuery.of(context).size.height * 0.85,
-      decoration: const BoxDecoration(
-        color: Color(0xFF140F2D),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      height: widget.fullScreen ? double.infinity : MediaQuery.of(context).size.height * 0.85,
+      decoration: BoxDecoration(
+        color: const Color(0xFF140F2D),
+        borderRadius: widget.fullScreen ? BorderRadius.zero : const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Column(
         children: [
-          // Drag handle
-          Container(
-            margin: const EdgeInsets.only(top: 10, bottom: 8),
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Colors.white24,
-              borderRadius: BorderRadius.circular(2),
+          if (!widget.fullScreen)
+            Container(
+              margin: const EdgeInsets.only(top: 10, bottom: 8),
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.white24,
+                borderRadius: BorderRadius.circular(2),
+              ),
             ),
-          ),
 
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
