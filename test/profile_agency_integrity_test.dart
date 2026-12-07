@@ -58,7 +58,7 @@ void main() {
   });
 
   test('agency ID and membership flags round-trip from Firestore profile data', () {
-    final user = UserModel.fromMap(<String, dynamic>{
+    final user = UserModel.fromMap('user-1', <String, dynamic>{
       'id': 'user-1',
       'numericId': '000001',
       'name': 'VOX Member',
