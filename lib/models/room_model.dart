@@ -408,6 +408,7 @@ class RoomMemberModel {
   final String status; // 'active', 'left', 'kicked'
   final int? seatIndex;
   final bool antiKickProtected;
+  final bool antiKickVerified;
 
   const RoomMemberModel({
     required this.uid,
@@ -418,6 +419,7 @@ class RoomMemberModel {
     this.status = 'active',
     this.seatIndex,
     this.antiKickProtected = false,
+    this.antiKickVerified = false,
   });
 
   factory RoomMemberModel.fromMap(String docId, Map<String, dynamic> data) {
@@ -430,6 +432,7 @@ class RoomMemberModel {
       status: (data['status'] as String?) ?? 'active',
       seatIndex: (data['seatIndex'] as num?)?.toInt(),
       antiKickProtected: data['antiKickProtected'] == true,
+      antiKickVerified: data['antiKickVerified'] == true,
     );
   }
 }
