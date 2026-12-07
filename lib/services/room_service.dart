@@ -287,8 +287,8 @@ class RoomService {
   }
 
   /// Real-time stream for the configured room seat documents (10, 15 or 20).
-  Stream<List<VoiceSeat>> streamRoomSeats(String roomId, {int seatCount = 15}) {
-    final count = const [10, 15, 20].contains(seatCount) ? seatCount : 15;
+  Stream<List<VoiceSeat>> streamRoomSeats(String roomId, {int seatCount = 10}) {
+    final count = const [10, 15, 20].contains(seatCount) ? seatCount : 10;
     return _firestore
         .collection('rooms')
         .doc(roomId)
