@@ -1550,6 +1550,15 @@ class AppState extends ChangeNotifier {
 
   Future<void> kickOccupant(int seatIndex, String targetOccupantId) async {
     if (_activeRoom == null) return;
+    final protectedSeat = _activeRoom!.seats.firstWhere(
+      (seat) => seat.seatIndex == seatIndex,
+      orElse: () => VoiceSeat(seatIndex: seatIndex),
+    );
+    final targetUser = protectedSeat.occupant;
+    if (targetUser != null && (targetUser.hasUniversalAntiKickProtection ||
+        (_activeRoom!.roomMode == 'Public' && targetUser.hasPublicRoomAntiKickProtection))) {
+      throw Exception('This member is protected by Anti-Kick.');
+    }
     try {
       await _roomService.kickOccupant(
         roomId: _activeRoom!.id,
@@ -1570,6 +1579,10 @@ class AppState extends ChangeNotifier {
 
   Future<void> kickParticipantFromRoom(String targetUid) async {
     if (_activeRoom == null) return;
+    final protectedMembers = _roomMembers.where((member) => member.uid == targetUid).toList();
+    if (protectedMembers.isNotEmpty && protectedMembers.first.antiKickProtected) {
+      throw Exception('This member is protected by Anti-Kick.');
+    }
     await _roomService.moderateRoom(
       roomId: _activeRoom!.id,
       action: 'kick_room',
