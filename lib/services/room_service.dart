@@ -489,7 +489,7 @@ class RoomService {
     required String userId,
   }) async {
     if (seatIndex < 0 || seatIndex >= 20) {
-      throw Exception('Invalid seat index #$seatIndex. Must be between 0 and 14.');
+      throw Exception('Invalid seat index #$seatIndex. Must be between 0 and 19.');
     }
 
     try {
@@ -577,7 +577,7 @@ class RoomService {
     required bool mute,
     required String callerHostId,
   }) async {
-    if (seatIndex < 0 || seatIndex >= 15) {
+    if (seatIndex < 0 || seatIndex >= 20) {
       throw Exception('Invalid seat index #$seatIndex. Must be between 0 and 14.');
     }
 
@@ -599,8 +599,8 @@ class RoomService {
     required String occupantId,
     required String callerHostId,
   }) async {
-    if (seatIndex < 1 || seatIndex >= 15) {
-      throw Exception('Invalid guest seat index #$seatIndex. Must be between 1 and 14.');
+    if (seatIndex < 1 || seatIndex >= 20) {
+      throw Exception('Invalid guest seat index #$seatIndex. Must be between 1 and 19.');
     }
 
     try {
