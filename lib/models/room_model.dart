@@ -112,6 +112,7 @@ class RoomModel {
   final String tag; // 'HOT', 'PK', 'NEW', 'VIP', 'PINNED'
   final bool isPinned; // Admin-pinned global room
   final int priorityScore; // Admin priority boost score for Discovery sorting
+  final int seatCount;
   final List<VoiceSeat> seats;
 
   // Convenient getter for security rule and host verification
@@ -180,6 +181,7 @@ class RoomModel {
     this.tag = 'HOT',
     this.isPinned = false,
     this.priorityScore = 0,
+    this.seatCount = 10,
     required this.seats,
   });
 
@@ -216,6 +218,7 @@ class RoomModel {
     String? tag,
     bool? isPinned,
     int? priorityScore,
+    int? seatCount,
     List<VoiceSeat>? seats,
   }) {
     return RoomModel(
@@ -251,6 +254,7 @@ class RoomModel {
       tag: tag ?? this.tag,
       isPinned: isPinned ?? this.isPinned,
       priorityScore: priorityScore ?? this.priorityScore,
+      seatCount: seatCount ?? this.seatCount,
       seats: seats ?? this.seats,
     );
   }
@@ -287,6 +291,7 @@ class RoomModel {
       'tag': tag,
       'isPinned': isPinned,
       'priorityScore': priorityScore,
+      'seatCount': seatCount,
       'listenersCount': listenersCount,
       'diamondsCount': diamondsCount,
       'heatScore': heatScore,
@@ -328,6 +333,11 @@ class RoomModel {
         ? rawMods.map((e) => e.toString()).where((e) => e.isNotEmpty).toList()
         : const [];
 
+    final rawSeatCount = (data['seatCount'] as num?)?.toInt() ?? 15;
+    final parsedSeatCount = const [10, 15, 20].contains(rawSeatCount)
+        ? rawSeatCount
+        : 15;
+
     return RoomModel(
       id: docId,
       title: (data['title'] as String?) ?? 'Live Audio Lounge',
@@ -366,7 +376,8 @@ class RoomModel {
       tag: (data['tag'] as String?) ?? 'HOT',
       isPinned: data['isPinned'] == true || data['tag'] == 'PINNED',
       priorityScore: (data['priorityScore'] as num?)?.toInt() ?? 0,
-      seats: seats ?? List.generate(15, (i) => VoiceSeat(seatIndex: i)),
+      seatCount: parsedSeatCount,
+      seats: seats ?? List.generate(parsedSeatCount, (i) => VoiceSeat(seatIndex: i)),
     );
   }
 }
