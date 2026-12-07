@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "890457654253",
+    "project_id": "vox-live-48978",
+    "storage_bucket": "vox-live-48978.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:890457654253:android:367314026284c2b9ffdde4",
+        "android_client_info": {
+          "package_name": "com.example.voxlive"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAvLsB04aIuoLxBpJNFLbrQ1PyllccuRNw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:890457654253:android:5cd6adbb8314e0e6ffdde4",
+        "android_client_info": {
+          "package_name": "com.voxlive.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAvLsB04aIuoLxBpJNFLbrQ1PyllccuRNw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
