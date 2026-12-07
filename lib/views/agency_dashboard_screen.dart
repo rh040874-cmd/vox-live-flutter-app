@@ -297,7 +297,8 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
     AgencyModel agency,
     HostEarningsModel host,
   ) async {
-    final amountController = TextEditingController(text: '10000');
+    // Require an explicit amount; never prefill a settlement value.
+    final amountController = TextEditingController();
 
     await showDialog<void>(
       context: context,
