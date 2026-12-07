@@ -408,9 +408,27 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
                       seatCount: _selectedSeatCount,
                       thumbnailUrl: _selectedRoomImageUrl,
                     );
+                    final messenger = ScaffoldMessenger.of(context);
+                    final unsupported = <String>[];
+                    if (newRoom.seatCount != _selectedSeatCount) {
+                      unsupported.add('Seat Mode was created with ${newRoom.seatCount} seats by the current room server');
+                    }
+                    if (_selectedRoomImageUrl != null &&
+                        newRoom.thumbnail != _selectedRoomImageUrl) {
+                      unsupported.add('the uploaded room picture was not saved by the current room server');
+                    }
                     if (mounted) {
                       Navigator.pop(context);
                       widget.onRoomCreated(newRoom);
+                      if (unsupported.isNotEmpty) {
+                        messenger.showSnackBar(
+                          SnackBar(
+                            content: Text(unsupported.join('; ')),
+                            backgroundColor: const Color(0xFFB45309),
+                            duration: const Duration(seconds: 6),
+                          ),
+                        );
+                      }
                     }
                   } catch (e) {
                     if (mounted) {
