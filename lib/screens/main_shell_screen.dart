@@ -105,7 +105,17 @@ class MainShellScreen extends StatelessWidget {
       }
     }
     if (!context.mounted) return;
-    appState.enterRoom(room, roomPin: verifiedRoomPin);
+    final entered = await appState.enterRoom(room, roomPin: verifiedRoomPin);
+    if (!context.mounted) return;
+    if (!entered) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(appState.roomExitNotice ?? 'Unable to enter this room.'),
+          backgroundColor: const Color(0xFFEF4444),
+        ),
+      );
+      return;
+    }
     navController.setLiveRoomActive(true, room.id);
   }
 
