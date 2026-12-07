@@ -9,7 +9,8 @@ import 'modals/settings_sheet.dart';
 import 'modals/visitors_sheet.dart';
 import 'vip_club_screen.dart';
 import 'my_wallet_screen.dart';
-import 'modals/family_agency_sheet.dart';
+import 'family_center_screen.dart';
+import '../../views/agency_dashboard_screen.dart';
 import 'modals/host_center_sheet.dart';
 import '../../widgets/avatar_frame_widget.dart';
 import '../../widgets/couple_badge_widget.dart';
@@ -88,28 +89,14 @@ class ProfileScreen extends StatelessWidget {
   void _showFamily(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => Scaffold(
-          backgroundColor: const Color(0xFF140F2D),
-          body: SafeArea(
-            child: FamilyAgencySheet(initialTab: 0, fullScreen: true),
-          ),
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => const FamilyCenterScreen()),
     );
   }
 
   void _showAgency(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => Scaffold(
-          backgroundColor: const Color(0xFF140F2D),
-          body: SafeArea(
-            child: FamilyAgencySheet(initialTab: 1, fullScreen: true),
-          ),
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => const AgencyDashboardScreen()),
     );
   }
 
