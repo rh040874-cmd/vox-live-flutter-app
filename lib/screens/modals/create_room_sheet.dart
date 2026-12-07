@@ -97,7 +97,9 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
 
-    return Container(
+    return PopScope(
+      canPop: !_isCreating && !_isUploadingRoomImage,
+      child: Container(
       padding: EdgeInsets.only(
         left: 20,
         right: 20,
@@ -517,6 +519,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
             ),
           ],
         ),
+      ),
       ),
     );
   }
