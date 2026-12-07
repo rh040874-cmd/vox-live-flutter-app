@@ -1100,7 +1100,8 @@ class RoomToolsSheet extends StatelessWidget {
                           PopupMenuItem(value: 'co_host', child: Text('Make Co-Host', style: TextStyle(color: Colors.white, fontSize: 13))),
                           PopupMenuItem(value: 'moderator', child: Text('Make Moderator', style: TextStyle(color: Colors.white, fontSize: 13))),
                           PopupMenuItem(value: 'audience', child: Text('Set Audience', style: TextStyle(color: Colors.white70, fontSize: 13))),
-                          PopupMenuItem(value: 'kick_room', child: Text('Kick from Room', style: TextStyle(color: Color(0xFFEF4444), fontSize: 13))),
+                          if (!m.antiKickProtected)
+                            PopupMenuItem(value: 'kick_room', child: Text('Kick from Room', style: TextStyle(color: Color(0xFFEF4444), fontSize: 13))),
                         ],
                       ),
                     );
