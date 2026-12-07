@@ -1189,7 +1189,11 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                             onTap: () {
                               Navigator.push(
                                 context,
-                                MaterialPageRoute(builder: (_) => const AgencyDashboardScreen()),
+                                MaterialPageRoute(
+                                  builder: (_) => AgencyDashboardScreen(
+                                    agencyId: hasRegisteredAgency ? user.agencyId : null,
+                                  ),
+                                ),
                               );
                             },
                             child: Container(
