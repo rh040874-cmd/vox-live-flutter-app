@@ -2698,7 +2698,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void updateProfile({
+  Future<void> updateProfile({
     String? name,
     String? avatar,
     String? coverImage,
@@ -2706,7 +2706,7 @@ class AppState extends ChangeNotifier {
     String? gender,
     int? age,
     String? countryCode,
-  }) {
+  }) async {
     final normalizedCode = countryCode != null ? IsoCountries.normalizeCode(countryCode) : null;
     final resolvedCountry =
         (normalizedCode != null && normalizedCode.isNotEmpty && normalizedCode != IsoCountries.worldwideCode)
@@ -2727,7 +2727,7 @@ class AppState extends ChangeNotifier {
 
     // Persist safe fields to Firestore if user is logged in
     if (_firebaseUser != null) {
-      _authService.updateProfile(
+      await _authService.updateProfile(
         uid: _firebaseUser!.uid,
         name: name,
         avatar: avatar,
@@ -2736,9 +2736,7 @@ class AppState extends ChangeNotifier {
         gender: gender,
         age: age,
         countryCode: resolvedCountry?.code,
-      ).catchError((err) {
-        debugPrint('Failed to sync profile update to Firestore: $err');
-      });
+      );
     }
   }
 
