@@ -1396,21 +1396,31 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> leaveRoomAndVacateSeat() async {
-    if (_activeRoom != null) {
-      final roomId = _activeRoom!.id;
-      final mySeatIndex = _activeRoom!.seats.indexWhere((s) => s.occupant?.id == _currentUser.id);
-      if (mySeatIndex != -1) {
-        try {
-          await _roomService.releaseSeat(
-            roomId: roomId,
-            seatIndex: mySeatIndex,
-            userId: _currentUser.id,
-          );
-        } catch (e) {
-          debugPrint('Error releasing seat on leave: $e');
-        }
+    final room = _activeRoom;
+    if (room == null) return;
+
+    // The active host must hand over the host seat before leaving.
+    // This is a leave operation only: it must never close the persistent room.
+    if (room.hostId == _currentUser.id) {
+      await leaveRoomAsHost();
+      return;
+    }
+
+    final mySeatIndex = room.seats.indexWhere(
+      (seat) => seat.occupant?.id == _currentUser.id,
+    );
+    if (mySeatIndex != -1) {
+      try {
+        await _roomService.releaseSeat(
+          roomId: room.id,
+          seatIndex: mySeatIndex,
+          userId: _currentUser.id,
+        );
+      } catch (error) {
+        debugPrint('Error releasing seat on leave: $error');
       }
     }
+
     leaveRoom();
   }
 
