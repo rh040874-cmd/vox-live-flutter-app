@@ -2713,6 +2713,22 @@ class AppState extends ChangeNotifier {
             ? IsoCountries.findByCode(normalizedCode)
             : null;
 
+    // Commit the trusted profile update first. Do not publish a locally
+    // optimistic avatar/name if Firestore rejects the update.
+    final firebaseUser = _firebaseUser;
+    if (firebaseUser != null) {
+      await _authService.updateProfile(
+        uid: firebaseUser.uid,
+        name: name,
+        avatar: avatar,
+        coverImage: coverImage,
+        bio: bio,
+        gender: gender,
+        age: age,
+        countryCode: resolvedCountry?.code,
+      );
+    }
+
     _currentUser = _currentUser.copyWith(
       name: name ?? _currentUser.name,
       avatar: avatar ?? _currentUser.avatar,
@@ -2723,21 +2739,8 @@ class AppState extends ChangeNotifier {
       countryCode: resolvedCountry?.code ?? _currentUser.countryCode,
       countryName: resolvedCountry?.name ?? _currentUser.countryName,
     );
+    _localCacheService.cacheUserProfile(_currentUser);
     notifyListeners();
-
-    // Persist safe fields to Firestore if user is logged in
-    if (_firebaseUser != null) {
-      await _authService.updateProfile(
-        uid: _firebaseUser!.uid,
-        name: name,
-        avatar: avatar,
-        coverImage: coverImage,
-        bio: bio,
-        gender: gender,
-        age: age,
-        countryCode: resolvedCountry?.code,
-      );
-    }
   }
 
   // --- Special Owner-Granted Badge System ---
