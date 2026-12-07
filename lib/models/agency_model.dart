@@ -63,9 +63,10 @@ class AgencyModel {
 
     return AgencyModel(
       agencyId: ((map['agencyId'] as String?) ?? docId ?? '').trim(),
+      // Missing agency names remain empty rather than inventing a brand.
       agencyName: ((map['agencyName'] as String?)?.trim().isNotEmpty == true)
           ? (map['agencyName'] as String).trim()
-          : 'VOX Talent Agency',
+          : '',
       ownerUserId: ((map['ownerUserId'] as String?) ?? '').trim(),
       commissionRate: parsedRate,
       totalHosts: (map['totalHosts'] is num) ? (map['totalHosts'] as num).toInt() : 0,
