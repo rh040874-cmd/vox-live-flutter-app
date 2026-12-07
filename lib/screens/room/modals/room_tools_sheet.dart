@@ -6,6 +6,7 @@ import '../../../theme/vox_theme.dart';
 import '../../modals/report_modal_sheet.dart';
 import 'audio_settings_sheet.dart';
 import '../../../services/media_upload_service.dart';
+import 'room_music_sheet.dart';
 
 class RoomToolsSheet extends StatelessWidget {
   final VoidCallback onOpenThemePicker;
@@ -183,6 +184,28 @@ class RoomToolsSheet extends StatelessWidget {
                   label: 'Soundboard',
                   subtitle: 'Stage SFX',
                   onTap: () => _showSoundEffectSheet(context, appState),
+                ),
+
+                // Shared room music is available to all members; only the room creator can manage it.
+                _buildToolItem(
+                  icon: Icons.library_music_rounded,
+                  color: const Color(0xFFE879F9),
+                  label: 'Room Music',
+                  subtitle: 'Shared Playlist',
+                  onTap: () {
+                    Navigator.pop(context);
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (_) => RoomMusicSheet(
+                        room: room,
+                        currentUserId: appState.currentUser.id,
+                        canManageMusic: room.creatorUid == appState.currentUser.id,
+                        musicService: appState.roomMusicService,
+                      ),
+                    );
+                  },
                 ),
 
                 // 6. Report
