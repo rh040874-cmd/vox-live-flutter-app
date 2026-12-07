@@ -1804,6 +1804,17 @@ class AppState extends ChangeNotifier {
 
   void updateRoomSettings({required String title, required String mode, required String theme, int? seatCount, String? thumbnailUrl}) {
     if (_activeRoom == null) return;
+    if (seatCount != null && !const [10, 15, 20].contains(seatCount)) {
+      throw ArgumentError.value(seatCount, 'seatCount', 'Choose 10, 15, or 20 seats.');
+    }
+    if (seatCount != null && seatCount < _activeRoom!.seatCount) {
+      final occupiedBeyondNewLimit = _activeRoom!.seats
+          .skip(seatCount)
+          .any((seat) => seat.occupant != null);
+      if (occupiedBeyondNewLimit) {
+        throw Exception('Move members from seats above $seatCount before reducing room capacity.');
+      }
+    }
     final roomId = _activeRoom!.id;
     final nextTitle = title.trim().isEmpty ? _activeRoom!.title : title.trim();
     _activeRoom = _activeRoom!.copyWith(
@@ -1830,6 +1841,19 @@ class AppState extends ChangeNotifier {
       _rooms[rIndex] = _activeRoom!;
     }
     notifyListeners();
+    if (seatCount != null) {
+      _activeSeatsSubscription?.cancel();
+      _activeSeatsSubscription = _roomService
+          .streamRoomSeats(roomId, seatCount: seatCount)
+          .listen((seatsList) {
+        if (_activeRoom != null && _activeRoom!.id == roomId) {
+          _activeRoom = _activeRoom!.copyWith(seats: seatsList);
+          notifyListeners();
+        }
+      }, onError: (err) {
+        debugPrint('[AppState] Updated seat stream error: $err');
+      });
+    }
     unawaited(
       _roomService.moderateRoom(
         roomId: roomId,
@@ -1853,6 +1877,8 @@ class AppState extends ChangeNotifier {
     required String theme,
     String roomMode = 'Public',
     String? countryCode,
+    int seatCount = 10,
+    String? thumbnailUrl,
   }) async {
     if (_currentUser.isCurrentlyBanned) {
       await _handleForcedBanSignOut(
