@@ -255,7 +255,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                               const Icon(Icons.chair_alt_rounded, color: Colors.white70, size: 9),
                               const SizedBox(width: 2),
                               Text(
-                                '${currentRoom.occupiedSeatsCount}/15',
+                                '${currentRoom.occupiedSeatsCount}/${currentRoom.seatCount}',
                                 style: const TextStyle(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.bold),
                               ),
                               const SizedBox(width: 6),
@@ -393,15 +393,6 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                           ),
                         ),
                       ),
-
-                    // Theme Palette Button
-                    IconButton(
-                      icon: const Icon(Icons.palette_rounded, color: Colors.white70, size: 20),
-                      tooltip: 'Room Theme',
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                      onPressed: () => _showThemePickerSheet(context, appState),
-                    ),
 
                     // Minimize Button (Docks stage into bottom mini-player)
                     IconButton(
@@ -623,7 +614,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                       crossAxisSpacing: 6,
                       mainAxisSpacing: 8,
                     ),
-                    itemCount: 15,
+                    itemCount: currentRoom.seatCount,
                     itemBuilder: (ctx, index) {
                       final seat = currentRoom.seats.length > index ? currentRoom.seats[index] : null;
                       final isOccupied = seat?.occupant != null;
@@ -972,7 +963,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
     }
   }
 
-  // --- Seat Interaction Handling for 15 Seats ---
+  // --- Seat Interaction Handling for configured room capacity ---
   void _handleSeatTap(BuildContext context, AppState appState, int seatIndex, VoiceSeat? seat) {
     final currentRoom = appState.activeRoom ?? widget.room;
     final myRole = currentRoom.roleForUser(appState.currentUser.id);
