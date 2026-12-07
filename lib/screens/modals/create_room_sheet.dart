@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../data/iso_countries.dart';
@@ -28,8 +30,10 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
   bool _countryInitialized = false;
   bool _isCreating = false;
   bool _isUploadingRoomImage = false;
+  bool _roomImagePersisted = false;
   int _selectedSeatCount = 10;
   String? _selectedRoomImageUrl;
+  String? _roomImageOwnerUid;
 
   static const List<String> _roomModes = [
     'Public',
@@ -58,6 +62,21 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
 
   @override
   void dispose() {
+    final uploadedUrl = _selectedRoomImageUrl;
+    final ownerUid = _roomImageOwnerUid;
+    if (uploadedUrl != null && ownerUid != null && !_roomImagePersisted) {
+      unawaited(
+        MediaUploadService()
+            .deleteUploadedImageIfOwned(
+              uid: ownerUid,
+              folder: 'room-covers',
+              downloadUrl: uploadedUrl,
+            )
+            .catchError((Object error) {
+          debugPrint('[CreateRoomSheet] Uncommitted room cover cleanup failed: $error');
+        }),
+      );
+    }
     _titleController.dispose();
     super.dispose();
   }
@@ -196,7 +215,24 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
                                 folder: 'room-covers',
                               );
                               if (url != null && mounted) {
-                                setState(() => _selectedRoomImageUrl = url);
+                                final previousUrl = _selectedRoomImageUrl;
+                                 final ownerUid = appState.currentUser.id;
+                                 setState(() {
+                                   _selectedRoomImageUrl = url;
+                                   _roomImageOwnerUid = ownerUid;
+                                   _roomImagePersisted = false;
+                                 });
+                                 if (previousUrl != null) {
+                                   try {
+                                     await MediaUploadService().deleteUploadedImageIfOwned(
+                                       uid: ownerUid,
+                                       folder: 'room-covers',
+                                       downloadUrl: previousUrl,
+                                     );
+                                   } catch (cleanupError) {
+                                     debugPrint('[CreateRoomSheet] Previous room cover cleanup failed: $cleanupError');
+                                   }
+                                 }
                               }
                             } catch (e) {
                               if (mounted) {
@@ -413,9 +449,23 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
                     if (newRoom.seatCount != _selectedSeatCount) {
                       unsupported.add('Seat Mode was created with ${newRoom.seatCount} seats by the current room server');
                     }
-                    if (_selectedRoomImageUrl != null &&
-                        newRoom.thumbnail != _selectedRoomImageUrl) {
-                      unsupported.add('the uploaded room picture was not saved by the current room server');
+                    if (_selectedRoomImageUrl != null) {
+                      if (newRoom.thumbnail == _selectedRoomImageUrl) {
+                        _roomImagePersisted = true;
+                      } else {
+                        unsupported.add('the uploaded room picture was not saved by the current room server');
+                        final uploadedUrl = _selectedRoomImageUrl!;
+                        _selectedRoomImageUrl = null;
+                        try {
+                          await MediaUploadService().deleteUploadedImageIfOwned(
+                            uid: _roomImageOwnerUid ?? appState.currentUser.id,
+                            folder: 'room-covers',
+                            downloadUrl: uploadedUrl,
+                          );
+                        } catch (cleanupError) {
+                          debugPrint('[CreateRoomSheet] Uncommitted room cover cleanup failed: $cleanupError');
+                        }
+                      }
                     }
                     if (mounted) {
                       Navigator.pop(context);
