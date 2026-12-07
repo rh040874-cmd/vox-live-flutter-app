@@ -261,8 +261,7 @@ class MainShellScreen extends StatelessWidget {
                   // Tab 1: Room Discovery / Lounges Grid (Home)
                   RoomLoungesScreen(
                     onOpenRoom: (room) {
-                      appState.enterRoom(room);
-                      navController.setLiveRoomActive(true, room.id);
+                      _openRoomWithPinGate(context, appState, navController, room);
                     },
                   ),
 
