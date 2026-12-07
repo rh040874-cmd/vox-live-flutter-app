@@ -75,6 +75,28 @@ class MediaUploadService {
     return ref.getDownloadURL();
   }
 
+  /// Deletes only an image previously uploaded by the currently signed-in
+  /// user into one of the app-owned image folders.
+  ///
+  /// Use this for uploads that were selected but never committed to a profile
+  /// or room document, so failed saves do not leave orphaned Storage objects.
+  Future<void> deleteUploadedImageIfOwned({
+    required String uid,
+    required String folder,
+    required String downloadUrl,
+  }) async {
+    final cleanUid = uid.trim();
+    final cleanFolder = folder.trim().replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '');
+    if (cleanUid.isEmpty || cleanUid == 'guest') return;
+    if (!const {'profile', 'room-covers'}.contains(cleanFolder)) return;
+    if (_auth.currentUser?.uid != cleanUid) return;
+
+    final ref = _storage.refFromURL(downloadUrl);
+    final ownedPrefix = 'users/$cleanUid/$cleanFolder/';
+    if (!ref.fullPath.startsWith(ownedPrefix)) return;
+    await ref.delete();
+  }
+
   String _extensionFor(String name) {
     final lowerName = name.toLowerCase();
     if (lowerName.endsWith('.png')) return 'png';
