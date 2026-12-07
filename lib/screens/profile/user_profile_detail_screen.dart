@@ -73,10 +73,14 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
       backgroundColor: const Color(0xFF140F2D),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => Padding(
+        builder: (ctx, setModalState) => PopScope(
+          canPop: !isUploadingPicture && !isSavingProfile,
+          child: Padding(
           padding: EdgeInsets.only(
             left: 20,
             right: 20,
@@ -100,7 +104,9 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                     ),
                     IconButton(
                       icon: const Icon(Icons.close_rounded, color: Colors.white54),
-                      onPressed: () => Navigator.pop(ctx),
+                      onPressed: (isUploadingPicture || isSavingProfile)
+                          ? null
+                          : () => Navigator.pop(ctx),
                     ),
                   ],
                 ),
@@ -385,6 +391,8 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                 ),
               ],
             ),
+          ),
+        ),
           ),
         ),
       ),
