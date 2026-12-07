@@ -323,6 +323,7 @@ class RoomService {
     ownerSub = _firestore
         .collection('rooms')
         .where('ownerId', isEqualTo: cleanOwnerId)
+        .where('status', isEqualTo: 'live')
         .snapshots()
         .listen(
       (snapshot) => replaceFromSnapshot(snapshot, ownerRooms, 'owned'),
@@ -336,6 +337,8 @@ class RoomService {
     hostSub = _firestore
         .collection('rooms')
         .where('hostId', isEqualTo: cleanOwnerId)
+        .where('status', isEqualTo: 'live')
+        .where('roomMode', isEqualTo: 'Public')
         .snapshots()
         .listen(
       (snapshot) => replaceFromSnapshot(snapshot, hostedRooms, 'hosted'),
