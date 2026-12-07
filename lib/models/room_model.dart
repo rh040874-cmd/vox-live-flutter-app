@@ -46,6 +46,10 @@ class VoiceSeat {
       'occupantAvatar': occupant?.avatar,
       'occupantLevel': occupant?.level,
       'occupantFrame': occupant?.avatarFrame,
+      'occupantIsVip': occupant?.isVip,
+      'occupantVipTier': occupant?.vipTier,
+      'occupantVipLevel': occupant?.vipLevel,
+      'occupantVipExpiresAt': occupant?.vipExpiresAt?.toIso8601String(),
     };
   }
 
@@ -62,6 +66,10 @@ class VoiceSeat {
         avatar: data['occupantAvatar'] as String? ??
             'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=240',
         level: (data['occupantLevel'] as num?)?.toInt() ?? 1,
+        isVip: data['occupantIsVip'] == true,
+        vipTier: (data['occupantVipTier'] as String?) ?? 'none',
+        vipLevel: (data['occupantVipLevel'] as num?)?.toInt() ?? 0,
+        vipExpiresAt: DateTime.tryParse((data['occupantVipExpiresAt'] ?? '').toString()),
         avatarFrame: data['occupantFrame'] as String? ?? 'default_frame',
         isOwner: false, // Security: never assume owner from seat doc
         coins: 0,
