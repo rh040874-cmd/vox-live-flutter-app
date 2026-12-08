@@ -10,6 +10,7 @@ on:
       - 'android/**'
       - 'ios/**'
       - 'ios/Podfile'
+      - 'ios/Podfile.lock'
       - 'ios/Runner.xcodeproj/**'
       - 'lib/**'
       - 'assets/**'
@@ -160,37 +161,6 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Create complete Flutter project ZIP
-        if: success()
-        run: |
-          set -euo pipefail
-          test -f pubspec.lock
-          test -f android/app/google-services.json
-          test -f android/gradlew
-          test -f ios/Runner.xcodeproj/project.pbxproj
-          test -f ios/Runner.xcworkspace/contents.xcworkspacedata
-          test -f ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme
-          test -f ios/Podfile
-          test -f ios/Podfile.lock
-          test -d ios/Runner
-          test -d assets
-          git archive --format=zip --prefix=VOX_LIVE/ HEAD > vox-live-flutter-complete-project.zip
-          unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/pubspec.lock'
-          unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/android/app/google-services.json'
-          unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/firebase/firestore.rules'
-          unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/firebase/storage.rules'
-          unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/lib/main.dart'
-          unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/ios/Podfile.lock'
-
-      - name: Upload complete Flutter project ZIP
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: vox-live-flutter-complete-project
-          path: vox-live-flutter-complete-project.zip
-          if-no-files-found: error
-          retention-days: 7
-
       - name: Write test summary
         if: always()
         shell: bash
@@ -268,3 +238,62 @@ jobs:
         run: |
           test -d build/ios/iphoneos/Runner.app
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' build/ios/iphoneos/Runner.app/Info.plist | grep -Fx 'com.voxlive.app'
+
+  package-complete-project:
+    needs:
+      - android-debug
+      - ios-no-codesign
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout latest verified VOX LIVE source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Verify complete cross-platform project
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f pubspec.yaml
+          test -s pubspec.lock
+          test -f lib/main.dart
+          test -f lib/firebase_options.dart
+          test -f android/app/build.gradle
+          test -f android/app/google-services.json
+          test -f android/gradlew
+          test -f ios/Runner.xcodeproj/project.pbxproj
+          test -f ios/Runner.xcworkspace/contents.xcworkspacedata
+          test -f ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme
+          test -f ios/Podfile
+          test -s ios/Podfile.lock
+          test -f ios/Runner/Info.plist
+          test -f firebase.json
+          test -f .firebaserc
+          test -f firebase/firestore.rules
+          test -f firebase/storage.rules
+          test -d assets
+          test -d test
+          test -d lib
+
+      - name: Create complete Flutter project ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          git archive --format=zip --prefix=VOX_LIVE/ HEAD > vox-live-flutter-complete-project.zip
+          unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/pubspec.lock'
+          unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/ios/Podfile.lock'
+          unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/android/app/google-services.json'
+          unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/firebase/firestore.rules'
+          unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/firebase/storage.rules'
+          unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/lib/main.dart'
+          unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/ios/Runner.xcodeproj/project.pbxproj'
+
+      - name: Upload complete Flutter project ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: vox-live-flutter-complete-project
+          path: vox-live-flutter-complete-project.zip
+          if-no-files-found: error
+          retention-days: 7
