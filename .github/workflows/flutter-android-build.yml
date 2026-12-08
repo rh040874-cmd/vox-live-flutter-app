@@ -1,4 +1,4 @@
-name: VOX LIVE Android Debug Build
+name: VOX LIVE Flutter Build & Verification
 
 on:
   push:
@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/flutter-android-build.yml'
       - 'android/**'
+      - 'ios/**'
       - 'lib/**'
       - 'assets/**'
       - 'pubspec.yaml'
@@ -164,6 +165,10 @@ jobs:
           test -f pubspec.lock
           test -f android/app/google-services.json
           test -f android/gradlew
+          test -f ios/Runner.xcodeproj/project.pbxproj
+          test -f ios/Runner.xcworkspace/contents.xcworkspacedata
+          test -f ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme
+          test -f ios/Podfile
           test -d ios/Runner
           test -d assets
           git archive --format=zip --prefix=VOX_LIVE/ HEAD > vox-live-flutter-complete-project.zip
@@ -193,3 +198,28 @@ jobs:
             echo "- Flutter test step outcome: ${{ steps.tests.outcome }}"
             echo "- APK build outcome: ${{ job.status }}"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  ios-no-codesign:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout VOX LIVE source
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter 3.41.7
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.7'
+          channel: stable
+          cache: true
+
+      - name: Resolve Flutter dependencies
+        run: flutter pub get
+
+      - name: Build iOS release configuration without signing
+        run: flutter build ios --release --no-codesign
+
+      - name: Verify iOS app bundle identifier
+        run: |
+          test -d build/ios/iphoneos/Runner.app
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' build/ios/iphoneos/Runner.app/Info.plist | grep -Fx 'com.voxlive.app'
