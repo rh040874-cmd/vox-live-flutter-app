@@ -40,21 +40,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Generate and commit VOX LIVE iOS app icon variants
-        shell: bash
-        run: |
-          set -euo pipefail
-          bash scripts/generate-ios-app-icons.sh
-          if [ -z "$(git status --porcelain -- ios/Runner/Assets.xcassets/AppIcon.appiconset)" ]; then
-            echo "VOX LIVE iOS app icon assets are already up to date."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png
-          git commit -m "assets(ios): generate VOX LIVE app icon variants"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
-
       - name: Set up Flutter 3.41.7
         uses: subosito/flutter-action@v2
         with:
@@ -222,6 +207,21 @@ jobs:
     steps:
       - name: Checkout VOX LIVE source
         uses: actions/checkout@v4
+
+      - name: Generate and commit VOX LIVE iOS app icon variants
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/generate-ios-app-icons.sh
+          if [ -z "$(git status --porcelain -- ios/Runner/Assets.xcassets/AppIcon.appiconset)" ]; then
+            echo "VOX LIVE iOS app icon assets are already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png
+          git commit -m "assets(ios): generate VOX LIVE app icon variants"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Set up Flutter 3.41.7
         uses: subosito/flutter-action@v2
