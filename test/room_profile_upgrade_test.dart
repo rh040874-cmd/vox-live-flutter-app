@@ -71,6 +71,29 @@ void main() {
     });
   });
 
+  test('room cover thumbnail survives a Firestore model round trip', () {
+    const coverUrl =
+        'https://firebasestorage.googleapis.com/v0/b/vox-live-48978.firebasestorage.app/o/users%2Fowner-uid%2Froom-covers%2F123.jpg?alt=media&token=test-token';
+    final original = RoomModel(
+      id: 'room-cover',
+      ownerId: 'owner-uid',
+      title: 'Cover room',
+      host: _user(uid: 'owner-uid'),
+      thumbnail: coverUrl,
+      seatCount: 10,
+      seats: List.generate(10, (index) => VoiceSeat(seatIndex: index)),
+    );
+
+    final restored = RoomModel.fromMap(
+      'room-cover',
+      original.toMap(),
+    );
+
+    expect(restored.thumbnail, coverUrl);
+    expect(restored.toMap()['thumbnail'], coverUrl);
+    expect(restored.creatorUid, 'owner-uid');
+  });
+
   group('VIP Anti-Kick entitlements', () {
     test('active VIP 4 is protected in public rooms but not universally', () {
       final user = _user(
