@@ -9,11 +9,17 @@ test -s "$SOURCE"
 test -s "$CONTENTS"
 mkdir -p "$DEST"
 
+# Flatten Android's adaptive icon artwork over an opaque VOX LIVE background.
+TEMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TEMP_DIR"' EXIT
+BASE_ICON="$TEMP_DIR/vox-live-app-icon.png"
+swift scripts/render-ios-app-icon.swift "$SOURCE" "$BASE_ICON"
+
 # All pixel dimensions are derived from the standard iOS AppIcon set metadata.
 # Use the existing VOX LIVE launcher artwork so iOS and Android share one brand mark.
 while read -r file pixels; do
   [[ -n "$file" ]] || continue
-  sips -s format png -z "$pixels" "$pixels" "$SOURCE" --out "$DEST/$file" >/dev/null
+  sips -s format png -z "$pixels" "$pixels" "$BASE_ICON" --out "$DEST/$file" >/dev/null
 done <<'SIZES'
 Icon-App-20x20@1x.png 20
 Icon-App-20x20@2x.png 40
