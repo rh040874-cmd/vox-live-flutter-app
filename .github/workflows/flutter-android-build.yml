@@ -233,6 +233,16 @@ jobs:
       - name: Resolve Flutter dependencies
         run: flutter pub get
 
+      - name: Install CocoaPods and verify gRPC-Core module map
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd ios
+          pod install
+          test -s Pods/gRPC-Core/include/grpc/module.modulemap
+          test -e Pods/Headers/Private/grpc/gRPC-Core.modulemap
+          echo "gRPC-Core module map source and CocoaPods private-header link are present."
+
       - name: Build iOS release configuration without signing
         run: flutter build ios --release --no-codesign
 
