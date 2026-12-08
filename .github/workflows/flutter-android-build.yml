@@ -226,20 +226,13 @@ jobs:
           test -s Podfile.lock
           echo "gRPC-Core module map and CocoaPods lockfile are present."
 
-      - name: Commit resolved iOS CocoaPods lockfile
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -s ios/Podfile.lock
-          if [ -z "$(git status --porcelain -- ios/Podfile.lock)" ]; then
-            echo "ios/Podfile.lock is already committed and unchanged."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ios/Podfile.lock
-          git commit -m "build(ios): lock resolved CocoaPods dependencies"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: Upload resolved iOS CocoaPods lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: vox-live-ios-pod-lock
+          path: ios/Podfile.lock
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Build iOS release configuration without signing
         run: flutter build ios --release --no-codesign
@@ -261,6 +254,20 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
+
+      - name: Download verified iOS CocoaPods lockfile
+        uses: actions/download-artifact@v4
+        with:
+          name: vox-live-ios-pod-lock
+          path: /tmp/vox-live-ios-pod-lock
+
+      - name: Add verified iOS CocoaPods lockfile to project
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s /tmp/vox-live-ios-pod-lock/Podfile.lock
+          mkdir -p ios
+          cp /tmp/vox-live-ios-pod-lock/Podfile.lock ios/Podfile.lock
 
       - name: Verify complete cross-platform project
         shell: bash
@@ -291,7 +298,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git archive --format=zip --prefix=VOX_LIVE/ HEAD > vox-live-flutter-complete-project.zip
+          mkdir -p /tmp/vox-live-package/VOX_LIVE
+          git archive HEAD | tar -x -C /tmp/vox-live-package/VOX_LIVE
+          cp ios/Podfile.lock /tmp/vox-live-package/VOX_LIVE/ios/Podfile.lock
+          (cd /tmp/vox-live-package && zip -qr "$GITHUB_WORKSPACE/vox-live-flutter-complete-project.zip" VOX_LIVE)
           unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/pubspec.lock'
           unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/ios/Podfile.lock'
           unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/android/app/google-services.json'
