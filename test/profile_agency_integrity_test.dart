@@ -57,6 +57,22 @@ void main() {
     });
   });
 
+
+  test('uploaded profile picture URL round-trips through Firestore profile data', () {
+    const profilePhotoUrl =
+        'https://firebasestorage.googleapis.com/v0/b/vox-live-48978.firebasestorage.app/o/users%2Fuser-1%2Fprofile%2F123.jpg?alt=media&token=test-token';
+
+    final user = UserModel.fromMap('user-1', <String, dynamic>{
+      'id': 'user-1',
+      'numericId': '000001',
+      'name': 'VOX Member',
+      'avatar': profilePhotoUrl,
+    });
+
+    expect(user.avatar, profilePhotoUrl);
+    expect(user.toMap()['avatar'], profilePhotoUrl);
+  });
+
   test('agency ID and membership flags round-trip from Firestore profile data', () {
     final user = UserModel.fromMap('user-1', <String, dynamic>{
       'id': 'user-1',
