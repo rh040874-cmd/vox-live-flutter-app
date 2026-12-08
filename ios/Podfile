@@ -41,4 +41,15 @@ post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
   end
+
+  # gRPC-Core ships its own module map in the pod source tree. In some
+  # CocoaPods installations, the private-header symlink expected by Xcode
+  # is not created, which causes a hard failure at Xcode compile time.
+  grpc_module_map_source = File.join(__dir__, 'Pods', 'gRPC-Core', 'include', 'grpc', 'module.modulemap')
+  grpc_module_map_destination = File.join(__dir__, 'Pods', 'Headers', 'Private', 'grpc', 'gRPC-Core.modulemap')
+
+  if File.file?(grpc_module_map_source) && !File.exist?(grpc_module_map_destination)
+    FileUtils.mkdir_p(File.dirname(grpc_module_map_destination))
+    FileUtils.ln_sf(grpc_module_map_source, grpc_module_map_destination)
+  end
 end
