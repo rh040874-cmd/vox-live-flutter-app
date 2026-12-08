@@ -9,6 +9,8 @@ on:
       - '.github/workflows/flutter-android-build.yml'
       - 'android/**'
       - 'ios/**'
+      - 'ios/Podfile'
+      - 'ios/Runner.xcodeproj/**'
       - 'lib/**'
       - 'assets/**'
       - 'pubspec.yaml'
@@ -201,7 +203,7 @@ jobs:
 
   ios-no-codesign:
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Checkout VOX LIVE source
         uses: actions/checkout@v4
