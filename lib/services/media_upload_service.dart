@@ -30,8 +30,12 @@ class MediaUploadService {
     if (cleanUid.isEmpty || cleanUid == 'guest') {
       throw StateError('Sign in before uploading an image.');
     }
-    if (cleanFolder.isEmpty) {
-      throw ArgumentError.value(folder, 'folder', 'A valid upload folder is required.');
+    if (!const {'profile', 'room-covers'}.contains(cleanFolder)) {
+      throw ArgumentError.value(
+        folder,
+        'folder',
+        'Images may only be uploaded to the profile or room-covers folders.',
+      );
     }
 
     final currentUid = _auth.currentUser?.uid;
@@ -61,18 +65,29 @@ class MediaUploadService {
     final objectPath = 'users/$cleanUid/$cleanFolder/$timestamp.$extension';
     final ref = _storage.ref().child(objectPath);
 
-    await ref.putData(
-      bytes,
-      SettableMetadata(
-        contentType: contentType,
-        customMetadata: <String, String>{
-          'ownerUid': cleanUid,
-          'uploadedAt': timestamp.toString(),
-        },
-      ),
-    );
+    try {
+      await ref.putData(
+        bytes,
+        SettableMetadata(
+          contentType: contentType,
+          customMetadata: <String, String>{
+            'ownerUid': cleanUid,
+            'uploadedAt': timestamp.toString(),
+          },
+        ),
+      );
 
-    return ref.getDownloadURL();
+      return await ref.getDownloadURL();
+    } catch (_) {
+      // A successful object upload followed by a failed download-URL lookup
+      // must not leave an unreachable image behind.
+      try {
+        await ref.delete();
+      } catch (_) {
+        // The upload may not have completed; preserve the original failure.
+      }
+      rethrow;
+    }
   }
 
   /// Deletes only an image previously uploaded by the currently signed-in

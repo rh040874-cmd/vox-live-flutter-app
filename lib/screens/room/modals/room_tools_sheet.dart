@@ -975,7 +975,9 @@ class RoomToolsSheet extends StatelessWidget {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(dialogCtx),
+              onPressed: (isUploadingRoomImage || isSavingSettings)
+                  ? null
+                  : () => Navigator.pop(dialogCtx),
               child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
             ),
             ElevatedButton(
