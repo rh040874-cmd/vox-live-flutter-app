@@ -219,8 +219,15 @@ jobs:
           # CocoaPods versions can expose that source at different paths.
           # Locate the actual gRPC module map and create the exact private
           # header link expected by Xcode.
-          grpc_module_map_source="$(find Pods -path '*/grpc/module.modulemap' -print -quit)"
-          if [ -z "$grpc_module_map_source" ] || [ ! -s "$grpc_module_map_source" ]; then
+          grpc_module_map_source=""
+          while IFS= read -r candidate; do
+            if [ -s "$candidate" ]; then
+              grpc_module_map_source="$candidate"
+              break
+            fi
+          done < <(find Pods -path '*/grpc/module.modulemap' -print)
+
+          if [ -z "$grpc_module_map_source" ]; then
             echo "Could not locate a readable gRPC module.modulemap. Available module maps:"
             find Pods \( -type f -o -type l \) -name 'module.modulemap' -print || true
             exit 1
