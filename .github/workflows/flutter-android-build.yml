@@ -171,6 +171,7 @@ jobs:
           test -f ios/Runner.xcworkspace/contents.xcworkspacedata
           test -f ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme
           test -f ios/Podfile
+          test -f ios/Podfile.lock
           test -d ios/Runner
           test -d assets
           git archive --format=zip --prefix=VOX_LIVE/ HEAD > vox-live-flutter-complete-project.zip
@@ -179,6 +180,7 @@ jobs:
           unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/firebase/firestore.rules'
           unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/firebase/storage.rules'
           unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/lib/main.dart'
+          unzip -l vox-live-flutter-complete-project.zip | grep -q 'VOX_LIVE/ios/Podfile.lock'
 
       - name: Upload complete Flutter project ZIP
         if: success()
@@ -241,7 +243,23 @@ jobs:
           pod install
           test -s Pods/gRPC-Core/include/grpc/module.modulemap
           test -e Pods/Headers/Private/grpc/gRPC-Core.modulemap
+          test -s Podfile.lock
           echo "gRPC-Core module map source and CocoaPods private-header link are present."
+
+      - name: Commit resolved iOS CocoaPods lockfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s ios/Podfile.lock
+          if [ -z "$(git status --porcelain -- ios/Podfile.lock)" ]; then
+            echo "ios/Podfile.lock is already committed and unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ios/Podfile.lock
+          git commit -m "build(ios): lock resolved CocoaPods dependencies"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Build iOS release configuration without signing
         run: flutter build ios --release --no-codesign
