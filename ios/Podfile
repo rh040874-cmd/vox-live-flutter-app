@@ -150,3 +150,34 @@ GRPC_MODULE_MAP
     raise 'Unable to create the required gRPC-Core private module map.'
   end
 end
+
+# CocoaPods writes the gRPC-Core module map into Target Support Files.
+# Copy it after integration to the private-header path referenced by Xcode.
+post_integrate do |_installer|
+  grpc_module_map_source = File.join(
+    __dir__,
+    'Pods',
+    'Target Support Files',
+    'gRPC-Core',
+    'gRPC-Core.modulemap',
+  )
+  grpc_module_map_destination = File.join(
+    __dir__,
+    'Pods',
+    'Headers',
+    'Private',
+    'grpc',
+    'gRPC-Core.modulemap',
+  )
+
+  unless File.file?(grpc_module_map_source) && File.size?(grpc_module_map_source)
+    raise "CocoaPods did not generate #{grpc_module_map_source}."
+  end
+
+  FileUtils.mkdir_p(File.dirname(grpc_module_map_destination))
+  FileUtils.cp(grpc_module_map_source, grpc_module_map_destination)
+
+  unless File.file?(grpc_module_map_destination) && File.size?(grpc_module_map_destination)
+    raise 'Unable to copy the gRPC-Core module map to the Xcode private-header path.'
+  end
+end
