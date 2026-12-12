@@ -793,26 +793,38 @@ class _VipClubScreenState extends State<VipClubScreen> {
                         children: [
                           Row(
                             children: [
-                              Icon(Icons.trending_up_rounded,
-                                  color: tierColor, size: 17),
+                              Icon(
+                                Icons.trending_up_rounded,
+                                color: tierColor,
+                                size: 17,
+                              ),
                               const SizedBox(width: 6),
-                              const Text(
-                                'VIP Tier Progression',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 12,
+                              const Expanded(
+                                child: Text(
+                                  'VIP Tier Progression',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 12,
+                                  ),
                                 ),
                               ),
-                              const Spacer(),
-                              Text(
-                                currentVipLevel > 0
-                                    ? 'Your Tier: VIP $currentVipLevel / 7'
-                                    : 'Viewing: ${activeTier['level']} / VIP 7',
-                                style: TextStyle(
-                                  color: tierColor,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 11,
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  currentVipLevel > 0
+                                      ? 'Your Tier: VIP $currentVipLevel / 7'
+                                      : 'Viewing: ${activeTier['level']} / VIP 7',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.end,
+                                  style: TextStyle(
+                                    color: tierColor,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 11,
+                                  ),
                                 ),
                               ),
                             ],
