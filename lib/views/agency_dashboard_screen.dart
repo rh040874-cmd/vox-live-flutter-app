@@ -510,11 +510,23 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
                               children: [
                                 Text(
                                   agency.agencyName,
-                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 16,
+                                  ),
                                 ),
                                 Text(
                                   'ID: ${agency.agencyId} · Commission: ${agency.commissionPercent}%',
-                                  style: const TextStyle(color: VoxTheme.emeraldGreen, fontSize: 11, fontWeight: FontWeight.bold),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: VoxTheme.emeraldGreen,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ],
                             ),
@@ -769,7 +781,9 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
                             ),
                             Text(
                               'UID: ${host.hostUserId} · Agency Cut: ${_formatNumber(host.commissionCut)} 💎',
-                              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10),
                             ),
                           ],
                         ),
@@ -791,22 +805,30 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 10,
+                    runSpacing: 4,
                     children: [
                       Text(
                         'Earned: ${_formatNumber(host.totalDiamondsEarned)} 💎',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Colors.white70, fontSize: 11),
                       ),
                       Text(
                         'Target: ${_formatNumber(host.monthlyTarget)} 💎',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
                       ),
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 8,
+                    runSpacing: 6,
                     children: [
                       OutlinedButton(
                         style: OutlinedButton.styleFrom(
