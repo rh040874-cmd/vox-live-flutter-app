@@ -425,6 +425,14 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                 ),
               ),
 
+              // Keep variable-height stage content scrollable. This prevents
+              // larger seat modes from overflowing between the fixed header and chat bar.
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
               if (appState.voiceService.status == VoiceConnectionStatus.reconnecting ||
                   appState.voiceService.externalBlockedMessage != null)
                 Container(
@@ -792,7 +800,10 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                 ),
               ),
 
-              const Spacer(),
+                    ],
+                  ),
+                ),
+              ),
 
               // =========================================================================
               // LIVE CHAT STREAM
