@@ -245,7 +245,19 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       const SizedBox(width: 6),
                       const Text('Countdown:', style: TextStyle(color: Colors.white54, fontSize: 11)),
                       const Spacer(),
-                      Text(act['endsIn'] as String, style: const TextStyle(color: Color(0xFF00E5FF), fontWeight: FontWeight.bold, fontSize: 11)),
+                      Flexible(
+                        child: Text(
+                          act['endsIn'] as String,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
+                          style: const TextStyle(
+                            color: Color(0xFF00E5FF),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                   const Divider(color: Colors.white10, height: 16),
@@ -255,7 +267,19 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       const SizedBox(width: 6),
                       const Text('Grand Prize:', style: TextStyle(color: Colors.white54, fontSize: 11)),
                       const Spacer(),
-                      Text(act['reward'] as String, style: TextStyle(color: act['accent'] as Color, fontWeight: FontWeight.bold, fontSize: 11)),
+                      Flexible(
+                        child: Text(
+                          act['reward'] as String,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
+                          style: TextStyle(
+                            color: act['accent'] as Color,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ],
