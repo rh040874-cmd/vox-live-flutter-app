@@ -48,7 +48,142 @@ jobs:
           dart fix --apply --code=migrate_design_widgets
           dart fix --apply
 
-      - name: Commit reviewed automatic source migrations
+      - name: Replace remaining deprecated Color APIs and remove unused code
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path(".")
+          converted = 0
+          for path in (root / "lib").rglob("*.dart"):
+              source = path.read_text(encoding="utf-8")
+              updated, count = re.subn(
+                  r"\\.withOpacity\\(([^()]*)\\)",
+                  r".withValues(alpha: \\1)",
+                  source,
+              )
+              if count:
+                  path.write_text(updated, encoding="utf-8")
+                  converted += count
+          print(f"Converted {converted} Color.withOpacity calls to withValues(alpha: ...).")
+
+          def replace_once(relative_path: str, old: str, new: str) -> None:
+              path = root / relative_path
+              source = path.read_text(encoding="utf-8")
+              count = source.count(old)
+              if count != 1:
+                  raise RuntimeError(
+                      f"{relative_path}: expected one instance of {old!r}, found {count}"
+                  )
+              path.write_text(source.replace(old, new), encoding="utf-8")
+
+          replace_once(
+              "lib/models/user_model.dart",
+              "color.value",
+              "color.toARGB32()",
+          )
+
+          # These sheet widgets do not read AppState; remove unused provider bindings.
+          for relative_path, binding in [
+              (
+                  "lib/screens/profile/modals/host_center_sheet.dart",
+                  "    final appState = context.watch<AppState>();\\n\\n",
+              ),
+              (
+                  "lib/screens/room/modals/audio_settings_sheet.dart",
+                  "    final appState = Provider.of<AppState>(context);\\n\\n",
+              ),
+          ]:
+              path = root / relative_path
+              source = path.read_text(encoding="utf-8")
+              if binding not in source:
+                  raise RuntimeError(f"{relative_path}: unused AppState binding not found")
+              source = source.replace(binding, "")
+              source = source.replace("import 'package:provider/provider.dart';\\n", "")
+              source = source.replace("import '../../../providers/app_state.dart';\\n", "")
+              path.write_text(source, encoding="utf-8")
+
+          def remove_method(
+              relative_path: str,
+              signature: str,
+              next_signature: str,
+              leading_comment: str | None = None,
+          ) -> None:
+              path = root / relative_path
+              source = path.read_text(encoding="utf-8")
+              method_start = source.find(signature)
+              if method_start < 0:
+                  raise RuntimeError(f"{relative_path}: method not found: {signature}")
+              start = method_start
+              if leading_comment:
+                  comment_start = source.rfind(leading_comment, 0, method_start)
+                  if comment_start < 0:
+                      raise RuntimeError(f"{relative_path}: comment not found: {leading_comment}")
+                  start = comment_start
+              end = source.find(next_signature, method_start)
+              if end < 0:
+                  raise RuntimeError(f"{relative_path}: following method not found: {next_signature}")
+              source = source[:start] + source[end:]
+              path.write_text(source, encoding="utf-8")
+
+          profile = "lib/screens/profile/profile_screen.dart"
+          remove_method(profile, "  void _showStore(", "  void _openMyBag(")
+          remove_method(profile, "  void _showHostCenter(", "  void _showFamily(")
+          replace_once(profile, "import 'outfit_store_sheet.dart';\\n", "")
+          replace_once(profile, "import 'modals/host_center_sheet.dart';\\n", "")
+
+          tools = "lib/screens/room/modals/room_tools_sheet.dart"
+          remove_method(
+              tools,
+              "  void _showRewardDialog(",
+              "  void _showRoomPinDialog(",
+              "  // --- 1. Room Reward Modal ---\\n",
+          )
+          remove_method(
+              tools,
+              "  void _confirmClearChat(",
+              "  void _showSoundEffectSheet(",
+              "  // --- 6. Clear Chat Confirmation ---\\n",
+          )
+          replace_once(tools, "import 'audio_settings_sheet.dart';\\n", "")
+
+          stage = "lib/screens/room/live_audio_stage_overlay.dart"
+          path = root / stage
+          source = path.read_text(encoding="utf-8")
+          start = source.find("  final List<GiftModel> _gifts = const [")
+          end = source.find("  static const List<Map<String, String>> _stageThemes", start)
+          if start < 0 or end < 0:
+              raise RuntimeError("LiveAudioStageOverlay unused preset gift list not found")
+          source = source[:start] + source[end:]
+          if "GiftModel" not in source:
+              source = source.replace("import '../../models/gift_model.dart';\\n", "")
+          path.write_text(source, encoding="utf-8")
+
+          # Keep the public optional CoupleService injection parameter for API compatibility,
+          # but remove the private service instance that was never read or used.
+          replace_once(
+              "lib/widgets/gift_bottom_sheet.dart",
+              "  late final CoupleService _coupleService;\\n",
+              "",
+          )
+          replace_once(
+              "lib/widgets/gift_bottom_sheet.dart",
+              "    _coupleService = widget.coupleService ?? CoupleService();\\n",
+              "",
+          )
+
+          remaining = []
+          for path in (root / "lib").rglob("*.dart"):
+              if ".withOpacity(" in path.read_text(encoding="utf-8"):
+                  remaining.append(str(path))
+          if remaining:
+              raise RuntimeError("Unmigrated withOpacity remains: " + ", ".join(remaining))
+          PY
+
+      - name: Commit source migrations and warning cleanup
         shell: bash
         run: |
           set -euo pipefail
@@ -56,10 +191,10 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add lib test pubspec.yaml pubspec.lock
-            git commit -m "fix: migrate deprecated Flutter APIs and clean Dart diagnostics"
+            git commit -m "fix: clear deprecated Flutter APIs and unused Dart declarations"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           else
-            echo "No automatic source migrations were required."
+            echo "No source cleanup changes were required."
           fi
 
       - name: Resolve migrated dependencies
@@ -74,7 +209,6 @@ jobs:
           status=${PIPESTATUS[0]}
           echo "status=${status}" >> "$GITHUB_OUTPUT"
           echo "Analyzer exit code: ${status}"
-          # Continue to collect all tests and diagnostics; the final gate below fails if issues remain.
           exit 0
 
       - name: Run every Flutter test
