@@ -599,14 +599,19 @@ class _WalletRechargeSheetState extends State<WalletRechargeSheet> {
               const Icon(Icons.account_balance_wallet_rounded,
                   color: Color(0xFFF59E0B)),
               const SizedBox(width: 8),
-              const Text(
-                'Coin Recharge Center',
-                style: TextStyle(
+              const Expanded(
+                child: Text(
+                  'Coin Recharge Center',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
-                    fontSize: 16),
+                    fontSize: 15,
+                  ),
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: 6),
               if (_isSupportedPurchasePlatform && _isBillingAvailable)
                 TextButton(
                   onPressed: _isProcessing ? null : _restorePurchasesSafely,
