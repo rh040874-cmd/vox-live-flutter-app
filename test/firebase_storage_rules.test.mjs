@@ -12,7 +12,7 @@ import {
 
 const rules = fs.readFileSync('firebase/storage.rules', 'utf8');
 const testEnv = await initializeTestEnvironment({
-  projectId: 'demo-vox-live-storage-rules',
+  projectId: 'demo-vox-live-rules',
   storage: { rules },
 });
 
