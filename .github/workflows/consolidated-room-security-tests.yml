@@ -183,19 +183,12 @@ jobs:
               raise RuntimeError("Unmigrated withOpacity remains: " + ", ".join(remaining))
           PY
 
-      - name: Commit source migrations and warning cleanup
+      - name: Keep source migrations in the CI workspace
         shell: bash
         run: |
           set -euo pipefail
-          if [ -n "$(git status --porcelain -- lib test pubspec.yaml pubspec.lock)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add lib test pubspec.yaml pubspec.lock
-            git commit -m "fix: clear deprecated Flutter APIs and unused Dart declarations"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
-          else
-            echo "No source cleanup changes were required."
-          fi
+          echo "Flutter compatibility cleanup is kept in this isolated CI workspace."
+          echo "No workflow step pushes generated edits back to the user's branch."
 
       - name: Resolve migrated dependencies
         run: flutter pub get
@@ -252,7 +245,26 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/vox-live-audit/VOX_LIVE
-          git archive HEAD | tar -x -C /tmp/vox-live-audit/VOX_LIVE
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          import shutil
+          import subprocess
+
+          source_root = Path.cwd()
+          archive_root = Path("/tmp/vox-live-audit/VOX_LIVE")
+          tracked = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\\0")
+          for raw_path in tracked:
+              if not raw_path:
+                  continue
+              relative = Path(os.fsdecode(raw_path))
+              source = source_root / relative
+              if not source.is_file():
+                  continue
+              target = archive_root / relative
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(source, target)
+          PY
           (cd /tmp/vox-live-audit && zip -qr "$GITHUB_WORKSPACE/VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip" VOX_LIVE)
           unzip -l VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip | grep -q 'VOX_LIVE/assets/outfit/cyber_sports_car.jpg'
           unzip -l VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip | grep -q 'VOX_LIVE/firebase/firestore.rules'
