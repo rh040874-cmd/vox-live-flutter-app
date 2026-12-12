@@ -157,6 +157,63 @@ class DirectChatService {
     });
   }
 
+  /// Ensures the two real participants have a conversation document before the
+  /// message stream subscribes. Without this, opening a brand-new chat would
+  /// read a child collection whose parent does not exist yet and fail rules checks.
+  Future<void> ensureConversation({
+    required String senderId,
+    required String senderName,
+    required String senderAvatar,
+    required String recipientId,
+    String? recipientName,
+  }) async {
+    final cleanSenderId = senderId.trim();
+    final cleanRecipientId = recipientId.trim();
+    final cleanSenderName = senderName.trim();
+    if (cleanSenderId.isEmpty ||
+        cleanRecipientId.isEmpty ||
+        cleanSenderName.isEmpty ||
+        cleanSenderId == cleanRecipientId) {
+      throw ArgumentError('A valid sender and recipient are required.');
+    }
+
+    final chatId = getChatId(cleanSenderId, cleanRecipientId);
+    final chatRef = _firestore.collection('direct_chats').doc(chatId);
+    await _firestore.runTransaction((transaction) async {
+      final snapshot = await transaction.get(chatRef);
+      if (snapshot.exists) {
+        final data = snapshot.data() ?? <String, dynamic>{};
+        final participants = (data['participants'] as List<dynamic>? ?? [])
+            .map((value) => value.toString())
+            .toSet();
+        if (!participants.contains(cleanSenderId) ||
+            !participants.contains(cleanRecipientId) ||
+            participants.length != 2) {
+          throw StateError('This conversation does not belong to these two users.');
+        }
+        return;
+      }
+
+      transaction.set(chatRef, <String, dynamic>{
+        'chatId': chatId,
+        'participants': <String>[cleanSenderId, cleanRecipientId],
+        'lastMessage': '',
+        'lastMessageSenderId': '',
+        'lastMessageTimestamp': FieldValue.serverTimestamp(),
+        'participantDetails': <String, dynamic>{
+          cleanSenderId: <String, dynamic>{
+            'name': cleanSenderName,
+            'avatar': senderAvatar,
+          },
+          cleanRecipientId: <String, dynamic>{
+            if (recipientName != null && recipientName.trim().isNotEmpty)
+              'name': recipientName.trim(),
+          },
+        },
+      });
+    });
+  }
+
   /// Streams messages inside a specific 1-on-1 chat
   Stream<List<DirectChatMessage>> streamMessages(String chatId) {
     if (chatId.isEmpty) return Stream.value([]);
