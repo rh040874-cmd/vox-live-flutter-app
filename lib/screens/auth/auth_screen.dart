@@ -37,6 +37,42 @@ class _AuthScreenState extends State<AuthScreen> {
     super.dispose();
   }
 
+
+  Future<void> _signInWithGoogle() async {
+    if (_isSubmitting) return;
+    setState(() {
+      _isSubmitting = true;
+      _localErrorMessage = null;
+    });
+
+    final appState = context.read<AppState>();
+    appState.clearAuthError();
+    final success = await appState.signInWithGoogle();
+
+    if (!mounted) return;
+    setState(() {
+      _isSubmitting = false;
+      if (!success) {
+        _localErrorMessage =
+            appState.authErrorMessage ?? 'Google sign-in failed. Please try again.';
+      }
+    });
+
+    if (!success) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            appState.authErrorMessage ?? 'Google sign-in failed. Please try again.',
+          ),
+          backgroundColor: const Color(0xFFEF4444),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 4),
+        ),
+      );
+    }
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -525,6 +561,57 @@ class _AuthScreenState extends State<AuthScreen> {
                                           ),
                                   ),
                                 ),
+
+                                if (!_isSignUp) ...[
+                                  const SizedBox(height: 14),
+                                  Row(
+                                    children: [
+                                      const Expanded(child: Divider(color: Colors.white12)),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                                        child: Text(
+                                          'OR',
+                                          style: TextStyle(
+                                            color: Colors.white38,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                            letterSpacing: 1,
+                                          ),
+                                        ),
+                                      ),
+                                      const Expanded(child: Divider(color: Colors.white12)),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 14),
+                                  SizedBox(
+                                    height: 46,
+                                    child: OutlinedButton.icon(
+                                      onPressed: _isSubmitting ? null : _signInWithGoogle,
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor: Colors.white,
+                                        side: const BorderSide(color: Colors.white24),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(14),
+                                        ),
+                                      ),
+                                      icon: const Text(
+                                        'G',
+                                        style: TextStyle(
+                                          color: Color(0xFF4285F4),
+                                          fontSize: 21,
+                                          fontWeight: FontWeight.w900,
+                                        ),
+                                      ),
+                                      label: const Text(
+                                        'Continue with Google',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ),
