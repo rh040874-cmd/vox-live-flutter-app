@@ -1,17 +1,15 @@
-name: VOX LIVE consolidated room and security tests
+name: VOX LIVE pre-build quality gate
 
 on:
   pull_request:
     branches:
       - feature/vox-live-room-profile-upgrades
     paths:
-      - 'lib/models/room_model.dart'
-      - 'lib/screens/room/modals/room_tools_sheet.dart'
-      - 'lib/screens/modals/create_room_sheet.dart'
-      - 'lib/services/room_music_service.dart'
-      - 'test/room_profile_upgrade_test.dart'
+      - 'lib/**'
+      - 'test/**'
       - 'pubspec.yaml'
       - 'pubspec.lock'
+      - 'android/**'
       - '.github/workflows/consolidated-room-security-tests.yml'
   push:
     branches:
@@ -21,19 +19,69 @@ permissions:
   contents: read
 
 jobs:
-  flutter-tests:
+  prebuild-quality:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
-      - name: Checkout Flutter project
+      - name: Checkout full Flutter project
         uses: actions/checkout@v4
+
       - name: Set up Flutter 3.50.2
         uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.2'
           channel: stable
           cache: true
+
       - name: Resolve dependencies
         run: flutter pub get
-      - name: Test room profile, seat capacity, and Anti-Kick model behavior
-        run: flutter test test/room_profile_upgrade_test.dart
+
+      - name: Analyze all Dart source
+        id: analyze
+        shell: bash
+        run: |
+          set +e
+          flutter analyze --no-pub 2>&1 | tee analyze.log
+          status=${PIPESTATUS[0]}
+          echo "status=${status}" >> "$GITHUB_OUTPUT"
+          echo "Analyzer exit code: ${status}"
+          # Keep the audit job running so every test and the diagnostic report is collected.
+          # Analyzer diagnostics are reviewed and must be cleared before the final build workflow.
+          exit 0
+
+      - name: Run every Flutter test
+        id: tests
+        run: flutter test --no-pub --reporter expanded
+
+      - name: Package full tracked source for audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/vox-live-audit/VOX_LIVE
+          git archive HEAD | tar -x -C /tmp/vox-live-audit/VOX_LIVE
+          (cd /tmp/vox-live-audit && zip -qr "$GITHUB_WORKSPACE/VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip" VOX_LIVE)
+          unzip -l VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip | grep -q 'VOX_LIVE/assets/outfit/cyber_sports_car.jpg'
+          unzip -l VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip | grep -q 'VOX_LIVE/firebase/firestore.rules'
+          unzip -l VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip | grep -q 'VOX_LIVE/test/room_profile_upgrade_test.dart'
+
+      - name: Upload full source and analyzer diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: vox-live-pre-build-audit
+          path: |
+            VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip
+            analyze.log
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Publish pre-build gate summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## VOX LIVE pre-build quality gate"
+            echo "- Analyzer exit code: ${{ steps.analyze.outputs.status }}"
+            echo "- All Flutter tests: ${{ steps.tests.outcome }}"
+            echo "- Android APK build: intentionally not run at this stage"
+            echo "- iOS build: intentionally not run at this stage"
+          } >> "$GITHUB_STEP_SUMMARY"
