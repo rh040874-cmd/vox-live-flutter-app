@@ -728,21 +728,6 @@ service cloud.firestore {
       allow list: if isAuthenticated() && resource.data.itemType in ['frame', 'bubble', 'entry_effect'];
       allow write: if isSuperAdmin() || isPlatformAdmin();
     }
-    function isValidUserInventory(data, userId) {
-      return data.keys().hasAll(['userId', 'ownedItems', 'activeFrameId', 'activeBubbleId', 'expiryMap', 'updatedAt'])
-          && data.keys().hasOnly(['userId', 'ownedItems', 'activeFrameId', 'activeBubbleId', 'activeEntryEffectId', 'expiryMap', 'updatedAt'])
-          && data.userId is string && data.userId == userId
-          && data.ownedItems is list && data.ownedItems.size() <= 100
-          && (data.ownedItems.size() == 0 || data.ownedItems[0] is string)
-          && data.activeFrameId is string && data.activeFrameId.size() > 0 && data.activeFrameId.size() <= 80
-          && data.activeBubbleId is string && data.activeBubbleId.size() > 0 && data.activeBubbleId.size() <= 80
-          && (!('activeEntryEffectId' in data) || (data.activeEntryEffectId is string && data.activeEntryEffectId.size() <= 80))
-          && data.expiryMap is map
-          && data.updatedAt == request.time
-          && (data.activeFrameId == 'default_frame' || data.activeFrameId in data.ownedItems)
-          && (data.activeBubbleId == 'default_bubble' || data.activeBubbleId in data.ownedItems)
-          && (!('activeEntryEffectId' in data) || data.activeEntryEffectId == '' || data.activeEntryEffectId in data.ownedItems);
-    }
     match /userInventory/{userId} {
       // Legacy inventory is read-only. Purchases and equipment changes use Worker APIs
       // and the current users/{uid}/inventory records; never accept client grants here.
