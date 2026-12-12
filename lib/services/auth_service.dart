@@ -454,7 +454,64 @@ class AuthService {
       isAgencyMember: false,
     );
 
-    final privateData = userModel.toMap();
+    // Keep the initial private profile payload aligned with
+    // firebase/firestore.rules -> isValidUserCreate(). UserModel.toMap()
+    // also contains runtime fields (for example vipLevel, activeBubbleId,
+    // ban metadata and equipped items) that are intentionally not writable
+    // during account creation. Sending those extra keys makes Firestore reject
+    // the entire atomic batch, leaving an Auth-only account with no users/{uid}.
+    const allowedPrivateProfileFields = <String>{
+      'id',
+      'numericId',
+      'name',
+      'email',
+      'avatar',
+      'coverImage',
+      'bio',
+      'coins',
+      'diamonds',
+      'level',
+      'userExp',
+      'nextLevelExp',
+      'charmLevel',
+      'activeDays',
+      'gender',
+      'age',
+      'isVip',
+      'vipTier',
+      'avatarFrame',
+      'location',
+      'countryCode',
+      'countryName',
+      'countryFlag',
+      'friendsCount',
+      'followingCount',
+      'followersCount',
+      'isOwner',
+      'isAgencyMember',
+      'agencyName',
+      'supportRank',
+      'topSupporterName',
+      'topSupporterAvatar',
+      'topSupporterCoins',
+      'guardianName',
+      'guardianAvatar',
+      'guardianDaysRemaining',
+      'cpPartnerName',
+      'cpPartnerAvatar',
+      'cpLevel',
+      'cpDays',
+      'giftWall',
+      'specialBadges',
+    };
+
+    final serializedUserData = userModel.toMap();
+    final privateData = <String, dynamic>{
+      for (final entry in serializedUserData.entries)
+        if (allowedPrivateProfileFields.contains(entry.key))
+          entry.key: entry.value,
+    };
+
     if (spec.country != null) {
       privateData['countryCode'] = spec.country!.code;
       privateData['countryName'] = spec.countryName;
