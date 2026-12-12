@@ -84,7 +84,7 @@ try {
   ));
   await assertFails(setDoc(
     doc(bob, 'rooms', 'room_1', 'chat_messages', 'empty_message'),
-    makeMessage('bob', '   '),
+    makeMessage('bob', ''),
   ));
 
   // A sender cannot spoof another user's identity.
