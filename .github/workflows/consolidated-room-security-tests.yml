@@ -61,8 +61,8 @@ jobs:
           for path in (root / "lib").rglob("*.dart"):
               source = path.read_text(encoding="utf-8")
               updated, count = re.subn(
-                  r"\\.withOpacity\\(([^()]*)\\)",
-                  r".withValues(alpha: \\1)",
+                  r"\.withOpacity\(([^()]*)\)",
+                  r".withValues(alpha: \1)",
                   source,
               )
               if count:
@@ -90,11 +90,11 @@ jobs:
           for relative_path, binding in [
               (
                   "lib/screens/profile/modals/host_center_sheet.dart",
-                  "    final appState = context.watch<AppState>();\\n\\n",
+                  "    final appState = context.watch<AppState>();\n\n",
               ),
               (
                   "lib/screens/room/modals/audio_settings_sheet.dart",
-                  "    final appState = Provider.of<AppState>(context);\\n\\n",
+                  "    final appState = Provider.of<AppState>(context);\n\n",
               ),
           ]:
               path = root / relative_path
@@ -102,8 +102,8 @@ jobs:
               if binding not in source:
                   raise RuntimeError(f"{relative_path}: unused AppState binding not found")
               source = source.replace(binding, "")
-              source = source.replace("import 'package:provider/provider.dart';\\n", "")
-              source = source.replace("import '../../../providers/app_state.dart';\\n", "")
+              source = source.replace("import 'package:provider/provider.dart';\n", "")
+              source = source.replace("import '../../../providers/app_state.dart';\n", "")
               path.write_text(source, encoding="utf-8")
 
           def remove_method(
@@ -132,23 +132,23 @@ jobs:
           profile = "lib/screens/profile/profile_screen.dart"
           remove_method(profile, "  void _showStore(", "  void _openMyBag(")
           remove_method(profile, "  void _showHostCenter(", "  void _showFamily(")
-          replace_once(profile, "import 'outfit_store_sheet.dart';\\n", "")
-          replace_once(profile, "import 'modals/host_center_sheet.dart';\\n", "")
+          replace_once(profile, "import 'outfit_store_sheet.dart';\n", "")
+          replace_once(profile, "import 'modals/host_center_sheet.dart';\n", "")
 
           tools = "lib/screens/room/modals/room_tools_sheet.dart"
           remove_method(
               tools,
               "  void _showRewardDialog(",
               "  void _showRoomPinDialog(",
-              "  // --- 1. Room Reward Modal ---\\n",
+              "  // --- 1. Room Reward Modal ---\n",
           )
           remove_method(
               tools,
               "  void _confirmClearChat(",
               "  void _showSoundEffectSheet(",
-              "  // --- 6. Clear Chat Confirmation ---\\n",
+              "  // --- 6. Clear Chat Confirmation ---\n",
           )
-          replace_once(tools, "import 'audio_settings_sheet.dart';\\n", "")
+          replace_once(tools, "import 'audio_settings_sheet.dart';\n", "")
 
           stage = "lib/screens/room/live_audio_stage_overlay.dart"
           path = root / stage
@@ -159,19 +159,19 @@ jobs:
               raise RuntimeError("LiveAudioStageOverlay unused preset gift list not found")
           source = source[:start] + source[end:]
           if "GiftModel" not in source:
-              source = source.replace("import '../../models/gift_model.dart';\\n", "")
+              source = source.replace("import '../../models/gift_model.dart';\n", "")
           path.write_text(source, encoding="utf-8")
 
           # Keep the public optional CoupleService injection parameter for API compatibility,
           # but remove the private service instance that was never read or used.
           replace_once(
               "lib/widgets/gift_bottom_sheet.dart",
-              "  late final CoupleService _coupleService;\\n",
+              "  late final CoupleService _coupleService;\n",
               "",
           )
           replace_once(
               "lib/widgets/gift_bottom_sheet.dart",
-              "    _coupleService = widget.coupleService ?? CoupleService();\\n",
+              "    _coupleService = widget.coupleService ?? CoupleService();\n",
               "",
           )
 
