@@ -238,21 +238,39 @@ class _GiftSelectionSheetState extends State<GiftSelectionSheet> {
           ),
           const SizedBox(height: 10),
 
-          // Top Header: Recipient Name, Combo Banner, Wallet Coin Pill
-          Row(
+          // Wrap header controls on compact screens instead of overflowing.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
             children: [
-              const Icon(Icons.card_giftcard_rounded, color: Color(0xFFF59E0B), size: 18),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  'Send to $_selectedRecipientName',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
-                  overflow: TextOverflow.ellipsis,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.card_giftcard_rounded,
+                    color: Color(0xFFF59E0B),
+                    size: 18,
+                  ),
+                  const SizedBox(width: 6),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 150),
+                    child: Text(
+                      'Send to $_selectedRecipientName',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
 
-              // Combo Celebration Indicator (Flame Aura only if server enables premiumComboEffect)
+              // Combo celebration indicator (premium aura only when enabled by catalog).
               if (isComboForSelected)
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
@@ -260,11 +278,17 @@ class _GiftSelectionSheetState extends State<GiftSelectionSheet> {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
                     gradient: isPremiumCombo
-                        ? const LinearGradient(colors: [Color(0xFFFF2E93), Color(0xFFF59E0B)])
-                        : const LinearGradient(colors: [Color(0xFF8A2BE2), Color(0xFF00E5FF)]),
+                        ? const LinearGradient(
+                            colors: [Color(0xFFFF2E93), Color(0xFFF59E0B)],
+                          )
+                        : const LinearGradient(
+                            colors: [Color(0xFF8A2BE2), Color(0xFF00E5FF)],
+                          ),
                     boxShadow: [
                       BoxShadow(
-                        color: (isPremiumCombo ? const Color(0xFFFF2E93) : const Color(0xFF8A2BE2))
+                        color: (isPremiumCombo
+                                ? const Color(0xFFFF2E93)
+                                : const Color(0xFF8A2BE2))
                             .withValues(alpha: 0.6),
                         blurRadius: isPremiumCombo ? 10 : 6,
                       ),
@@ -273,7 +297,10 @@ class _GiftSelectionSheetState extends State<GiftSelectionSheet> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(isPremiumCombo ? '🔥' : '⚡', style: const TextStyle(fontSize: 10)),
+                      Text(
+                        isPremiumCombo ? '🔥' : '⚡',
+                        style: const TextStyle(fontSize: 10),
+                      ),
                       const SizedBox(width: 2),
                       Text(
                         'x$_comboCount COMBO',
@@ -288,9 +315,7 @@ class _GiftSelectionSheetState extends State<GiftSelectionSheet> {
                   ),
                 ),
 
-              const Spacer(),
-
-              // Coin Balance Pill & Recharge Button
+              // Coin balance pill and recharge shortcut.
               GestureDetector(
                 onTap: () {
                   Navigator.pop(context);
@@ -306,16 +331,25 @@ class _GiftSelectionSheetState extends State<GiftSelectionSheet> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        '🪙 $userCoins',
-                        style: const TextStyle(
-                          color: Color(0xFFF59E0B),
-                          fontWeight: FontWeight.bold,
-                          fontSize: 11,
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 100),
+                        child: Text(
+                          '🪙 $userCoins',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFFF59E0B),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 4),
-                      const Icon(Icons.add_circle_rounded, color: Color(0xFFF59E0B), size: 14),
+                      const Icon(
+                        Icons.add_circle_rounded,
+                        color: Color(0xFFF59E0B),
+                        size: 14,
+                      ),
                     ],
                   ),
                 ),
@@ -359,12 +393,17 @@ class _GiftSelectionSheetState extends State<GiftSelectionSheet> {
                             ),
                             const SizedBox(width: 5),
                           ],
-                          Text(
-                            rec.isHost ? '${rec.name} (Host)' : rec.name,
-                            style: TextStyle(
-                              color: isRecSelected ? Colors.white : Colors.white70,
-                              fontSize: 10,
-                              fontWeight: isRecSelected ? FontWeight.bold : FontWeight.w500,
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 112),
+                            child: Text(
+                              rec.isHost ? '${rec.name} (Host)' : rec.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: isRecSelected ? Colors.white : Colors.white70,
+                                fontSize: 10,
+                                fontWeight: isRecSelected ? FontWeight.bold : FontWeight.w500,
+                              ),
                             ),
                           ),
                         ],
