@@ -50,8 +50,8 @@ class _MessageScreenState extends State<MessageScreen> {
   ) {
     final otherUid = conversation.participants
         .where((uid) => uid != currentUid)
-        .firstOrNull;
-    if (otherUid == null || otherUid.trim().isEmpty) return null;
+        .firstWhere((uid) => uid.trim().isNotEmpty, orElse: () => '');
+    if (otherUid.isEmpty) return null;
 
     final rawDetails = conversation.participantDetails?[otherUid];
     final details = rawDetails is Map
@@ -98,15 +98,16 @@ class _MessageScreenState extends State<MessageScreen> {
       appState.directChatService.markChatAsRead(chatId, currentUserId),
     );
 
+    // Keep send state outside StatefulBuilder so it survives sheet rebuilds.
+    var isSending = false;
+    String? sendError;
+
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (sheetContext) => StatefulBuilder(
         builder: (sheetContext, setSheetState) {
-          var isSending = false;
-          String? sendError;
-
           Future<void> sendMessage(String rawText) async {
             final text = rawText.trim();
             if (text.isEmpty || isSending) return;
