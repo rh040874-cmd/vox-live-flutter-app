@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: vox-live-prebuild-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   prebuild-quality:
