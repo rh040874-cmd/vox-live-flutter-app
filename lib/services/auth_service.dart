@@ -31,6 +31,23 @@ class IncompleteRegistrationException implements Exception {
   String toString() => message;
 }
 
+/// Raised when the Worker explicitly denies an authenticated session.
+class SessionDeniedException implements Exception {
+  final String message;
+
+  const SessionDeniedException(this.message);
+
+  @override
+  String toString() => message;
+}
+
+class _SessionValidationCacheEntry {
+  final DateTime validatedAt;
+  final Map<String, dynamic> payload;
+
+  const _SessionValidationCacheEntry(this.validatedAt, this.payload);
+}
+
 /// Authentication and user profile management service.
 /// Enforces separation between private account profiles (users/{uid})
 /// and public broadcast identities (publicProfiles/{uid}), plus durable
@@ -57,6 +74,10 @@ class AuthService {
   final Map<String, _PendingRegistrationProfile> _pendingRegistrationProfiles =
       <String, _PendingRegistrationProfile>{};
   final Map<String, Object> _failedRegistrationErrors = <String, Object>{};
+  final Map<String, Future<Map<String, dynamic>>> _sessionValidationInFlight =
+      <String, Future<Map<String, dynamic>>>{};
+  final Map<String, _SessionValidationCacheEntry> _sessionValidationCache =
+      <String, _SessionValidationCacheEntry>{};
 
   static Future<void>? _googleSignInInitialization;
 
@@ -100,15 +121,62 @@ class AuthService {
   User? get currentUser => _auth.currentUser;
 
   /// Validates the signed-in user's account state, ban status, and live role with the Worker API.
-  /// Automatically expires elapsed timed bans on the server and signs out locally if blocked.
+  /// Concurrent sign-in and auth-state listeners share one request. A short success cache
+  /// prevents the auth-state listener from immediately repeating the same validation.
   Future<Map<String, dynamic>> validateSessionWithServer({
     bool failOnTransientError = false,
-  }) async {
+  }) {
     final user = _auth.currentUser;
     if (user == null) {
-      throw Exception('User session is not authenticated.');
+      return Future<Map<String, dynamic>>.error(
+        Exception('User session is not authenticated.'),
+      );
     }
 
+    final uid = user.uid;
+    final cached = _sessionValidationCache[uid];
+    if (cached != null &&
+        DateTime.now().difference(cached.validatedAt) <
+            const Duration(seconds: 5)) {
+      return Future<Map<String, dynamic>>.value(
+        Map<String, dynamic>.from(cached.payload),
+      );
+    }
+    _sessionValidationCache.remove(uid);
+
+    final inFlight = _sessionValidationInFlight[uid];
+    if (inFlight != null) {
+      return inFlight.then(Map<String, dynamic>.from);
+    }
+
+    late final Future<Map<String, dynamic>> future;
+    future = _performSessionValidation(
+      uid,
+      failOnTransientError: failOnTransientError,
+    ).then((payload) {
+      if (_auth.currentUser?.uid == uid &&
+          payload['allowed'] != false &&
+          payload['transientFallback'] != true) {
+        _sessionValidationCache[uid] = _SessionValidationCacheEntry(
+          DateTime.now(),
+          Map<String, dynamic>.from(payload),
+        );
+      }
+      return payload;
+    }).whenComplete(() {
+      if (identical(_sessionValidationInFlight[uid], future)) {
+        _sessionValidationInFlight.remove(uid);
+      }
+    });
+
+    _sessionValidationInFlight[uid] = future;
+    return future.then(Map<String, dynamic>.from);
+  }
+
+  Future<Map<String, dynamic>> _performSessionValidation(
+    String uid, {
+    required bool failOnTransientError,
+  }) async {
     try {
       final payload = await _roomApi.post(
         '/v1/auth/validate-session',
@@ -116,16 +184,20 @@ class AuthService {
       );
       if (payload['allowed'] == false) {
         await _auth.signOut();
-        throw Exception(
+        _sessionValidationCache.remove(uid);
+        throw SessionDeniedException(
           (payload['message'] as String?) ??
               'Account is banned or suspended and cannot access VOX LIVE.',
         );
       }
       return payload;
+    } on SessionDeniedException {
+      rethrow;
     } on RoomBackendException catch (e) {
       if (e.isAuthDenied) {
         await _auth.signOut();
-        throw Exception(e.userFriendlyMessage);
+        _sessionValidationCache.remove(uid);
+        throw SessionDeniedException(e.userFriendlyMessage);
       }
       if (failOnTransientError) rethrow;
       debugPrint('[VOX LIVE Auth] Non-fatal server session check notice (${e.code})');
@@ -963,6 +1035,10 @@ class AuthService {
 
   /// Sign out
   Future<void> signOut() async {
+    final uid = _auth.currentUser?.uid;
+    if (uid != null) {
+      _sessionValidationCache.remove(uid);
+    }
     await _auth.signOut();
   }
 
