@@ -900,10 +900,12 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                             ),
                             child: Column(
                               children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                Wrap(
+                                  alignment: WrapAlignment.center,
+                                  spacing: 6,
+                                  runSpacing: 6,
                                   children: [
-                                    // Wealth / Giver Level 6
+                                    // Wealth / Giver Level
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                       decoration: BoxDecoration(
