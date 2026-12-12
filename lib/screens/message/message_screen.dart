@@ -75,10 +75,10 @@ class _MessageScreenState extends State<MessageScreen> {
     return '$hour:$minute $suffix';
   }
 
-  void _openDirectChatSheet(
+  Future<void> _openDirectChatSheet(
     BuildContext context,
     DirectMessageContact contact,
-  ) {
+  ) async {
     final appState = Provider.of<AppState>(context, listen: false);
     final currentUserId = _currentUid(appState);
     if (currentUserId.isEmpty || currentUserId == 'guest') {
@@ -91,12 +91,38 @@ class _MessageScreenState extends State<MessageScreen> {
 
     final chatId = DirectChatService.getChatId(currentUserId, contact.userId);
     final textController = TextEditingController();
+
+    // Create the parent conversation before opening its child message stream.
+    // Firestore rules require the parent to exist and include both participants.
+    try {
+      await appState.directChatService.ensureConversation(
+        senderId: currentUserId,
+        senderName: appState.currentUser.name,
+        senderAvatar: appState.currentUser.avatar,
+        recipientId: contact.userId,
+        recipientName: contact.name,
+      );
+      await appState.directChatService.markChatAsRead(
+        chatId,
+        currentUserId,
+      );
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              error.toString().replaceFirst('Exception: ', ''),
+            ),
+            backgroundColor: const Color(0xFFB91C1C),
+          ),
+        );
+      }
+      return;
+    }
+    if (!context.mounted) return;
+
     final messageStream =
         appState.directChatService.streamMessages(chatId);
-
-    unawaited(
-      appState.directChatService.markChatAsRead(chatId, currentUserId),
-    );
 
     // Keep send state outside StatefulBuilder so it survives sheet rebuilds.
     var isSending = false;
