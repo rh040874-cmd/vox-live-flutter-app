@@ -67,7 +67,7 @@ class HostCenterSheet extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.baseline,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         runAlignment: WrapAlignment.start,
                         spacing: 8,
                         runSpacing: 2,
