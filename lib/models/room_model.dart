@@ -127,6 +127,11 @@ class RoomModel {
   // Convenient getter for security rule and host verification
   String get hostId => host.id;
   String get creatorUid => ownerId.trim().isNotEmpty ? ownerId : host.id;
+
+  /// Only the immutable room creator may manage the shared room playlist.
+  /// The current host may differ after a host transfer and is not automatically the owner.
+  bool canManageRoomMusic(String uid) =>
+      uid.trim().isNotEmpty && ownerId.trim().isNotEmpty && ownerId.trim() == uid.trim();
   bool get isLive =>
       status == 'live' &&
       lifecycleState != 'closed' &&
