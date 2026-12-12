@@ -99,12 +99,11 @@ jobs:
           ]:
               path = root / relative_path
               source = path.read_text(encoding="utf-8")
-              if binding not in source:
-                  raise RuntimeError(f"{relative_path}: unused AppState binding not found")
-              source = source.replace(binding, "")
-              source = source.replace("import 'package:provider/provider.dart';\n", "")
-              source = source.replace("import '../../../providers/app_state.dart';\n", "")
-              path.write_text(source, encoding="utf-8")
+              if binding in source:
+                  source = source.replace(binding, "")
+                  source = source.replace("import 'package:provider/provider.dart';\n", "")
+                  source = source.replace("import '../../../providers/app_state.dart';\n", "")
+                  path.write_text(source, encoding="utf-8")
 
           def remove_method(
               relative_path: str,
@@ -154,13 +153,14 @@ jobs:
           path = root / stage
           source = path.read_text(encoding="utf-8")
           start = source.find("  final List<GiftModel> _gifts = const [")
-          end = source.find("  static const List<Map<String, String>> _stageThemes", start)
-          if start < 0 or end < 0:
-              raise RuntimeError("LiveAudioStageOverlay unused preset gift list not found")
-          source = source[:start] + source[end:]
-          if "GiftModel" not in source:
-              source = source.replace("import '../../models/gift_model.dart';\n", "")
-          path.write_text(source, encoding="utf-8")
+          if start >= 0:
+              end = source.find("  static const List<Map<String, String>> _stageThemes", start)
+              if end < 0:
+                  raise RuntimeError("LiveAudioStageOverlay stage themes anchor not found")
+              source = source[:start] + source[end:]
+              if "GiftModel" not in source:
+                  source = source.replace("import '../../models/gift_model.dart';\n", "")
+              path.write_text(source, encoding="utf-8")
 
           # Keep the public optional CoupleService injection parameter for API compatibility,
           # but remove the private service instance that was never read or used.
