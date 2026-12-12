@@ -233,6 +233,10 @@ jobs:
           cd android
           ./gradlew help --warning-mode all --no-daemon 2>&1 | tee ../gradle-audit.log
 
+      - name: Build Android debug APK
+        if: success()
+        run: flutter build apk --debug --no-pub
+
       - name: Enforce a clean Dart analyzer result
         if: always() && steps.tests.outcome == 'success'
         shell: bash
@@ -283,6 +287,7 @@ jobs:
             VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip
             analyze.log
             gradle-audit.log
+            build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 7
 
