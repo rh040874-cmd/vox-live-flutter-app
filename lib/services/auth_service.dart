@@ -154,9 +154,7 @@ class AuthService {
       uid,
       failOnTransientError: failOnTransientError,
     ).then((payload) {
-      if (_auth.currentUser?.uid == uid &&
-          payload['allowed'] != false &&
-          payload['transientFallback'] != true) {
+      if (_auth.currentUser?.uid == uid && payload['allowed'] != false) {
         _sessionValidationCache[uid] = _SessionValidationCacheEntry(
           DateTime.now(),
           Map<String, dynamic>.from(payload),
