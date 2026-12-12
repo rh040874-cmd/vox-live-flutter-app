@@ -325,40 +325,6 @@ class AdminService {
     );
   }
 
-  /// Server-authoritative Moments moderation requiring an exact valid active reportId.
-  Future<Map<String, dynamic>> moderateMoment({
-    required String momentId,
-    required String reportId,
-    required String action, // 'delete' | 'remove_media_only' | 'dismiss_report'
-    String? notes,
-  }) async {
-    return _roomApi.post(
-      '/v1/moderation/moment',
-      <String, dynamic>{
-        'momentId': momentId.trim(),
-        'reportId': reportId.trim(),
-        'action': action.trim().toLowerCase(),
-        if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
-      },
-    );
-  }
-
-  /// Clears media belonging to a reported Moment via Worker `/v1/moderation/moment-media`.
-  Future<Map<String, dynamic>> deleteMomentMediaByReport({
-    required String momentId,
-    required String reportId,
-    String? mediaPath,
-  }) async {
-    return _roomApi.post(
-      '/v1/moderation/moment-media',
-      <String, dynamic>{
-        'momentId': momentId.trim(),
-        'reportId': reportId.trim(),
-        if (mediaPath != null && mediaPath.trim().isNotEmpty) 'mediaPath': mediaPath.trim(),
-      },
-    );
-  }
-
   /// Updates the review status of a flagged user report in `/reports/{reportId}`.
   Future<void> resolveReport({
     required String reportId,
