@@ -1,16 +1,6 @@
 name: VOX LIVE pre-build quality gate
 
 on:
-  pull_request:
-    branches:
-      - feature/vox-live-room-profile-upgrades
-    paths:
-      - 'lib/**'
-      - 'test/**'
-      - 'pubspec.yaml'
-      - 'pubspec.lock'
-      - 'android/**'
-      - '.github/workflows/consolidated-room-security-tests.yml'
   push:
     branches:
       - fix/vox-live-consolidated-room-and-security
