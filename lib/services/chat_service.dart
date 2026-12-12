@@ -11,6 +11,7 @@ class ChatService {
 
   // Anti-spam cooldown tracker
   DateTime? _lastMessageSentAt;
+  bool _isSendingTextMessage = false;
   static const Duration _antiSpamCooldown = Duration(milliseconds: 700);
 
   /// Streams real-time room chat messages ordered by creation time
@@ -46,9 +47,9 @@ class ChatService {
 
       // Return oldest to newest for chronological chat stream display
       return messages.reversed.toList();
-    }).handleError((err) {
-      debugPrint('[ChatService] Error streaming messages: $err');
-      return <ChatMessage>[];
+    }).handleError((Object error, StackTrace stackTrace) {
+      debugPrint('[ChatService] Error streaming messages: $error');
+      Error.throwWithStackTrace(error, stackTrace);
     });
   }
 
@@ -62,15 +63,22 @@ class ChatService {
     String? giftIcon,
     int? giftMultiplier,
   }) async {
+    final cleanRoomId = roomId.trim();
     final cleanText = text.trim();
+    if (cleanRoomId.isEmpty || sender.id.trim().isEmpty) {
+      throw ArgumentError('A live room and signed-in sender are required.');
+    }
     if (cleanText.isEmpty && type == 'text') {
       throw Exception('Message cannot be empty.');
     }
-    if (cleanText.length > 250) {
-      throw Exception('Message exceeds 250 characters limit.');
+    if (cleanText.length > 350) {
+      throw Exception('Room messages are limited to 350 characters.');
+    }
+    if (type == 'text' && _isSendingTextMessage) {
+      throw Exception('A message is already being sent. Please wait.');
     }
 
-    // Client-side anti-spam check for regular messages
+    // Match the 700ms local rate guard to Firestore's room-chat send boundary.
     if (type == 'text' && _lastMessageSentAt != null) {
       final elapsed = DateTime.now().difference(_lastMessageSentAt!);
       if (elapsed < _antiSpamCooldown) {
@@ -78,7 +86,7 @@ class ChatService {
       }
     }
 
-    _lastMessageSentAt = DateTime.now();
+    if (type == 'text') _isSendingTextMessage = true;
 
     final messageData = <String, dynamic>{
       'senderId': sender.id,
@@ -95,11 +103,20 @@ class ChatService {
     if (giftIcon != null) messageData['giftIcon'] = giftIcon;
     if (giftMultiplier != null) messageData['giftMultiplier'] = giftMultiplier;
 
-    await _firestore
-        .collection('rooms')
-        .doc(roomId)
-        .collection('chat_messages')
-        .add(messageData);
+    try {
+      await _firestore
+          .collection('rooms')
+          .doc(cleanRoomId)
+          .collection('chat_messages')
+          .add(messageData);
+      if (type == 'text') {
+        _lastMessageSentAt = DateTime.now();
+      }
+    } finally {
+      if (type == 'text') {
+        _isSendingTextMessage = false;
+      }
+    }
   }
 
   /// Broadcasts a system announcement or join event to the room chat
