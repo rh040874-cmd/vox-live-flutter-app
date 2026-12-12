@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../data/iso_countries.dart';
 import '../models/user_model.dart';
@@ -56,6 +57,8 @@ class AuthService {
   final Map<String, _PendingRegistrationProfile> _pendingRegistrationProfiles =
       <String, _PendingRegistrationProfile>{};
   final Map<String, Object> _failedRegistrationErrors = <String, Object>{};
+
+  static Future<void>? _googleSignInInitialization;
 
   Future<void>? _pendingRegistrationFutureFor(String uid) {
     final matching = _pendingRegistrations
@@ -192,6 +195,65 @@ class AuthService {
     } catch (e) {
       if (e is Exception) rethrow;
       throw Exception('Sign in failed: ${e.toString()}');
+    }
+  }
+
+
+  /// Signs in with Google through the current Google Sign-In SDK and Firebase Auth.
+  /// New Google accounts are intentionally routed through the existing explicit
+  /// profile-completion flow; age and country are never fabricated.
+  Future<UserCredential> signInWithGoogle() async {
+    try {
+      _googleSignInInitialization ??= GoogleSignIn.instance.initialize();
+      await _googleSignInInitialization;
+
+      if (!GoogleSignIn.instance.supportsAuthenticate()) {
+        throw UnsupportedError(
+          'Google Sign-In is not supported by this platform integration.',
+        );
+      }
+
+      final googleUser = await GoogleSignIn.instance.authenticate();
+      final googleAuth = googleUser.authentication;
+      final idToken = googleAuth.idToken;
+      if (idToken == null || idToken.trim().isEmpty) {
+        throw Exception(
+          'Google did not return an ID token. Check the Firebase Google provider and Android OAuth configuration.',
+        );
+      }
+
+      final oauthCredential = GoogleAuthProvider.credential(
+        idToken: idToken,
+      );
+      final userCredential = await _auth.signInWithCredential(oauthCredential);
+      final user = userCredential.user;
+
+      if (user != null) {
+        _failedRegistrationErrors.remove(user.uid);
+
+        await validateSessionWithServer();
+
+        try {
+          await _ensureProfilesExist(user);
+          debugPrint('[VOX LIVE Auth] Google account profiles verified in Firestore');
+        } on IncompleteRegistrationException {
+          debugPrint('[VOX LIVE Auth] Google account requires explicit profile completion');
+        } catch (profileError) {
+          debugPrint('[VOX LIVE Auth] Non-fatal Google profile check notice: $profileError');
+        }
+      }
+
+      return userCredential;
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        throw Exception('Google sign-in was cancelled.');
+      }
+      throw Exception('Google sign-in failed: ${e.description ?? e.code}');
+    } on FirebaseAuthException catch (e) {
+      throw _handleAuthException(e);
+    } catch (e) {
+      if (e is Exception) rethrow;
+      throw Exception('Google sign-in failed: ${e.toString()}');
     }
   }
 
