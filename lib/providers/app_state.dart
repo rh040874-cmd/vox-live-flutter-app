@@ -1027,6 +1027,20 @@ class AppState extends ChangeNotifier {
     }
   }
 
+
+  Future<bool> signInWithGoogle() async {
+    try {
+      _authErrorMessage = null;
+      notifyListeners();
+      await _authService.signInWithGoogle();
+      return true;
+    } catch (e) {
+      _authErrorMessage = e.toString().replaceAll('Exception: ', '');
+      notifyListeners();
+      return false;
+    }
+  }
+
   Future<bool> signUp(
     String email,
     String password,
