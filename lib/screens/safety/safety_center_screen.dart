@@ -149,7 +149,18 @@ class _SafetyCenterScreenState extends State<SafetyCenterScreen> with SingleTick
               children: const [
                 Icon(Icons.check_circle_rounded, color: Color(0xFF10B981)),
                 SizedBox(width: 8),
-                Text('Request Submitted', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                Expanded(
+                  child: Text(
+                    'Request Submitted',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
               ],
             ),
             content: const Text(
@@ -677,9 +688,17 @@ class _SafetyCenterScreenState extends State<SafetyCenterScreen> with SingleTick
                       children: const [
                         Icon(Icons.hourglass_top_rounded, color: Color(0xFFEF4444), size: 22),
                         SizedBox(width: 8),
-                        Text(
-                          'Active Deletion Request: Pending Purge',
-                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                        Expanded(
+                          child: Text(
+                            'Active Deletion Request: Pending Purge',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
+                          ),
                         ),
                       ],
                     ),
