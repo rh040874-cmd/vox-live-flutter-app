@@ -280,7 +280,7 @@ class RoomModel {
   Map<String, dynamic> toMap() {
     return {
       'id': id,
-      'ownerId': creatorUid,
+      if (ownerId.trim().isNotEmpty) 'ownerId': ownerId.trim(),
       'title': title,
       'hostId': host.id,
       'hostName': host.name,
@@ -360,7 +360,8 @@ class RoomModel {
 
     return RoomModel(
       id: docId,
-      ownerId: (data['ownerId'] ?? data['createdByUid'] ?? data['hostId'] ?? '').toString(),
+      // Never infer immutable ownership from a mutable hostId on legacy rooms.
+      ownerId: (data['ownerId'] ?? data['createdByUid'] ?? '').toString(),
       title: (data['title'] as String?) ?? 'Live Audio Lounge',
       host: hostUser,
       category: (data['category'] as String?) ?? 'Music Jam',
