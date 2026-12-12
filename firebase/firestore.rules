@@ -478,9 +478,9 @@ service cloud.firestore {
         allow read: if isAuthenticated()
                     && request.auth.uid in get(/databases/$(database)/documents/direct_chats/$(chatId)).data.participants;
         allow create: if isAuthenticated()
-                      && request.auth.uid in get(/databases/$(database)/documents/direct_chats/$(chatId)).data.participants
+                      && request.auth.uid in getAfter(/databases/$(database)/documents/direct_chats/$(chatId)).data.participants
                       && request.resource.data.senderId == request.auth.uid
-                      && request.resource.data.recipientId in get(/databases/$(database)/documents/direct_chats/$(chatId)).data.participants
+                      && request.resource.data.recipientId in getAfter(/databases/$(database)/documents/direct_chats/$(chatId)).data.participants
                       && request.resource.data.recipientId != request.auth.uid
                       && request.resource.data.text is string
                       && request.resource.data.text.size() > 0
