@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/room_leaderboard_model.dart';
 import '../services/room_service.dart';
 import 'couple_badge_widget.dart';

@@ -205,7 +205,6 @@ class CoupleService {
     // transaction callback. The mutable nullable variable above cannot be
     // promoted safely inside an async closure.
     final resolvedCoupleRef = coupleRef;
-    if (resolvedCoupleRef == null) return null;
 
     return _firestore.runTransaction<CoupleModel?>((transaction) async {
       final snap = await transaction.get(resolvedCoupleRef);

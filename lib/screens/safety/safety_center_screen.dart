@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
 import '../../services/room_backend_api.dart';
-import '../../theme/vox_theme.dart';
 
 /// Comprehensive Google Play Safety, Privacy, Support & Account Deletion Center
 class SafetyCenterScreen extends StatefulWidget {

@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../../providers/app_state.dart';
-import '../../../theme/vox_theme.dart';
 import '../../safety/safety_center_screen.dart';
 
 class SettingsSheet extends StatefulWidget {
@@ -416,7 +415,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
       child: SwitchListTile(
         value: value,
         onChanged: onChanged,
-        activeColor: const Color(0xFFF59E0B),
+        activeThumbColor: const Color(0xFFF59E0B),
         secondary: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(

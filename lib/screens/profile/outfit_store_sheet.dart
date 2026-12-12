@@ -1,10 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
 import '../../models/outfit_model.dart';
 import '../../models/user_model.dart';
 import '../../services/gift_service.dart';
-import '../../theme/vox_theme.dart';
 import '../../views/store_screen.dart';
 
 /// VOX LIVE Outfit Store Bottom Sheet
@@ -127,7 +126,7 @@ class _FlutterOutfitStoreSheetState extends State<FlutterOutfitStoreSheet> {
                   const Spacer(),
                   Switch(
                     value: _isOwnerMode,
-                    activeColor: const Color(0xFFF59E0B),
+                    activeThumbColor: const Color(0xFFF59E0B),
                     onChanged: (val) => setState(() => _isOwnerMode = val),
                   ),
                   const SizedBox(width: 6),

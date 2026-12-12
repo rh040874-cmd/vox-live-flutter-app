@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// VOX LIVE Signature Dark Violet Theme
 /// Matching the exact web application palette (#0F0C20 to #1A1235).

@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
 import '../../services/moderation_service.dart';
-import '../../theme/vox_theme.dart';
 import '../../views/admin_dashboard_screen.dart';
 
 /// Admin Moderation Center Sheet

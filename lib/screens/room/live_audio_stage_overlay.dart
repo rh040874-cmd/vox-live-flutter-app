@@ -1,12 +1,10 @@
-import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../models/room_model.dart';
 import '../../models/gift_model.dart';
 import '../../models/user_model.dart';
 import '../../providers/app_state.dart';
 import '../../services/voice_service.dart';
-import '../../theme/vox_theme.dart';
 import 'modals/room_tools_sheet.dart';
 import 'modals/gift_selection_sheet.dart';
 import '../modals/report_modal_sheet.dart';

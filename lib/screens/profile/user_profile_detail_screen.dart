@@ -1,11 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../data/iso_countries.dart';
 import '../../providers/app_state.dart';
 import '../../services/media_upload_service.dart';
 import '../../models/user_model.dart';
-import '../../models/outfit_model.dart';
 import '../../theme/vox_theme.dart';
 import '../modals/report_modal_sheet.dart';
 import '../modals/block_confirm_dialog.dart';
@@ -308,7 +307,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: selectedCountry != null
-                            ? const Color(0xFF00E5FF).withOpacity(0.5)
+                            ? const Color(0xFF00E5FF).withValues(alpha: 0.5)
                             : Colors.white12,
                       ),
                     ),
@@ -653,7 +652,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                           end: Alignment.bottomCenter,
                           colors: [
                             Colors.transparent,
-                            Colors.black.withOpacity(0.5),
+                            Colors.black.withValues(alpha: 0.5),
                             const Color(0xFF0F0C20),
                           ],
                         ),
@@ -908,9 +907,9 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFF59E0B).withOpacity(0.18),
+                                        color: const Color(0xFFF59E0B).withValues(alpha: 0.18),
                                         borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(color: const Color(0xFFF59E0B).withOpacity(0.5)),
+                                        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.5)),
                                       ),
                                       child: Row(
                                         children: [
@@ -925,9 +924,9 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF8A2BE2).withOpacity(0.18),
+                                        color: const Color(0xFF8A2BE2).withValues(alpha: 0.18),
                                         borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(color: const Color(0xFF8A2BE2).withOpacity(0.5)),
+                                        border: Border.all(color: const Color(0xFF8A2BE2).withValues(alpha: 0.5)),
                                       ),
                                       child: Row(
                                         children: [
@@ -942,9 +941,9 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFFF2E93).withOpacity(0.18),
+                                        color: const Color(0xFFFF2E93).withValues(alpha: 0.18),
                                         borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(color: const Color(0xFFFF2E93).withOpacity(0.5)),
+                                        border: Border.all(color: const Color(0xFFFF2E93).withValues(alpha: 0.5)),
                                       ),
                                       child: Row(
                                         children: [
@@ -995,9 +994,9 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                                     return Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                       decoration: BoxDecoration(
-                                        color: badge.color.withOpacity(0.18),
+                                        color: badge.color.withValues(alpha: 0.18),
                                         borderRadius: BorderRadius.circular(14),
-                                        border: Border.all(color: badge.color.withOpacity(0.6)),
+                                        border: Border.all(color: badge.color.withValues(alpha: 0.6)),
                                       ),
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
@@ -1139,7 +1138,7 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                               gradient: const LinearGradient(
                                 colors: [Color(0xFF38152B), Color(0xFF1E1438)],
                               ),
-                              border: Border.all(color: const Color(0xFFFF2E93).withOpacity(0.4)),
+                              border: Border.all(color: const Color(0xFFFF2E93).withValues(alpha: 0.4)),
                             ),
                             child: Row(
                               children: [

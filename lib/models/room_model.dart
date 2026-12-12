@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import '../data/iso_countries.dart';
 import 'user_model.dart';
 
