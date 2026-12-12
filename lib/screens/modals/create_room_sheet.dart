@@ -35,11 +35,11 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
   String? _selectedRoomImageUrl;
   String? _roomImageOwnerUid;
 
+  // PIN locking is a separate action after room creation; never create a locked room without a PIN.
   static const List<String> _roomModes = [
     'Public',
     'Private',
     'VIP Only',
-    'Locked',
   ];
 
   final List<String> _categories = const [
