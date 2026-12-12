@@ -71,6 +71,22 @@ void main() {
       }
     });
 
+    test('legacy room host is not silently promoted to immutable room owner', () {
+      final legacyRoom = RoomModel.fromMap('legacy-room', <String, dynamic>{
+        'hostId': 'current-host',
+        'hostName': 'Current Host',
+        'title': 'Legacy room',
+        'status': 'live',
+        'lifecycleState': 'active',
+      });
+
+      expect(legacyRoom.ownerId, isEmpty);
+      expect(legacyRoom.creatorUid, 'current-host');
+      expect(legacyRoom.roleForUser('current-host'), 'host');
+      expect(legacyRoom.canManageRoomMusic('current-host'), isFalse);
+      expect(legacyRoom.toMap().containsKey('ownerId'), isFalse);
+    });
+
     test('legacy room without seatCount keeps its old 15-seat capacity', () {
       final room = RoomModel.fromMap('legacy-room', <String, dynamic>{
         'hostId': 'owner',
