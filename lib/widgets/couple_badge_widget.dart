@@ -101,18 +101,24 @@ class CoupleBadgeWidget extends StatelessWidget {
         children: [
           Text(tier.emoji, style: const TextStyle(fontSize: 11)),
           const SizedBox(width: 4),
-          Text(
-            '${tier.title} · Lv.$level',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 10,
-              fontWeight: FontWeight.bold,
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 116),
+            child: Text(
+              '${tier.title} · Lv.$level',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           if (intimacyPoints > 0) ...[
             const SizedBox(width: 4),
             Text(
-              '($intimacyPoints)',
+              '(${intimacyPoints > 999999 ? "${(intimacyPoints / 1000000).toStringAsFixed(1)}M" : intimacyPoints > 9999 ? "${(intimacyPoints / 1000).toStringAsFixed(1)}K" : intimacyPoints})',
+              maxLines: 1,
               style: const TextStyle(
                 color: Colors.white70,
                 fontSize: 9,
