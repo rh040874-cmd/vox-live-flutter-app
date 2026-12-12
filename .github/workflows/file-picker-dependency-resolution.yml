@@ -11,7 +11,7 @@ on:
       - '.github/workflows/file-picker-dependency-resolution.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   resolve-dependencies:
@@ -35,6 +35,18 @@ jobs:
         run: |
           dart pub deps --style=compact
           grep -A 7 '^  file_picker:' pubspec.lock
+
+      - name: Commit resolved lockfile to the upgrade branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pubspec.lock
+          if git diff --cached --quiet; then
+            echo "pubspec.lock already matches the resolver output."
+          else
+            git commit -m "chore(deps): lock secure file_picker and LiveKit versions"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
       - name: Upload generated lockfile for review
         uses: actions/upload-artifact@v4
