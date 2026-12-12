@@ -39,6 +39,9 @@ void main() {
       expect(room.roleForUser('current-host'), 'host');
       expect(room.toMap()['ownerId'], 'creator-uid');
       expect(room.toMap()['seatCount'], 10);
+      expect(room.canManageRoomMusic('creator-uid'), isTrue);
+      expect(room.canManageRoomMusic('current-host'), isFalse);
+      expect(room.canManageRoomMusic(''), isFalse);
     });
 
     test('RoomModel accepts only persisted supported capacity values', () {
