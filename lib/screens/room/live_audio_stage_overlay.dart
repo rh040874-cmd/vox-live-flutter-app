@@ -255,27 +255,39 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                             ],
                           ),
                           const SizedBox(height: 2),
-                          Row(
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 3,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               Text(
                                 '${currentRoom.derivedFlag} #${currentRoom.host.numericId}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(color: Color(0xFFF59E0B), fontSize: 9.5, fontWeight: FontWeight.bold),
                               ),
-                              const SizedBox(width: 6),
-                              const Icon(Icons.chair_alt_rounded, color: Colors.white70, size: 9),
-                              const SizedBox(width: 2),
-                              Text(
-                                '${currentRoom.occupiedSeatsCount}/${currentRoom.seatCount}',
-                                style: const TextStyle(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.bold),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.chair_alt_rounded, color: Colors.white70, size: 9),
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    '${currentRoom.occupiedSeatsCount}/${currentRoom.seatCount}',
+                                    style: const TextStyle(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.bold),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 6),
-                              const Icon(Icons.groups_rounded, color: Colors.white70, size: 10),
-                              const SizedBox(width: 2),
-                              Text(
-                                '${currentRoom.memberCount}',
-                                style: const TextStyle(color: Colors.white70, fontSize: 9),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.groups_rounded, color: Colors.white70, size: 10),
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    '${currentRoom.memberCount}',
+                                    style: const TextStyle(color: Colors.white70, fontSize: 9),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 6),
                               // Room Mode indicator
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
@@ -301,8 +313,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                                   ],
                                 ),
                               ),
-                              if (myRole == 'co_host' || myRole == 'moderator') ...[
-                                const SizedBox(width: 4),
+                              if (myRole == 'co_host' || myRole == 'moderator')
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                                   decoration: BoxDecoration(
@@ -314,7 +325,6 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                                     style: const TextStyle(color: Color(0xFFE9D5FF), fontSize: 7.5, fontWeight: FontWeight.bold),
                                   ),
                                 ),
-                              ],
                             ],
                           ),
                         ],
