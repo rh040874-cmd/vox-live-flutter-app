@@ -48,8 +48,10 @@ class ChatService {
       // Return oldest to newest for chronological chat stream display
       return messages.reversed.toList();
     }).handleError((Object error, StackTrace stackTrace) {
+      // AppState owns this subscription and handles send errors separately.
+      // Keep a read-rule/network failure from becoming an uncaught zone error.
       debugPrint('[ChatService] Error streaming messages: $error');
-      Error.throwWithStackTrace(error, stackTrace);
+      return <ChatMessage>[];
     });
   }
 
