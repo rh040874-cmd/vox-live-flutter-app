@@ -201,8 +201,7 @@ class RoomToolsSheet extends StatelessWidget {
                       builder: (_) => RoomMusicSheet(
                         room: room,
                         currentUserId: appState.currentUser.id,
-                        canManageMusic: room.creatorUid == appState.currentUser.id ||
-                            room.hostId == appState.currentUser.id,
+                        canManageMusic: room.canManageRoomMusic(appState.currentUser.id),
                         musicService: appState.roomMusicService,
                       ),
                     );
@@ -646,6 +645,7 @@ class RoomToolsSheet extends StatelessWidget {
 
   // --- Seat Mode: persistent room capacity selector ---
   void _showSeatModeDialog(BuildContext context, AppState appState) {
+    final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
     final room = appState.activeRoom;
     if (room == null) return;
@@ -677,17 +677,17 @@ class RoomToolsSheet extends StatelessWidget {
                 ),
               ),
               trailing: selected ? const Icon(Icons.check_rounded, color: Color(0xFF00E5FF)) : null,
-              onTap: () {
+              onTap: () async {
                 Navigator.pop(ctx);
                 try {
-                  appState.updateRoomSettings(
+                  await appState.updateRoomSettings(
                     title: room.title,
                     mode: room.roomMode,
                     theme: room.activeTheme,
                     seatCount: count,
                   );
                 } catch (e) {
-                  ScaffoldMessenger.of(context).showSnackBar(
+                  messenger.showSnackBar(
                     SnackBar(
                       content: Text(e.toString().replaceAll('Exception: ', '')),
                       backgroundColor: const Color(0xFFEF4444),
