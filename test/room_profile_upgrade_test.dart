@@ -54,7 +54,6 @@ void main() {
       expect(legacyRoom.ownerId, '');
       expect(legacyRoom.canManageRoomMusic('current-host'), isFalse);
     });
-    });
 
     test('RoomModel accepts only persisted supported capacity values', () {
       for (final count in const [10, 15, 20]) {
