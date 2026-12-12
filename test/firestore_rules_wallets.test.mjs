@@ -39,6 +39,22 @@ try {
       roomId: 'room_1',
       giftId: 'rose',
     });
+    await setDoc(doc(db, 'couples/alice_bob'), {
+      coupleId: 'alice_bob',
+      user1Id: 'alice',
+      user2Id: 'bob',
+      intimacyPoints: 120,
+      badgeLevel: 2,
+      status: 'active',
+    });
+    await setDoc(doc(db, 'userInventory/alice'), {
+      userId: 'alice',
+      ownedItems: ['default_frame', 'premium_frame_forged'],
+      activeFrameId: 'default_frame',
+      activeBubbleId: 'default_bubble',
+      expiryMap: {},
+      updatedAt: new Date(),
+    });
   });
 
   const aliceDb = testEnv.authenticatedContext('alice').firestore();
@@ -67,6 +83,37 @@ try {
     diamondBalance: 999999,
   }));
 
+  // Couple state is private to the two participants and all mutations are server-authored.
+  await assertSucceeds(getDoc(doc(aliceDb, 'couples/alice_bob')));
+  const charlieDb = testEnv.authenticatedContext('charlie').firestore();
+  await assertFails(getDoc(doc(charlieDb, 'couples/alice_bob')));
+  await assertFails(setDoc(doc(aliceDb, 'couples/alice_charlie'), {
+    coupleId: 'alice_charlie',
+    user1Id: 'alice',
+    user2Id: 'charlie',
+    intimacyPoints: 999999,
+    badgeLevel: 6,
+    status: 'active',
+  }));
+  await assertFails(updateDoc(doc(aliceDb, 'couples/alice_bob'), {
+    intimacyPoints: 999999,
+    badgeLevel: 6,
+  }));
+
+  // Legacy inventory is readable for existing cosmetic rendering but is never client-writable.
+  await assertSucceeds(getDoc(doc(aliceDb, 'userInventory/alice')));
+  await assertFails(setDoc(doc(aliceDb, 'userInventory/new-user'), {
+    userId: 'new-user',
+    ownedItems: ['premium_frame_forged'],
+    activeFrameId: 'premium_frame_forged',
+    activeBubbleId: 'default_bubble',
+    expiryMap: {},
+    updatedAt: new Date(),
+  }));
+  await assertFails(updateDoc(doc(aliceDb, 'userInventory/alice'), {
+    ownedItems: ['premium_frame_forged', 'more_forged_items'],
+  }));
+
   // Transaction history remains readable by its participants, but is server-authored.
   await assertSucceeds(getDoc(doc(aliceDb, 'transactions/seeded')));
   await assertFails(setDoc(doc(aliceDb, 'transactions/forged'), {
@@ -81,6 +128,9 @@ try {
   console.log('PASS: legacy wallet reads stay available to their owner.');
   console.log('PASS: wallet creation and balance mutations are server-only.');
   console.log('PASS: root financial transaction records are server-only.');
+  console.log('PASS: couple records are private to their two members.');
+  console.log('PASS: clients cannot forge couple status, intimacy points, or badge levels.');
+  console.log('PASS: legacy inventory remains readable but client writes are denied.');
 } finally {
   await testEnv.cleanup();
 }
