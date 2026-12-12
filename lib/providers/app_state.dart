@@ -1617,17 +1617,9 @@ class AppState extends ChangeNotifier {
 
   Future<void> kickOccupant(int seatIndex, String targetOccupantId) async {
     if (_activeRoom == null) return;
-    final matchingMembers = _roomMembers
-        .where((member) => member.uid == targetOccupantId)
-        .toList();
-    if (matchingMembers.isNotEmpty &&
-        matchingMembers.first.antiKickVerified &&
-        matchingMembers.first.antiKickProtected) {
-      throw Exception('This member is protected by Anti-Kick.');
-    }
-    // The Worker checks the target's current VIP entitlement directly from
-    // users/{uid}. Older member records may not have Anti-Kick verification
-    // fields yet, so a missing cached flag must not block every room kick.
+    // Anti-Kick is evaluated by the Worker against the target's current
+    // private user profile. Do not trust cached room-member entitlement flags
+    // here because VIP may have changed since the member joined.
     try {
       await _roomService.kickOccupant(
         roomId: _activeRoom!.id,
@@ -1648,15 +1640,8 @@ class AppState extends ChangeNotifier {
 
   Future<void> kickParticipantFromRoom(String targetUid) async {
     if (_activeRoom == null) return;
-    final members = _roomMembers.where((member) => member.uid == targetUid).toList();
-    if (members.isNotEmpty &&
-        members.first.antiKickVerified &&
-        members.first.antiKickProtected) {
-      throw Exception('This member is protected by Anti-Kick.');
-    }
-    // The Worker enforces Anti-Kick using the current private user profile.
-    // This supports rooms with members who joined before these verification
-    // fields were added to their room-member documents.
+    // The Worker enforces Anti-Kick from the current private user profile,
+    // so protection cannot become stale when a member's VIP expires or changes.
     await _roomService.moderateRoom(
       roomId: _activeRoom!.id,
       action: 'kick_room',
