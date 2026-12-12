@@ -694,34 +694,10 @@ service cloud.firestore {
       allow delete: if isSuperAdmin() || isPlatformAdmin();
     }
     match /wallets/{userId} {
+      // Legacy wallet documents are read-only. Every balance mutation and wallet
+      // initialization is performed by the authenticated Worker, never by clients.
       allow read: if isUser(userId) || isPlatformAdmin() || isSuperAdmin();
-      allow create: if isAuthenticated()
-                    && isValidId(userId)
-                    && request.resource.data.userId == userId
-                    && request.resource.data.coinBalance is int
-                    && request.resource.data.coinBalance == 0
-                    && request.resource.data.diamondBalance is int
-                    && (
-                      (isUser(userId) && request.resource.data.diamondBalance == 0) ||
-                      (request.auth.uid != userId && request.resource.data.diamondBalance >= 0)
-                    );
-      allow update: if isAuthenticated() && isValidId(userId) && (
-        (
-          isUser(userId)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coinBalance', 'updatedAt'])
-          && request.resource.data.coinBalance is int
-          && request.resource.data.coinBalance >= 0
-          && request.resource.data.coinBalance < resource.data.coinBalance
-        )
-        ||
-        (
-          request.auth.uid != userId
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['diamondBalance', 'updatedAt'])
-          && request.resource.data.diamondBalance is int
-          && request.resource.data.diamondBalance > resource.data.diamondBalance
-        )
-      );
-      allow delete: if false;
+      allow create, update, delete: if false;
     }
     match /transactions/{txId} {
       allow read: if isAuthenticated() && (
@@ -729,26 +705,8 @@ service cloud.firestore {
         resource.data.receiverId == request.auth.uid ||
         isStaff()
       );
-      allow create: if isAuthenticated()
-                    && isValidId(txId)
-                    && request.resource.data.senderId == request.auth.uid
-                    && request.resource.data.coinAmount is int
-                    && request.resource.data.coinAmount > 0
-                    && request.resource.data.diamondAmount is int
-                    && request.resource.data.diamondAmount >= 0
-                    && request.resource.data.roomId is string
-                    && request.resource.data.roomId.size() > 0
-                    && request.resource.data.roomId.size() <= 128
-                    && request.resource.data.giftId is string
-                    && request.resource.data.giftId.size() > 0
-                    && request.resource.data.giftId.size() <= 128
-                    && !request.resource.data.giftId.matches('^(wheel_spin|lucky_wheel|svip_.*)$')
-                    && (!('type' in request.resource.data) || (
-                      request.resource.data.type is string
-                      && request.resource.data.type != 'wheel_spin'
-                      && !request.resource.data.type.matches('^svip_.*')
-                    ));
-      allow update, delete: if false;
+      // Financial transaction records are server-authored by the Worker.
+      allow create, update, delete: if false;
     }
     match /couples/{coupleId} {
       allow read: if isAuthenticated();
