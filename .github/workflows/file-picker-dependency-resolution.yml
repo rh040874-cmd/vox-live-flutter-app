@@ -1,0 +1,45 @@
+name: VOX LIVE Flutter dependency resolution
+
+on:
+  push:
+    branches:
+      - fix/file-picker-android-path-traversal
+    paths:
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'lib/services/room_music_service.dart'
+      - '.github/workflows/file-picker-dependency-resolution.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  resolve-dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Flutter project
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter 3.50.2
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+
+      - name: Resolve secure dependencies
+        run: flutter pub get
+
+      - name: Confirm resolved file_picker version
+        run: |
+          dart pub deps --style=compact
+          grep -A 7 '^  file_picker:' pubspec.lock
+
+      - name: Upload generated lockfile for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: vox-live-file-picker-11-lock
+          path: pubspec.lock
+          if-no-files-found: error
+          retention-days: 7
