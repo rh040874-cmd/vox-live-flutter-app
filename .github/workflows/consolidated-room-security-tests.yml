@@ -253,7 +253,7 @@ jobs:
 
           source_root = Path.cwd()
           archive_root = Path("/tmp/vox-live-audit/VOX_LIVE")
-          tracked = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\\0")
+          tracked = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0")
           for raw_path in tracked:
               if not raw_path:
                   continue
