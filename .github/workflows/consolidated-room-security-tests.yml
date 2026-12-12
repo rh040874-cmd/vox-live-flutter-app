@@ -221,6 +221,25 @@ jobs:
       - name: Verify Firestore rules in the local emulator
         run: npx --no-install firebase emulators:exec --only firestore --project demo-vox-live-rules "node test/firestore_rules_wallets.test.mjs"
 
+      - name: Set up JDK 17 for Android Gradle configuration
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Validate Android Gradle configuration without building the app
+        shell: bash
+        run: |
+          set -euo pipefail
+          FLUTTER_SDK_DIR="${FLUTTER_ROOT:-}"
+          ANDROID_SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$FLUTTER_SDK_DIR"
+          test -n "$ANDROID_SDK_DIR"
+          printf 'flutter.sdk=%s\nsdk.dir=%s\n' "$FLUTTER_SDK_DIR" "$ANDROID_SDK_DIR" > android/local.properties
+          chmod +x android/gradlew
+          cd android
+          ./gradlew help --warning-mode all --no-daemon 2>&1 | tee ../gradle-audit.log
+
       - name: Enforce a clean Dart analyzer result
         if: always() && steps.tests.outcome == 'success'
         shell: bash
@@ -248,6 +267,7 @@ jobs:
           path: |
             VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip
             analyze.log
+            gradle-audit.log
           if-no-files-found: error
           retention-days: 7
 
