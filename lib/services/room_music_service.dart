@@ -226,7 +226,7 @@ class RoomMusicService {
       throw StateError('The signed-in account does not match this upload.');
     }
 
-    final result = await FilePicker.platform.pickFiles(
+    final result = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: allowedExtensions,
       withData: true,
