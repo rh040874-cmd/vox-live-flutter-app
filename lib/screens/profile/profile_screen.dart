@@ -250,21 +250,30 @@ class ProfileScreen extends StatelessWidget {
                   children: [
                     const Icon(Icons.military_tech_rounded, color: Color(0xFFF59E0B), size: 20),
                     const SizedBox(width: 8),
-                    Text(
-                      'Level ${user.level} Broadcaster',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 13,
+                    Expanded(
+                      child: Text(
+                        'Level ${user.level} Broadcaster',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
-                    const Spacer(),
-                    Text(
-                      '$currentXp / $nextLevelXp XP',
-                      style: const TextStyle(
-                        color: Color(0xFF94A3B8),
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        '$currentXp / $nextLevelXp XP',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        style: const TextStyle(
+                          color: Color(0xFF94A3B8),
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ],
