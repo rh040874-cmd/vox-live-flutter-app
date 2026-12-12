@@ -268,8 +268,9 @@ class _MessageScreenState extends State<MessageScreen> {
                               );
                             }
 
-                            final messages =
-                                snapshot.data!.reversed.toList(growable: false);
+                            // The service orders newest first. A reversed ListView
+                            // keeps the latest message at the bottom and visible on open.
+                            final messages = snapshot.data!;
                             if (messages.isEmpty) {
                               return const Center(
                                 child: Padding(
@@ -287,6 +288,7 @@ class _MessageScreenState extends State<MessageScreen> {
                             }
 
                             return ListView.builder(
+                              reverse: true,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 14,
                                 vertical: 10,
