@@ -142,10 +142,16 @@ class DirectChatService {
     return _firestore
         .collection('direct_chats')
         .where('participants', arrayContains: userId)
-        .orderBy('lastMessageTimestamp', descending: true)
         .snapshots()
-        .map((snap) => snap.docs.map((d) => DirectChatConversation.fromFirestore(d)).toList())
-        .handleError((Object error, StackTrace stackTrace) {
+        .map((snap) {
+      final conversations = snap.docs
+          .map((document) => DirectChatConversation.fromFirestore(document))
+          .toList();
+      conversations.sort(
+        (a, b) => b.lastMessageTimestamp.compareTo(a.lastMessageTimestamp),
+      );
+      return conversations;
+    }).handleError((Object error, StackTrace stackTrace) {
       debugPrint('[DirectChatService] streamUserConversations error: $error');
       Error.throwWithStackTrace(error, stackTrace);
     });
