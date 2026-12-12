@@ -1,0 +1,39 @@
+name: VOX LIVE consolidated room and security tests
+
+on:
+  pull_request:
+    branches:
+      - feature/vox-live-room-profile-upgrades
+    paths:
+      - 'lib/models/room_model.dart'
+      - 'lib/screens/room/modals/room_tools_sheet.dart'
+      - 'lib/screens/modals/create_room_sheet.dart'
+      - 'lib/services/room_music_service.dart'
+      - 'test/room_profile_upgrade_test.dart'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/consolidated-room-security-tests.yml'
+  push:
+    branches:
+      - fix/vox-live-consolidated-room-and-security
+
+permissions:
+  contents: read
+
+jobs:
+  flutter-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout Flutter project
+        uses: actions/checkout@v4
+      - name: Set up Flutter 3.50.2
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Test room profile, seat capacity, and Anti-Kick model behavior
+        run: flutter test test/room_profile_upgrade_test.dart
