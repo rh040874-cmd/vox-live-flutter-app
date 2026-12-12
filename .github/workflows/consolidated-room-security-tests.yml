@@ -16,15 +16,17 @@ on:
       - fix/vox-live-consolidated-room-and-security
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   prebuild-quality:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - name: Checkout full Flutter project
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       - name: Set up Flutter 3.50.2
         uses: subosito/flutter-action@v2
@@ -33,7 +35,34 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Resolve dependencies
+      - name: Resolve original dependencies
+        run: flutter pub get
+
+      - name: Add the official standalone Material UI package
+        run: flutter pub add "material_ui:^1.13.0"
+
+      - name: Migrate Flutter Material imports and apply available Dart fixes
+        shell: bash
+        run: |
+          set -euo pipefail
+          dart fix --apply --code=migrate_design_widgets
+          dart fix --apply
+
+      - name: Commit reviewed automatic source migrations
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -n "$(git status --porcelain -- lib test pubspec.yaml pubspec.lock)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add lib test pubspec.yaml pubspec.lock
+            git commit -m "fix: migrate deprecated Flutter APIs and clean Dart diagnostics"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "No automatic source migrations were required."
+          fi
+
+      - name: Resolve migrated dependencies
         run: flutter pub get
 
       - name: Analyze all Dart source
@@ -45,15 +74,21 @@ jobs:
           status=${PIPESTATUS[0]}
           echo "status=${status}" >> "$GITHUB_OUTPUT"
           echo "Analyzer exit code: ${status}"
-          # Keep the audit job running so every test and the diagnostic report is collected.
-          # Analyzer diagnostics are reviewed and must be cleared before the final build workflow.
+          # Continue to collect all tests and diagnostics; the final gate below fails if issues remain.
           exit 0
 
       - name: Run every Flutter test
         id: tests
         run: flutter test --no-pub --reporter expanded
 
+      - name: Enforce a clean Dart analyzer result
+        if: always() && steps.tests.outcome == 'success'
+        shell: bash
+        run: |
+          test "${{ steps.analyze.outputs.status }}" = "0"
+
       - name: Package full tracked source for audit
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
@@ -65,6 +100,7 @@ jobs:
           unzip -l VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip | grep -q 'VOX_LIVE/test/room_profile_upgrade_test.dart'
 
       - name: Upload full source and analyzer diagnostics
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: vox-live-pre-build-audit
