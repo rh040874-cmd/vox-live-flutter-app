@@ -18,6 +18,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: vox-live-prebuild-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   prebuild-quality:
     runs-on: ubuntu-latest
@@ -74,11 +78,17 @@ jobs:
               path = root / relative_path
               source = path.read_text(encoding="utf-8")
               count = source.count(old)
-              if count != 1:
+              if count > 1:
                   raise RuntimeError(
-                      f"{relative_path}: expected one instance of {old!r}, found {count}"
+                      f"{relative_path}: expected at most one instance of {old!r}, found {count}"
                   )
-              path.write_text(source.replace(old, new), encoding="utf-8")
+              if count == 1:
+                  path.write_text(source.replace(old, new), encoding="utf-8")
+
+          def remove_optional(relative_path: str, old: str) -> None:
+              path = root / relative_path
+              source = path.read_text(encoding="utf-8")
+              path.write_text(source.replace(old, ""), encoding="utf-8")
 
           replace_once(
               "lib/models/user_model.dart",
@@ -116,7 +126,7 @@ jobs:
               source = path.read_text(encoding="utf-8")
               method_start = source.find(signature)
               if method_start < 0:
-                  raise RuntimeError(f"{relative_path}: method not found: {signature}")
+                  return  # Idempotent: this unused method may already be removed.
               start = method_start
               if leading_comment:
                   comment_start = source.rfind(leading_comment, 0, method_start)
@@ -148,7 +158,7 @@ jobs:
               "  void _showSoundEffectSheet(",
               "  // --- 6. Clear Chat Confirmation ---\n",
           )
-          replace_once(tools, "import 'audio_settings_sheet.dart';\n", "")
+          remove_optional(tools, "import 'audio_settings_sheet.dart';\n")
 
           stage = "lib/screens/room/live_audio_stage_overlay.dart"
           path = root / stage
