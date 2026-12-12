@@ -61,11 +61,19 @@ class RoomToolsSheet extends StatelessWidget {
               children: [
                 const Icon(Icons.tune_rounded, color: Color(0xFF00E5FF), size: 22),
                 const SizedBox(width: 8),
-                const Text(
-                  'Room Tools & Settings',
-                  style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+                const Expanded(
+                  child: Text(
+                    'Room Tools & Settings',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
@@ -357,7 +365,18 @@ class RoomToolsSheet extends StatelessWidget {
           children: const [
             Icon(Icons.warning_amber_rounded, color: Color(0xFFEF4444)),
             SizedBox(width: 8),
-            Text('Leave Your Room?', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+            const Expanded(
+              child: Text(
+                'Leave Your Room?',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+            ),
           ],
         ),
         content: const Text(
@@ -641,7 +660,18 @@ class RoomToolsSheet extends StatelessWidget {
               children: const [
                 Icon(Icons.music_note_rounded, color: Color(0xFFE879F9)),
                 SizedBox(width: 8),
-                Text('Broadcast Soundboard', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                Expanded(
+                  child: Text(
+                    'Broadcast Soundboard',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 6),
