@@ -60,6 +60,28 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
     super.dispose();
   }
 
+  Future<void> _submitChatMessage(AppState appState) async {
+    final text = _chatController.text.trim();
+    if (text.isEmpty || appState.isSendingChatMessage) return;
+
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final sent = await appState.sendChatMessage(text);
+    if (!mounted) return;
+
+    if (sent) {
+      _chatController.clear();
+    } else {
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            appState.chatSendError ?? 'Message was not sent. Please try again.',
+          ),
+          backgroundColor: const Color(0xFFB91C1C),
+        ),
+      );
+    }
+  }
+
   LinearGradient _getThemeGradient(String themeKey) {
     switch (themeKey) {
       case 'golden-stage':
@@ -825,10 +847,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                             border: InputBorder.none,
                             isDense: true,
                           ),
-                          onSubmitted: (text) {
-                            appState.sendChatMessage(text);
-                            _chatController.clear();
-                          },
+                          onSubmitted: (_) => _submitChatMessage(appState),
                         ),
                       ),
                     ),
@@ -836,15 +855,25 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
 
                     // Send text button
                     IconButton(
-                      icon: const Icon(Icons.send_rounded, color: Color(0xFFC084FC), size: 18),
+                      icon: appState.isSendingChatMessage
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Color(0xFFC084FC),
+                              ),
+                            )
+                          : const Icon(
+                              Icons.send_rounded,
+                              color: Color(0xFFC084FC),
+                              size: 18,
+                            ),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                      onPressed: () {
-                        if (_chatController.text.trim().isNotEmpty) {
-                          appState.sendChatMessage(_chatController.text);
-                          _chatController.clear();
-                        }
-                      },
+                      onPressed: appState.isSendingChatMessage
+                          ? null
+                          : () => _submitChatMessage(appState),
                     ),
 
                     // =====================================================================
