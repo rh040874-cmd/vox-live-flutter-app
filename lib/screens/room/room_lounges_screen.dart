@@ -349,7 +349,7 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
           border: Border.all(color: const Color(0xFFFFD700), width: 1.6),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFFFFD700).withOpacity(0.35),
+              color: const Color(0xFFFFD700).withValues(alpha: 0.35),
               blurRadius: 10,
               offset: const Offset(0, 2),
             ),
@@ -361,7 +361,7 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
           border: Border.all(color: const Color(0xFFE2E8F0), width: 1.4),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFFE2E8F0).withOpacity(0.3),
+              color: const Color(0xFFE2E8F0).withValues(alpha: 0.3),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -373,7 +373,7 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
           border: Border.all(color: const Color(0xFF00E5FF), width: 1.4),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF00E5FF).withOpacity(0.35),
+              color: const Color(0xFF00E5FF).withValues(alpha: 0.35),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -386,7 +386,7 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
           border: Border.all(color: const Color(0xFFC084FC), width: 1.4),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF8A2BE2).withOpacity(0.35),
+              color: const Color(0xFF8A2BE2).withValues(alpha: 0.35),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -601,12 +601,12 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
                                 end: Alignment.bottomRight,
                               ),
                               border: Border.all(
-                                color: (banner['accent'] as Color).withOpacity(0.6),
+                                color: (banner['accent'] as Color).withValues(alpha: 0.6),
                                 width: 1.5,
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: (banner['accent'] as Color).withOpacity(0.3),
+                                  color: (banner['accent'] as Color).withValues(alpha: 0.3),
                                   blurRadius: 12,
                                   offset: const Offset(0, 4),
                                 ),
@@ -623,7 +623,7 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                         decoration: BoxDecoration(
-                                          color: (banner['accent'] as Color).withOpacity(0.2),
+                                          color: (banner['accent'] as Color).withValues(alpha: 0.2),
                                           borderRadius: BorderRadius.circular(6),
                                           border: Border.all(color: banner['accent'] as Color, width: 0.8),
                                         ),
@@ -841,10 +841,10 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF59E0B).withOpacity(0.14),
+                            color: const Color(0xFFF59E0B).withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: const Color(0xFFF59E0B).withOpacity(0.45),
+                              color: const Color(0xFFF59E0B).withValues(alpha: 0.45),
                             ),
                           ),
                           child: Row(
@@ -955,7 +955,7 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
                                         height: 52,
                                         decoration: BoxDecoration(
                                           shape: BoxShape.circle,
-                                          color: const Color(0xFF8A2BE2).withOpacity(0.2),
+                                          color: const Color(0xFF8A2BE2).withValues(alpha: 0.2),
                                           border: Border.all(color: const Color(0xFF8A2BE2)),
                                         ),
                                         child: const Icon(Icons.radio_rounded, color: Color(0xFF00E5FF), size: 26),
@@ -1032,9 +1032,9 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
                                           decoration: BoxDecoration(
                                             gradient: LinearGradient(
                                               colors: [
-                                                Colors.black.withOpacity(0.4),
+                                                Colors.black.withValues(alpha: 0.4),
                                                 Colors.transparent,
-                                                Colors.black.withOpacity(0.85),
+                                                Colors.black.withValues(alpha: 0.85),
                                               ],
                                               begin: Alignment.topCenter,
                                               end: Alignment.bottomCenter,
@@ -1064,7 +1064,7 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
                                                 borderRadius: BorderRadius.circular(8),
                                                 boxShadow: [
                                                   BoxShadow(
-                                                    color: Colors.black.withOpacity(0.4),
+                                                    color: Colors.black.withValues(alpha: 0.4),
                                                     blurRadius: 4,
                                                   ),
                                                 ],
@@ -1079,7 +1079,7 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
                                             Container(
                                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                               decoration: BoxDecoration(
-                                                color: Colors.black.withOpacity(0.65),
+                                                color: Colors.black.withValues(alpha: 0.65),
                                                 borderRadius: BorderRadius.circular(10),
                                               ),
                                               child: Row(
@@ -1184,7 +1184,7 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
                                                 Container(
                                                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                                                   decoration: BoxDecoration(
-                                                    color: const Color(0xFFF59E0B).withOpacity(0.25),
+                                                    color: const Color(0xFFF59E0B).withValues(alpha: 0.25),
                                                     borderRadius: BorderRadius.circular(4),
                                                   ),
                                                   child: Text(
@@ -1200,7 +1200,7 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
                                                 Container(
                                                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                                                   decoration: BoxDecoration(
-                                                    color: const Color(0xFF8A2BE2).withOpacity(0.3),
+                                                    color: const Color(0xFF8A2BE2).withValues(alpha: 0.3),
                                                     borderRadius: BorderRadius.circular(4),
                                                   ),
                                                   child: Text(
@@ -1231,7 +1231,7 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
                         style: OutlinedButton.styleFrom(
                           foregroundColor: const Color(0xFF00E5FF),
                           side: BorderSide(
-                            color: const Color(0xFF00E5FF).withOpacity(0.45),
+                            color: const Color(0xFF00E5FF).withValues(alpha: 0.45),
                           ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
@@ -1292,7 +1292,7 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
           gradient: gradient,
           boxShadow: [
             BoxShadow(
-              color: gradient.colors.first.withOpacity(0.35),
+              color: gradient.colors.first.withValues(alpha: 0.35),
               blurRadius: 8,
               offset: const Offset(0, 3),
             ),
@@ -1340,7 +1340,7 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
-                            color: Colors.black.withOpacity(0.25),
+                            color: Colors.black.withValues(alpha: 0.25),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
@@ -1371,7 +1371,7 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
         border: Border.all(color: ringColor, width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.4),
+            color: Colors.black.withValues(alpha: 0.4),
             blurRadius: 4,
           ),
         ],
@@ -1412,7 +1412,7 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: isSel ? const Color(0xFF1E1742) : Colors.white.withOpacity(0.06),
+          color: isSel ? const Color(0xFF1E1742) : Colors.white.withValues(alpha: 0.06),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isSel ? const Color(0xFFC084FC) : Colors.white12,
@@ -1447,7 +1447,7 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
           color: const Color(0xFF1E1742),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: const Color(0xFF00E5FF).withOpacity(0.6),
+            color: const Color(0xFF00E5FF).withValues(alpha: 0.6),
             width: 1.0,
           ),
         ),
@@ -1541,7 +1541,7 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
                       border: Border.all(color: const Color(0xFFF59E0B), width: 1.2),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFF59E0B).withOpacity(0.25),
+                          color: const Color(0xFFF59E0B).withValues(alpha: 0.25),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -1612,7 +1612,7 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF8A2BE2).withOpacity(0.35),
+                                      color: const Color(0xFF8A2BE2).withValues(alpha: 0.35),
                                       borderRadius: BorderRadius.circular(6),
                                     ),
                                     child: Text(
@@ -1665,7 +1665,7 @@ class _RoomLoungesScreenState extends State<RoomLoungesScreen> {
       child: Center(
         child: Icon(
           Icons.spatial_audio_off_rounded,
-          color: const Color(0xFF00E5FF).withOpacity(0.45),
+          color: const Color(0xFF00E5FF).withValues(alpha: 0.45),
           size: 40,
         ),
       ),

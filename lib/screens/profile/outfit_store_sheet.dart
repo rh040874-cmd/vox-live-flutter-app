@@ -61,7 +61,7 @@ class _FlutterOutfitStoreSheetState extends State<FlutterOutfitStoreSheet> {
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.8),
+                      color: Colors.white.withValues(alpha: 0.8),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: Color(0xFF1E1438)),
@@ -89,7 +89,7 @@ class _FlutterOutfitStoreSheetState extends State<FlutterOutfitStoreSheet> {
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.8),
+                      color: Colors.white.withValues(alpha: 0.8),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(Icons.checkroom_rounded, size: 20, color: Color(0xFF8A2BE2)),
@@ -151,7 +151,7 @@ class _FlutterOutfitStoreSheetState extends State<FlutterOutfitStoreSheet> {
           // =========================================================================
           Container(
             height: 48,
-            color: Colors.white.withOpacity(0.95),
+            color: Colors.white.withValues(alpha: 0.95),
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               scrollDirection: Axis.horizontal,
@@ -220,7 +220,7 @@ class _FlutterOutfitStoreSheetState extends State<FlutterOutfitStoreSheet> {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF8A2BE2).withOpacity(0.2),
+                          color: const Color(0xFF8A2BE2).withValues(alpha: 0.2),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -240,7 +240,7 @@ class _FlutterOutfitStoreSheetState extends State<FlutterOutfitStoreSheet> {
                                 width: 28,
                                 height: 28,
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.3),
+                                  color: Colors.white.withValues(alpha: 0.3),
                                   shape: BoxShape.circle,
                                 ),
                                 child: const Icon(Icons.remove_red_eye_rounded, color: Colors.white, size: 16),
@@ -282,7 +282,7 @@ class _FlutterOutfitStoreSheetState extends State<FlutterOutfitStoreSheet> {
                             child: Icon(
                               item.fallbackIcon,
                               size: 56,
-                              color: Colors.white.withOpacity(0.95),
+                              color: Colors.white.withValues(alpha: 0.95),
                             ),
                           ),
                         ),
@@ -305,7 +305,7 @@ class _FlutterOutfitStoreSheetState extends State<FlutterOutfitStoreSheet> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                             decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.3),
+                              color: Colors.black.withValues(alpha: 0.3),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Row(
@@ -355,7 +355,7 @@ class _FlutterOutfitStoreSheetState extends State<FlutterOutfitStoreSheet> {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(0.2),
+                                    color: Colors.white.withValues(alpha: 0.2),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: const Text('Owned', style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold)),

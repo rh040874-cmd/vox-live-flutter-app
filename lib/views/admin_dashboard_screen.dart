@@ -701,7 +701,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                     color: VoxTheme.surface,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: room.isPinned ? VoxTheme.goldAccent.withOpacity(0.55) : Colors.white10,
+                      color: room.isPinned ? VoxTheme.goldAccent.withValues(alpha: 0.55) : Colors.white10,
                     ),
                   ),
                   child: Row(
@@ -761,7 +761,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
       decoration: BoxDecoration(
         color: VoxTheme.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: accent.withOpacity(0.35)),
+        border: Border.all(color: accent.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

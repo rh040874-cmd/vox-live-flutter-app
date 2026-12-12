@@ -81,10 +81,10 @@ class _CpSpaceSheetState extends State<CpSpaceSheet> {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                       ),
-                      border: Border.all(color: const Color(0xFFFF2E93).withOpacity(0.5)),
+                      border: Border.all(color: const Color(0xFFFF2E93).withValues(alpha: 0.5)),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFFF2E93).withOpacity(0.2),
+                          color: const Color(0xFFFF2E93).withValues(alpha: 0.2),
                           blurRadius: 16,
                           offset: const Offset(0, 4),
                         ),

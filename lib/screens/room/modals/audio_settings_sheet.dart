@@ -1,6 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
-import '../../../providers/app_state.dart';
 
 class AudioSettingsSheet extends StatefulWidget {
   const AudioSettingsSheet({super.key});
@@ -17,8 +15,6 @@ class _AudioSettingsSheetState extends State<AudioSettingsSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final appState = Provider.of<AppState>(context);
-
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       decoration: const BoxDecoration(

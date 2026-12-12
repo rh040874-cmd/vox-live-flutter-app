@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
-import 'outfit_store_sheet.dart';
 import 'my_bag_screen.dart';
 import 'badge_center_screen.dart';
 import 'user_profile_detail_screen.dart';
@@ -11,7 +10,6 @@ import 'vip_club_screen.dart';
 import 'my_wallet_screen.dart';
 import 'family_center_screen.dart';
 import '../../views/agency_dashboard_screen.dart';
-import 'modals/host_center_sheet.dart';
 import '../../widgets/avatar_frame_widget.dart';
 import '../../widgets/couple_badge_widget.dart';
 
@@ -24,15 +22,6 @@ class ProfileScreen extends StatelessWidget {
     required this.onOpenRecharge,
     required this.onOpenMyRoom,
   });
-
-  void _showStore(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => const FlutterOutfitStoreSheet(),
-    );
-  }
 
   void _openMyBag(BuildContext context) {
     Navigator.push(
@@ -74,15 +63,6 @@ class ProfileScreen extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => const VisitorsSheet(),
-    );
-  }
-
-  void _showHostCenter(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => const HostCenterSheet(),
     );
   }
 
@@ -261,7 +241,7 @@ class ProfileScreen extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              border: Border.all(color: const Color(0xFF8A2BE2).withOpacity(0.35)),
+              border: Border.all(color: const Color(0xFF8A2BE2).withValues(alpha: 0.35)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -472,7 +452,7 @@ class ProfileScreen extends StatelessWidget {
                         end: Alignment.bottomRight,
                       ),
                       border: Border.all(
-                        color: const Color(0xFFF59E0B).withOpacity(0.85),
+                        color: const Color(0xFFF59E0B).withValues(alpha: 0.85),
                         width: 1.2,
                       ),
                     ),
@@ -606,7 +586,7 @@ class ProfileScreen extends StatelessWidget {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: iconColor.withOpacity(0.18),
+              color: iconColor.withValues(alpha: 0.18),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, color: iconColor, size: 20),

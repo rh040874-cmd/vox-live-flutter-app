@@ -213,7 +213,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF00E5FF).withOpacity(0.15),
+                          color: const Color(0xFF00E5FF).withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(Icons.cleaning_services_rounded, color: Color(0xFF00E5FF), size: 18),
@@ -385,7 +385,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
         leading: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: iconColor.withOpacity(0.15),
+            color: iconColor.withValues(alpha: 0.15),
             shape: BoxShape.circle,
           ),
           child: Icon(icon, color: iconColor, size: 18),
@@ -419,7 +419,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
         secondary: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: iconColor.withOpacity(0.15),
+            color: iconColor.withValues(alpha: 0.15),
             shape: BoxShape.circle,
           ),
           child: Icon(icon, color: iconColor, size: 18),

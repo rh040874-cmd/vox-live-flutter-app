@@ -171,7 +171,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 height: 280,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFF8A2BE2).withOpacity(0.22),
+                  color: const Color(0xFF8A2BE2).withValues(alpha: 0.22),
                 ),
               ),
             ),
@@ -184,7 +184,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 height: 240,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFF00E5FF).withOpacity(0.12),
+                  color: const Color(0xFF00E5FF).withValues(alpha: 0.12),
                 ),
               ),
             ),
@@ -213,7 +213,7 @@ class _AuthScreenState extends State<AuthScreen> {
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF8A2BE2).withOpacity(0.4),
+                                  color: const Color(0xFF8A2BE2).withValues(alpha: 0.4),
                                   blurRadius: 18,
                                   offset: const Offset(0, 4),
                                 ),
@@ -252,12 +252,12 @@ class _AuthScreenState extends State<AuthScreen> {
                         Container(
                           padding: const EdgeInsets.all(22),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF161033).withOpacity(0.92),
+                            color: const Color(0xFF161033).withValues(alpha: 0.92),
                             borderRadius: BorderRadius.circular(24),
-                            border: Border.all(color: Colors.white.withOpacity(0.12), width: 1),
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 1),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.4),
+                                color: Colors.black.withValues(alpha: 0.4),
                                 blurRadius: 20,
                                 offset: const Offset(0, 8),
                               ),
@@ -345,9 +345,9 @@ class _AuthScreenState extends State<AuthScreen> {
                                     padding: const EdgeInsets.all(12),
                                     margin: const EdgeInsets.only(bottom: 16),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFF43F5E).withOpacity(0.15),
+                                      color: const Color(0xFFF43F5E).withValues(alpha: 0.15),
                                       borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(color: const Color(0xFFF43F5E).withOpacity(0.4)),
+                                      border: Border.all(color: const Color(0xFFF43F5E).withValues(alpha: 0.4)),
                                     ),
                                     child: Row(
                                       children: [
@@ -470,7 +470,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                         borderRadius: BorderRadius.circular(14),
                                         border: Border.all(
                                           color: _selectedCountry != null
-                                              ? const Color(0xFF00E5FF).withOpacity(0.55)
+                                              ? const Color(0xFF00E5FF).withValues(alpha: 0.55)
                                               : Colors.white10,
                                         ),
                                       ),
@@ -531,7 +531,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                     ),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: const Color(0xFF8A2BE2).withOpacity(0.4),
+                                        color: const Color(0xFF8A2BE2).withValues(alpha: 0.4),
                                         blurRadius: 12,
                                         offset: const Offset(0, 4),
                                       ),

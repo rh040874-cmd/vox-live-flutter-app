@@ -51,7 +51,7 @@ class _AdminModerationSheetState extends State<AdminModerationSheet> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEF4444).withOpacity(0.2),
+                    color: const Color(0xFFEF4444).withValues(alpha: 0.2),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(Icons.security_rounded, color: Color(0xFFEF4444), size: 20),
@@ -257,9 +257,9 @@ class _AdminModerationSheetState extends State<AdminModerationSheet> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEF4444).withOpacity(0.2),
+                          color: const Color(0xFFEF4444).withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFFEF4444).withOpacity(0.5)),
+                          border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.5)),
                         ),
                         child: Text(
                           rep.reason.toUpperCase(),

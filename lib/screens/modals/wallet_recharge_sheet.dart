@@ -639,7 +639,7 @@ class _WalletRechargeSheetState extends State<WalletRechargeSheet> {
                 color: const Color(0xFF23184A),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: const Color(0xFFF59E0B).withOpacity(0.55),
+                  color: const Color(0xFFF59E0B).withValues(alpha: 0.55),
                 ),
               ),
               child: Row(
@@ -680,7 +680,7 @@ class _WalletRechargeSheetState extends State<WalletRechargeSheet> {
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.red.withOpacity(0.15),
+                color: Colors.red.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: Colors.red.shade400),
               ),

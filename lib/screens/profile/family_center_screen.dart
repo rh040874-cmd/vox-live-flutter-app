@@ -37,13 +37,13 @@ class FamilyCenterScreen extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                border: Border.all(color: const Color(0xFF8A2BE2).withOpacity(0.45)),
+                border: Border.all(color: const Color(0xFF8A2BE2).withValues(alpha: 0.45)),
               ),
               child: Row(
                 children: [
                   CircleAvatar(
                     radius: 28,
-                    backgroundColor: const Color(0xFF8A2BE2).withOpacity(0.25),
+                    backgroundColor: const Color(0xFF8A2BE2).withValues(alpha: 0.25),
                     backgroundImage: user.avatar.trim().isNotEmpty
                         ? NetworkImage(user.avatar)
                         : null,

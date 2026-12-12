@@ -69,7 +69,6 @@ class _GiftBottomSheetState extends State<GiftBottomSheet> {
   String _activeCategory = 'All';
 
   late final WalletService _walletService;
-  late final CoupleService _coupleService;
   GiftModel? _selectedGift;
   bool _isSending = false;
   int _optimisticCoinDelta = 0;
@@ -79,7 +78,6 @@ class _GiftBottomSheetState extends State<GiftBottomSheet> {
   void initState() {
     super.initState();
     _walletService = widget.walletService ?? WalletService();
-    _coupleService = widget.coupleService ?? CoupleService();
     _selectedGift = defaultGifts.isNotEmpty ? defaultGifts.first : null;
   }
 
@@ -387,7 +385,7 @@ class _GiftBottomSheetState extends State<GiftBottomSheet> {
                                           horizontal: 4, vertical: 1),
                                       decoration: BoxDecoration(
                                         color: const Color(0xFFFF2E93)
-                                            .withOpacity(0.85),
+                                            .withValues(alpha: 0.85),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: const Text('🔥',

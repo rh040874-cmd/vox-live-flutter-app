@@ -120,16 +120,16 @@ class _MyBagScreenState extends State<MyBagScreen> with SingleTickerProviderStat
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.inventory_2_outlined, size: 64, color: Colors.white.withOpacity(0.2)),
+                      Icon(Icons.inventory_2_outlined, size: 64, color: Colors.white.withValues(alpha: 0.2)),
                       const SizedBox(height: 12),
                       Text(
                         'No items in this category',
-                        style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 14),
+                        style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 14),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         'Acquire frames and effects from the Store or VIP Club.',
-                        style: TextStyle(color: Colors.white.withOpacity(0.3), fontSize: 11),
+                        style: TextStyle(color: Colors.white.withValues(alpha: 0.3), fontSize: 11),
                       ),
                     ],
                   ),
@@ -165,7 +165,7 @@ class _MyBagScreenState extends State<MyBagScreen> with SingleTickerProviderStat
                       border: Border.all(
                         color: isEquipped
                             ? const Color(0xFF8A2BE2)
-                            : (isExpired ? Colors.red.withOpacity(0.3) : Colors.white10),
+                            : (isExpired ? Colors.red.withValues(alpha: 0.3) : Colors.white10),
                         width: isEquipped ? 1.5 : 1,
                       ),
                     ),

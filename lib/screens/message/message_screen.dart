@@ -426,7 +426,7 @@ class _MessageScreenState extends State<MessageScreen> {
                                 Container(
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF8A2BE2).withOpacity(0.2),
+                                    color: const Color(0xFF8A2BE2).withValues(alpha: 0.2),
                                     shape: BoxShape.circle,
                                   ),
                                   child: Icon(
@@ -495,7 +495,7 @@ class _MessageScreenState extends State<MessageScreen> {
                               Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
-                                  color: (notice['color'] as Color).withOpacity(0.2),
+                                  color: (notice['color'] as Color).withValues(alpha: 0.2),
                                   shape: BoxShape.circle,
                                 ),
                                 child: Icon(

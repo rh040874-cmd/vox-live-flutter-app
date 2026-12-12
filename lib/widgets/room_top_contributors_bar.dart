@@ -109,7 +109,7 @@ class RoomTopContributorsBar extends StatelessWidget {
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: rank <= 3
-                              ? badgeColor.withOpacity(0.55)
+                              ? badgeColor.withValues(alpha: 0.55)
                               : Colors.white10,
                         ),
                       ),
@@ -224,7 +224,7 @@ class RoomTopContributorsBar extends StatelessWidget {
             margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.28),
+              color: Colors.black.withValues(alpha: 0.28),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: Colors.white12),
             ),

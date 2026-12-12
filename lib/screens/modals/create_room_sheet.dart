@@ -139,7 +139,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withOpacity(0.2),
+                    color: const Color(0xFF10B981).withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: const Color(0xFF10B981)),
                   ),
@@ -331,7 +331,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: isSel ? const Color(0xFF00E5FF).withOpacity(0.22) : const Color(0xFF1E1742),
+                      color: isSel ? const Color(0xFF00E5FF).withValues(alpha: 0.22) : const Color(0xFF1E1742),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: isSel ? const Color(0xFF00E5FF) : Colors.white12),
                     ),
@@ -394,7 +394,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: _selectedCountry != null
-                        ? const Color(0xFF00E5FF).withOpacity(0.5)
+                        ? const Color(0xFF00E5FF).withValues(alpha: 0.5)
                         : Colors.white12,
                   ),
                 ),
@@ -430,7 +430,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
                   backgroundColor: const Color(0xFF8A2BE2),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   elevation: 8,
-                  shadowColor: const Color(0xFF8A2BE2).withOpacity(0.5),
+                  shadowColor: const Color(0xFF8A2BE2).withValues(alpha: 0.5),
                 ),
                 onPressed: (_isCreating || _isUploadingRoomImage) ? null : () async {
                   setState(() => _isCreating = true);

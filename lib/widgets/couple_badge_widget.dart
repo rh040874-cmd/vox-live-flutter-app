@@ -60,7 +60,7 @@ class CoupleBadgeWidget extends StatelessWidget {
           border: Border.all(color: Colors.white54, width: 0.6),
           boxShadow: [
             BoxShadow(
-              color: primary.withOpacity(0.45),
+              color: primary.withValues(alpha: 0.45),
               blurRadius: 4,
             ),
           ],
@@ -91,7 +91,7 @@ class CoupleBadgeWidget extends StatelessWidget {
         border: Border.all(color: Colors.white30, width: 0.8),
         boxShadow: [
           BoxShadow(
-            color: primary.withOpacity(0.35),
+            color: primary.withValues(alpha: 0.35),
             blurRadius: 6,
           ),
         ],

@@ -137,7 +137,7 @@ class VisitorsSheet extends StatelessWidget {
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                   decoration: BoxDecoration(
-                                    color: (visitor['badgeColor'] as Color).withOpacity(0.2),
+                                    color: (visitor['badgeColor'] as Color).withValues(alpha: 0.2),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(

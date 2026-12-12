@@ -1,14 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
-import '../../../providers/app_state.dart';
 
 class HostCenterSheet extends StatelessWidget {
   const HostCenterSheet({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final appState = context.watch<AppState>();
-
     return Container(
       height: MediaQuery.of(context).size.height * 0.85,
       decoration: const BoxDecoration(
@@ -58,7 +54,7 @@ class HostCenterSheet extends StatelessWidget {
                     gradient: const LinearGradient(
                       colors: [Color(0xFF104A44), Color(0xFF0D2E2B), Color(0xFF071B19)],
                     ),
-                    border: Border.all(color: const Color(0xFF10B981).withOpacity(0.5)),
+                    border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.5)),
                   ),
                   child: Column(
                     children: [

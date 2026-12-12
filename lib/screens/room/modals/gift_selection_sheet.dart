@@ -265,7 +265,7 @@ class _GiftSelectionSheetState extends State<GiftSelectionSheet> {
                     boxShadow: [
                       BoxShadow(
                         color: (isPremiumCombo ? const Color(0xFFFF2E93) : const Color(0xFF8A2BE2))
-                            .withOpacity(0.6),
+                            .withValues(alpha: 0.6),
                         blurRadius: isPremiumCombo ? 10 : 6,
                       ),
                     ],
@@ -384,7 +384,7 @@ class _GiftSelectionSheetState extends State<GiftSelectionSheet> {
               decoration: BoxDecoration(
                 color: const Color(0xFF332010),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFF59E0B).withOpacity(0.6)),
+                border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.6)),
               ),
               child: Row(
                 children: [
@@ -566,7 +566,7 @@ class _GiftSelectionSheetState extends State<GiftSelectionSheet> {
                                     boxShadow: isSelected
                                         ? [
                                             BoxShadow(
-                                              color: const Color(0xFFF59E0B).withOpacity(0.35),
+                                              color: const Color(0xFFF59E0B).withValues(alpha: 0.35),
                                               blurRadius: 8,
                                             ),
                                           ]
@@ -614,7 +614,7 @@ class _GiftSelectionSheetState extends State<GiftSelectionSheet> {
                                             padding: const EdgeInsets.symmetric(
                                                 horizontal: 3.5, vertical: 1),
                                             decoration: BoxDecoration(
-                                              color: const Color(0xFFFF2E93).withOpacity(0.85),
+                                              color: const Color(0xFFFF2E93).withValues(alpha: 0.85),
                                               borderRadius: BorderRadius.circular(6),
                                             ),
                                             child: const Text(
@@ -631,7 +631,7 @@ class _GiftSelectionSheetState extends State<GiftSelectionSheet> {
                                             padding: const EdgeInsets.symmetric(
                                                 horizontal: 3.5, vertical: 1),
                                             decoration: BoxDecoration(
-                                              color: const Color(0xFF10B981).withOpacity(0.9),
+                                              color: const Color(0xFF10B981).withValues(alpha: 0.9),
                                               borderRadius: BorderRadius.circular(6),
                                             ),
                                             child: const Text(

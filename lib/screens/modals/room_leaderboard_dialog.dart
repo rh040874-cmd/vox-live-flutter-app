@@ -233,7 +233,7 @@ class _RoomLeaderboardDialogState extends State<RoomLeaderboardDialog> {
           decoration: BoxDecoration(
             color: const Color(0xFF1E1742),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: rank == 1 ? const Color(0xFFF59E0B).withOpacity(0.5) : Colors.white10),
+            border: Border.all(color: rank == 1 ? const Color(0xFFF59E0B).withValues(alpha: 0.5) : Colors.white10),
           ),
           child: Row(
             children: [
@@ -241,7 +241,7 @@ class _RoomLeaderboardDialogState extends State<RoomLeaderboardDialog> {
                 width: 24,
                 height: 24,
                 decoration: BoxDecoration(
-                  color: _getRankColor(rank).withOpacity(0.2),
+                  color: _getRankColor(rank).withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                 ),
                 child: Center(
@@ -276,7 +276,7 @@ class _RoomLeaderboardDialogState extends State<RoomLeaderboardDialog> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF8A2BE2).withOpacity(0.3),
+                  color: const Color(0xFF8A2BE2).withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -303,7 +303,7 @@ class _RoomLeaderboardDialogState extends State<RoomLeaderboardDialog> {
           decoration: BoxDecoration(
             color: const Color(0xFF1E1742),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: rank == 1 ? const Color(0xFFF59E0B).withOpacity(0.5) : Colors.white10),
+            border: Border.all(color: rank == 1 ? const Color(0xFFF59E0B).withValues(alpha: 0.5) : Colors.white10),
           ),
           child: Row(
             children: [

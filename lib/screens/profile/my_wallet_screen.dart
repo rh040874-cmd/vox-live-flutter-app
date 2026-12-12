@@ -32,7 +32,7 @@ class MyWalletScreen extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                border: Border.all(color: const Color(0xFF10B981).withOpacity(0.45)),
+                border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.45)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../models/room_model.dart';
-import '../../models/gift_model.dart';
 import '../../models/user_model.dart';
 import '../../providers/app_state.dart';
 import '../../services/voice_service.dart';
@@ -32,15 +31,6 @@ class LiveAudioStageOverlay extends StatefulWidget {
 class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with SingleTickerProviderStateMixin {
   late final AnimationController _pulseController;
   final TextEditingController _chatController = TextEditingController();
-
-  final List<GiftModel> _gifts = const [
-    GiftModel(id: 'rose', name: 'Neon Rose', icon: '🌹', coinsPrice: 10, color: Color(0xFFFF2E93)),
-    GiftModel(id: 'heart', name: 'Love Pulse', icon: '💖', coinsPrice: 50, color: Color(0xFFE91E63)),
-    GiftModel(id: 'crown', name: 'Imperial Crown', icon: '👑', coinsPrice: 1000, color: Color(0xFFF59E0B)),
-    GiftModel(id: 'rocket', name: 'Space Rocket', icon: '🚀', coinsPrice: 5000, color: Color(0xFF00E5FF)),
-    GiftModel(id: 'dragon', name: 'Mythic Dragon', icon: '🐉', coinsPrice: 20000, color: Color(0xFF8A2BE2)),
-    GiftModel(id: 'lambo', name: 'Gold Hypercar', icon: '🏎️', coinsPrice: 50000, color: Color(0xFFFFD700)),
-  ];
 
   static const List<Map<String, String>> _stageThemes = [
     {'id': 'midnight-club', 'name': 'Midnight Club 🌌', 'accent': '#8A2BE2'},
@@ -268,7 +258,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                                 decoration: BoxDecoration(
-                                  color: currentRoom.isRoomLocked ? const Color(0xFFEF4444).withOpacity(0.25) : Colors.white12,
+                                  color: currentRoom.isRoomLocked ? const Color(0xFFEF4444).withValues(alpha: 0.25) : Colors.white12,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Row(
@@ -294,7 +284,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF8A2BE2).withOpacity(0.35),
+                                    color: const Color(0xFF8A2BE2).withValues(alpha: 0.35),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
@@ -318,7 +308,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
                           decoration: BoxDecoration(
                             color: appState.seatRequests.isNotEmpty
-                                ? const Color(0xFFF59E0B).withOpacity(0.22)
+                                ? const Color(0xFFF59E0B).withValues(alpha: 0.22)
                                 : Colors.white10,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
@@ -374,9 +364,9 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                           margin: const EdgeInsets.only(right: 4),
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF00E5FF).withOpacity(0.16),
+                            color: const Color(0xFF00E5FF).withValues(alpha: 0.16),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFF00E5FF).withOpacity(0.6)),
+                            border: Border.all(color: const Color(0xFF00E5FF).withValues(alpha: 0.6)),
                           ),
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
@@ -420,8 +410,8 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
                     color: appState.voiceService.status == VoiceConnectionStatus.reconnecting
-                        ? const Color(0xFFF59E0B).withOpacity(0.18)
-                        : const Color(0xFFEF4444).withOpacity(0.18),
+                        ? const Color(0xFFF59E0B).withValues(alpha: 0.18)
+                        : const Color(0xFFEF4444).withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: appState.voiceService.status == VoiceConnectionStatus.reconnecting
@@ -487,7 +477,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                             color: (hasPremiumFlame
                                     ? const Color(0xFFF59E0B)
                                     : const Color(0xFFFF2E93))
-                                .withOpacity(0.45),
+                                .withValues(alpha: 0.45),
                             blurRadius: hasPremiumFlame ? 14 : 10,
                           ),
                         ],
@@ -599,9 +589,9 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.25),
+                    color: Colors.black.withValues(alpha: 0.25),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.white.withOpacity(0.08)),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
                   ),
                   child: GridView.builder(
                     shrinkWrap: true,
@@ -640,7 +630,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
                                         border: Border.all(
-                                          color: const Color(0xFF00E5FF).withOpacity(0.8 - _pulseController.value * 0.5),
+                                          color: const Color(0xFF00E5FF).withValues(alpha: 0.8 - _pulseController.value * 0.5),
                                           width: 1.5,
                                         ),
                                       ),
@@ -823,7 +813,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                         height: 36,
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.08),
+                          color: Colors.white.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: TextField(
@@ -1320,7 +1310,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF8A2BE2).withOpacity(0.3),
+                      color: const Color(0xFF8A2BE2).withValues(alpha: 0.3),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: const Color(0xFF8A2BE2)),
                     ),
@@ -1337,7 +1327,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEF4444).withOpacity(0.3),
+                        color: const Color(0xFFEF4444).withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: const Color(0xFFEF4444)),
                       ),

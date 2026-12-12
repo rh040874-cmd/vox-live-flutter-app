@@ -74,10 +74,10 @@ class FirebaseConfigErrorApp extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: const Color(0xFF140F2D),
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: const Color(0xFFEF4444).withOpacity(0.5)),
+                  border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.5)),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFEF4444).withOpacity(0.15),
+                      color: const Color(0xFFEF4444).withValues(alpha: 0.15),
                       blurRadius: 20,
                       offset: const Offset(0, 8),
                     ),

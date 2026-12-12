@@ -488,7 +488,7 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    border: Border.all(color: VoxTheme.emeraldGreen.withOpacity(0.45)),
+                    border: Border.all(color: VoxTheme.emeraldGreen.withValues(alpha: 0.45)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -498,7 +498,7 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: VoxTheme.emeraldGreen.withOpacity(0.2),
+                              color: VoxTheme.emeraldGreen.withValues(alpha: 0.2),
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(Icons.corporate_fare_rounded, color: VoxTheme.emeraldGreen, size: 22),
@@ -622,7 +622,7 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            border: Border.all(color: VoxTheme.emeraldGreen.withOpacity(0.45)),
+            border: Border.all(color: VoxTheme.emeraldGreen.withValues(alpha: 0.45)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -873,7 +873,7 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: VoxTheme.emeraldGreen.withOpacity(0.16),
+                      color: VoxTheme.emeraldGreen.withValues(alpha: 0.16),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(Icons.receipt_long_rounded, color: VoxTheme.emeraldGreen, size: 18),

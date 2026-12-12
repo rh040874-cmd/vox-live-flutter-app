@@ -26,7 +26,7 @@ class SpecialBadge {
       'name': name,
       'icon': icon,
       'description': description,
-      'color': color.value,
+      'color': color.toARGB32(),
       'grantedBy': grantedBy,
       'grantedAt': grantedAt,
     };
