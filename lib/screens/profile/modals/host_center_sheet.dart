@@ -30,8 +30,19 @@ class HostCenterSheet extends StatelessWidget {
               children: [
                 const Icon(Icons.mic_rounded, color: Color(0xFF00E5FF), size: 22),
                 const SizedBox(width: 10),
-                const Text('Host Center & Broadcast Stats', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-                const Spacer(),
+                const Expanded(
+                  child: Text(
+                    'Host Center & Broadcast Stats',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
                 IconButton(
                   icon: const Icon(Icons.close_rounded, color: Colors.white54),
                   onPressed: () => Navigator.pop(context),
