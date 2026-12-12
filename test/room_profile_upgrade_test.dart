@@ -44,6 +44,18 @@ void main() {
       expect(room.canManageRoomMusic(''), isFalse);
     });
 
+    test('legacy room without an explicit owner UID grants no music management fallback', () {
+      final legacyRoom = RoomModel(
+        id: 'legacy-room',
+        title: 'Legacy room',
+        host: _user(uid: 'current-host'),
+        seats: List.generate(15, (index) => VoiceSeat(seatIndex: index)),
+      );
+      expect(legacyRoom.ownerId, '');
+      expect(legacyRoom.canManageRoomMusic('current-host'), isFalse);
+    });
+    });
+
     test('RoomModel accepts only persisted supported capacity values', () {
       for (final count in const [10, 15, 20]) {
         final room = RoomModel.fromMap('room-$count', <String, dynamic>{
