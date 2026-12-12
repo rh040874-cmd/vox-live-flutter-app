@@ -218,8 +218,8 @@ jobs:
       - name: Install isolated Firebase rules-test tooling
         run: npm install --no-save --no-package-lock firebase-tools@15.39.0 @firebase/rules-unit-testing@6.0.0 firebase@13.5.0
 
-      - name: Verify Firestore rules in the local emulator
-        run: npx --no-install firebase emulators:exec --only firestore --project demo-vox-live-rules "node test/firestore_rules_wallets.test.mjs"
+      - name: Verify Firestore and Storage rules in local emulators
+        run: npx --no-install firebase emulators:exec --only firestore,storage --project demo-vox-live-rules "node test/firestore_rules_wallets.test.mjs && node test/firebase_storage_rules.test.mjs"
 
       - name: Set up JDK 17 for Android Gradle configuration
         uses: actions/setup-java@v6
@@ -258,6 +258,7 @@ jobs:
           unzip -l VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip | grep -q 'VOX_LIVE/firebase/firestore.rules'
           unzip -l VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip | grep -q 'VOX_LIVE/test/room_profile_upgrade_test.dart'
           unzip -l VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip | grep -q 'VOX_LIVE/test/firestore_rules_wallets.test.mjs'
+          unzip -l VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip | grep -q 'VOX_LIVE/test/firebase_storage_rules.test.mjs'
 
       - name: Upload full source and analyzer diagnostics
         if: always()
