@@ -53,7 +53,15 @@ class _SettingsSheetState extends State<SettingsSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('User: ${appState.currentUser.name}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            Text(
+              'User: ${appState.currentUser.name}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             const SizedBox(height: 4),
             Text('Numeric ID: #${appState.currentUser.numericId}', style: const TextStyle(color: Color(0xFFF59E0B))),
             const SizedBox(height: 10),
@@ -104,11 +112,19 @@ class _SettingsSheetState extends State<SettingsSheet> {
               children: [
                 const Icon(Icons.settings_rounded, color: Color(0xFFF59E0B), size: 22),
                 const SizedBox(width: 10),
-                const Text(
-                  'Settings & Preferences',
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17),
+                const Expanded(
+                  child: Text(
+                    'Settings & Preferences',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 16,
+                    ),
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 IconButton(
                   icon: const Icon(Icons.close_rounded, color: Colors.white54),
                   onPressed: () => Navigator.pop(context),
