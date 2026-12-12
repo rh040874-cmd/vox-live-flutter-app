@@ -709,26 +709,14 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
     match /couples/{coupleId} {
-      allow read: if isAuthenticated();
-      allow create: if isAuthenticated()
-                    && (request.auth.uid == request.resource.data.user1Id || request.auth.uid == request.resource.data.user2Id)
-                    && request.resource.data.user1Id != request.resource.data.user2Id
-                    && request.resource.data.intimacyPoints is int
-                    && request.resource.data.intimacyPoints >= 0
-                    && request.resource.data.badgeLevel is int
-                    && request.resource.data.badgeLevel >= 1
-                    && request.resource.data.badgeLevel <= 6
-                    && request.resource.data.status in ['active', 'pending'];
-      allow update: if isAuthenticated()
-                    && (request.auth.uid == resource.data.user1Id || request.auth.uid == resource.data.user2Id)
-                    && request.resource.data.user1Id == resource.data.user1Id
-                    && request.resource.data.user2Id == resource.data.user2Id
-                    && request.resource.data.intimacyPoints is int
-                    && request.resource.data.intimacyPoints >= resource.data.intimacyPoints
-                    && request.resource.data.badgeLevel is int
-                    && request.resource.data.badgeLevel >= 1
-                    && request.resource.data.badgeLevel <= 6;
-      allow delete: if false;
+      // Couple status, consent, intimacy points, and badge level are trusted state.
+      // Members can read their own pair; creation and progression must be server-authored.
+      allow read: if isAuthenticated() && (
+        request.auth.uid == resource.data.user1Id ||
+        request.auth.uid == resource.data.user2Id ||
+        isStaff()
+      );
+      allow create, update, delete: if false;
     }
     match /room_spins/{spinId} {
       allow get: if isAuthenticated() && isValidId(spinId);
@@ -756,20 +744,11 @@ service cloud.firestore {
           && (!('activeEntryEffectId' in data) || data.activeEntryEffectId == '' || data.activeEntryEffectId in data.ownedItems);
     }
     match /userInventory/{userId} {
+      // Legacy inventory is read-only. Purchases and equipment changes use Worker APIs
+      // and the current users/{uid}/inventory records; never accept client grants here.
       allow get: if isAuthenticated() && isValidId(userId);
       allow list: if isAuthenticated() && resource.data.userId is string;
-      allow create: if isUser(userId)
-                    && isValidId(userId)
-                    && isValidUserInventory(request.resource.data, userId);
-      allow update: if isUser(userId)
-                    && isValidId(userId)
-                    && isValidUserInventory(request.resource.data, userId)
-                    && request.resource.data.userId == resource.data.userId
-                    && request.resource.data.ownedItems.hasAll(resource.data.ownedItems)
-                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-                      'userId', 'ownedItems', 'activeFrameId', 'activeBubbleId', 'activeEntryEffectId', 'expiryMap', 'updatedAt'
-                    ]);
-      allow delete: if false;
+      allow create, update, delete: if false;
     }
   }
 }
