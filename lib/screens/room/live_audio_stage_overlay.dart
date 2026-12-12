@@ -1671,7 +1671,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
               ],
             ),
             const SizedBox(height: 6),
-            const Text('Change background visual ambience for everyone on this 15-seat stage', style: TextStyle(color: Colors.white54, fontSize: 11)),
+            const Text('Change the shared background ambience for everyone in this room', style: TextStyle(color: Colors.white54, fontSize: 11)),
             const SizedBox(height: 16),
             Wrap(
               spacing: 8,
