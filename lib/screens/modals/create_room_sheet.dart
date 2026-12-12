@@ -131,11 +131,19 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
               children: [
                 const Icon(Icons.mic_external_on_rounded, color: Color(0xFF00E5FF)),
                 const SizedBox(width: 8),
-                const Text(
-                  'Start Live Audio Stage',
-                  style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                const Expanded(
+                  child: Text(
+                    'Start Live Audio Stage',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
