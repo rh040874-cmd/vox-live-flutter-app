@@ -3,6 +3,7 @@ name: VOX LIVE pre-build quality gate
 on:
   push:
     branches:
+      - master
       - fix/vox-live-consolidated-room-and-security
 
 permissions:
