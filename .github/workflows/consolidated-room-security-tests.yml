@@ -184,12 +184,12 @@ jobs:
               raise RuntimeError("Unmigrated withOpacity remains: " + ", ".join(remaining))
           PY
 
-      - name: Keep source migrations in the CI workspace
+      - name: Keep source migrations ready for post-test verification
         shell: bash
         run: |
           set -euo pipefail
-          echo "Flutter compatibility cleanup is kept in this isolated CI workspace."
-          echo "No workflow step pushes generated edits back to the user's branch."
+          echo "Flutter compatibility migrations are applied in the CI workspace."
+          echo "They are persisted only after analysis, tests, rules checks and APK build pass."
 
       - name: Resolve migrated dependencies
         run: flutter pub get
@@ -253,11 +253,38 @@ jobs:
         if: success()
         run: flutter build apk --debug --no-pub
 
+      - name: Record debug APK certificate fingerprint
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="build/app/outputs/flutter-apk/app-debug.apk"
+          BUILD_TOOLS="$(find "${ANDROID_HOME:-${ANDROID_SDK_ROOT}}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"
+          "${BUILD_TOOLS}/apksigner" verify --print-certs "$APK" | tee apk-certificate.txt
+          SHA1="$(sed -n 's/^Signer #1 certificate SHA-1 digest: //p' apk-certificate.txt | head -n1)"
+          test -n "$SHA1"
+          echo "- Debug APK certificate SHA-1: ${SHA1}" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Enforce a clean Dart analyzer result
         if: always() && steps.tests.outcome == 'success'
         shell: bash
         run: |
           test "${{ steps.analyze.outputs.status }}" = "0"
+
+      - name: Persist verified Flutter source migrations
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add lib/ test/ pubspec.yaml pubspec.lock
+          if git diff --cached --quiet; then
+            echo "No generated Flutter source or dependency changes need committing."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "fix(flutter): persist tested Flutter 3.50 source migrations [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Package full tracked source for audit
         if: always()
@@ -303,6 +330,7 @@ jobs:
             VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip
             analyze.log
             gradle-audit.log
+            apk-certificate.txt
             build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 7
