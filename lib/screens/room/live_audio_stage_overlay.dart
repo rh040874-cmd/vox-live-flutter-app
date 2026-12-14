@@ -1,12 +1,9 @@
-import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../models/room_model.dart';
-import '../../models/gift_model.dart';
 import '../../models/user_model.dart';
 import '../../providers/app_state.dart';
 import '../../services/voice_service.dart';
-import '../../theme/vox_theme.dart';
 import 'modals/room_tools_sheet.dart';
 import 'modals/gift_selection_sheet.dart';
 import '../modals/report_modal_sheet.dart';
@@ -35,15 +32,6 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
   late final AnimationController _pulseController;
   final TextEditingController _chatController = TextEditingController();
 
-  final List<GiftModel> _gifts = const [
-    GiftModel(id: 'rose', name: 'Neon Rose', icon: '🌹', coinsPrice: 10, color: Color(0xFFFF2E93)),
-    GiftModel(id: 'heart', name: 'Love Pulse', icon: '💖', coinsPrice: 50, color: Color(0xFFE91E63)),
-    GiftModel(id: 'crown', name: 'Imperial Crown', icon: '👑', coinsPrice: 1000, color: Color(0xFFF59E0B)),
-    GiftModel(id: 'rocket', name: 'Space Rocket', icon: '🚀', coinsPrice: 5000, color: Color(0xFF00E5FF)),
-    GiftModel(id: 'dragon', name: 'Mythic Dragon', icon: '🐉', coinsPrice: 20000, color: Color(0xFF8A2BE2)),
-    GiftModel(id: 'lambo', name: 'Gold Hypercar', icon: '🏎️', coinsPrice: 50000, color: Color(0xFFFFD700)),
-  ];
-
   static const List<Map<String, String>> _stageThemes = [
     {'id': 'midnight-club', 'name': 'Midnight Club 🌌', 'accent': '#8A2BE2'},
     {'id': 'golden-stage', 'name': 'Golden Sovereign 👑', 'accent': '#F59E0B'},
@@ -70,6 +58,28 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
     _pulseController.dispose();
     _chatController.dispose();
     super.dispose();
+  }
+
+  Future<void> _submitChatMessage(AppState appState) async {
+    final text = _chatController.text.trim();
+    if (text.isEmpty || appState.isSendingChatMessage) return;
+
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final sent = await appState.sendChatMessage(text);
+    if (!mounted) return;
+
+    if (sent) {
+      _chatController.clear();
+    } else {
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            appState.chatSendError ?? 'Message was not sent. Please try again.',
+          ),
+          backgroundColor: const Color(0xFFB91C1C),
+        ),
+      );
+    }
   }
 
   LinearGradient _getThemeGradient(String themeKey) {
@@ -245,32 +255,44 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                             ],
                           ),
                           const SizedBox(height: 2),
-                          Row(
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 3,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               Text(
                                 '${currentRoom.derivedFlag} #${currentRoom.host.numericId}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(color: Color(0xFFF59E0B), fontSize: 9.5, fontWeight: FontWeight.bold),
                               ),
-                              const SizedBox(width: 6),
-                              const Icon(Icons.chair_alt_rounded, color: Colors.white70, size: 9),
-                              const SizedBox(width: 2),
-                              Text(
-                                '${currentRoom.occupiedSeatsCount}/${currentRoom.seatCount}',
-                                style: const TextStyle(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.bold),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.chair_alt_rounded, color: Colors.white70, size: 9),
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    '${currentRoom.occupiedSeatsCount}/${currentRoom.seatCount}',
+                                    style: const TextStyle(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.bold),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 6),
-                              const Icon(Icons.groups_rounded, color: Colors.white70, size: 10),
-                              const SizedBox(width: 2),
-                              Text(
-                                '${currentRoom.memberCount}',
-                                style: const TextStyle(color: Colors.white70, fontSize: 9),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.groups_rounded, color: Colors.white70, size: 10),
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    '${currentRoom.memberCount}',
+                                    style: const TextStyle(color: Colors.white70, fontSize: 9),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 6),
                               // Room Mode indicator
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                                 decoration: BoxDecoration(
-                                  color: currentRoom.isRoomLocked ? const Color(0xFFEF4444).withOpacity(0.25) : Colors.white12,
+                                  color: currentRoom.isRoomLocked ? const Color(0xFFEF4444).withValues(alpha: 0.25) : Colors.white12,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Row(
@@ -291,12 +313,11 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                                   ],
                                 ),
                               ),
-                              if (myRole == 'co_host' || myRole == 'moderator') ...[
-                                const SizedBox(width: 4),
+                              if (myRole == 'co_host' || myRole == 'moderator')
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF8A2BE2).withOpacity(0.35),
+                                    color: const Color(0xFF8A2BE2).withValues(alpha: 0.35),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
@@ -304,7 +325,6 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                                     style: const TextStyle(color: Color(0xFFE9D5FF), fontSize: 7.5, fontWeight: FontWeight.bold),
                                   ),
                                 ),
-                              ],
                             ],
                           ),
                         ],
@@ -320,7 +340,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
                           decoration: BoxDecoration(
                             color: appState.seatRequests.isNotEmpty
-                                ? const Color(0xFFF59E0B).withOpacity(0.22)
+                                ? const Color(0xFFF59E0B).withValues(alpha: 0.22)
                                 : Colors.white10,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
@@ -376,9 +396,9 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                           margin: const EdgeInsets.only(right: 4),
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF00E5FF).withOpacity(0.16),
+                            color: const Color(0xFF00E5FF).withValues(alpha: 0.16),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFF00E5FF).withOpacity(0.6)),
+                            border: Border.all(color: const Color(0xFF00E5FF).withValues(alpha: 0.6)),
                           ),
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
@@ -415,6 +435,14 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                 ),
               ),
 
+              // Keep variable-height stage content scrollable. This prevents
+              // larger seat modes from overflowing between the fixed header and chat bar.
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
               if (appState.voiceService.status == VoiceConnectionStatus.reconnecting ||
                   appState.voiceService.externalBlockedMessage != null)
                 Container(
@@ -422,8 +450,8 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
                     color: appState.voiceService.status == VoiceConnectionStatus.reconnecting
-                        ? const Color(0xFFF59E0B).withOpacity(0.18)
-                        : const Color(0xFFEF4444).withOpacity(0.18),
+                        ? const Color(0xFFF59E0B).withValues(alpha: 0.18)
+                        : const Color(0xFFEF4444).withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: appState.voiceService.status == VoiceConnectionStatus.reconnecting
@@ -489,7 +517,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                             color: (hasPremiumFlame
                                     ? const Color(0xFFF59E0B)
                                     : const Color(0xFFFF2E93))
-                                .withOpacity(0.45),
+                                .withValues(alpha: 0.45),
                             blurRadius: hasPremiumFlame ? 14 : 10,
                           ),
                         ],
@@ -601,9 +629,9 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.25),
+                    color: Colors.black.withValues(alpha: 0.25),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.white.withOpacity(0.08)),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
                   ),
                   child: GridView.builder(
                     shrinkWrap: true,
@@ -642,7 +670,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
                                         border: Border.all(
-                                          color: const Color(0xFF00E5FF).withOpacity(0.8 - _pulseController.value * 0.5),
+                                          color: const Color(0xFF00E5FF).withValues(alpha: 0.8 - _pulseController.value * 0.5),
                                           width: 1.5,
                                         ),
                                       ),
@@ -782,7 +810,10 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                 ),
               ),
 
-              const Spacer(),
+                    ],
+                  ),
+                ),
+              ),
 
               // =========================================================================
               // LIVE CHAT STREAM
@@ -825,7 +856,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                         height: 36,
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.08),
+                          color: Colors.white.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: TextField(
@@ -837,10 +868,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                             border: InputBorder.none,
                             isDense: true,
                           ),
-                          onSubmitted: (text) {
-                            appState.sendChatMessage(text);
-                            _chatController.clear();
-                          },
+                          onSubmitted: (_) => _submitChatMessage(appState),
                         ),
                       ),
                     ),
@@ -848,15 +876,25 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
 
                     // Send text button
                     IconButton(
-                      icon: const Icon(Icons.send_rounded, color: Color(0xFFC084FC), size: 18),
+                      icon: appState.isSendingChatMessage
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Color(0xFFC084FC),
+                              ),
+                            )
+                          : const Icon(
+                              Icons.send_rounded,
+                              color: Color(0xFFC084FC),
+                              size: 18,
+                            ),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                      onPressed: () {
-                        if (_chatController.text.trim().isNotEmpty) {
-                          appState.sendChatMessage(_chatController.text);
-                          _chatController.clear();
-                        }
-                      },
+                      onPressed: appState.isSendingChatMessage
+                          ? null
+                          : () => _submitChatMessage(appState),
                     ),
 
                     // =====================================================================
@@ -1322,7 +1360,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF8A2BE2).withOpacity(0.3),
+                      color: const Color(0xFF8A2BE2).withValues(alpha: 0.3),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: const Color(0xFF8A2BE2)),
                     ),
@@ -1339,7 +1377,7 @@ class _LiveAudioStageOverlayState extends State<LiveAudioStageOverlay> with Sing
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEF4444).withOpacity(0.3),
+                        color: const Color(0xFFEF4444).withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: const Color(0xFFEF4444)),
                       ),

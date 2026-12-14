@@ -1,5 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../models/admin_model.dart';
 import '../models/banner_model.dart';
@@ -102,7 +102,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Pin Room to Discovery Top', style: TextStyle(color: Colors.white, fontSize: 13)),
                 value: isPinned,
-                activeColor: VoxTheme.goldAccent,
+                activeThumbColor: VoxTheme.goldAccent,
                 onChanged: (val) => setDialogState(() => isPinned = val),
               ),
               TextField(
@@ -263,7 +263,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                 ),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
-                  value: category,
+                  initialValue: category,
                   dropdownColor: VoxTheme.surfaceLight,
                   style: const TextStyle(color: Colors.white),
                   decoration: const InputDecoration(
@@ -464,12 +464,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                   style: const TextStyle(color: Colors.white, fontSize: 12),
                 ),
                 value: banAccount,
-                activeColor: VoxTheme.roseBadge,
+                activeThumbColor: VoxTheme.roseBadge,
                 onChanged: (v) => setDialogState(() => banAccount = v),
               ),
               if (banAccount)
                 DropdownButtonFormField<String>(
-                  value: duration,
+                  initialValue: duration,
                   dropdownColor: VoxTheme.surfaceLight,
                   style: const TextStyle(color: Colors.white),
                   items: const [
@@ -701,7 +701,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                     color: VoxTheme.surface,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: room.isPinned ? VoxTheme.goldAccent.withOpacity(0.55) : Colors.white10,
+                      color: room.isPinned ? VoxTheme.goldAccent.withValues(alpha: 0.55) : Colors.white10,
                     ),
                   ),
                   child: Row(
@@ -761,7 +761,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
       decoration: BoxDecoration(
         color: VoxTheme.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: accent.withOpacity(0.35)),
+        border: Border.all(color: accent.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -964,14 +964,18 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     return ListView(
       padding: const EdgeInsets.all(14),
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 6,
           children: [
             const Text(
               'DEFAULT GIFTS CATALOG',
               style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11, fontWeight: FontWeight.w900),
             ),
             Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 TextButton(
                   onPressed: () async {
@@ -1118,7 +1122,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                   ),
                   child: SwitchListTile(
                     value: banner.isActive,
-                    activeColor: VoxTheme.emeraldGreen,
+                    activeThumbColor: VoxTheme.emeraldGreen,
                     onChanged: (next) async {
                       setState(() => _isActionLoading = true);
                       try {
@@ -1175,15 +1179,31 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        log.actionType,
-                        style: const TextStyle(color: VoxTheme.goldAccent, fontWeight: FontWeight.bold, fontSize: 12),
+                      Expanded(
+                        child: Text(
+                          log.actionType,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: VoxTheme.goldAccent,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                        ),
                       ),
-                      Text(
-                        _formatDate(log.timestamp),
-                        style: const TextStyle(color: Colors.white38, fontSize: 10),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          _formatDate(log.timestamp),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
+                          style: const TextStyle(
+                            color: Colors.white38,
+                            fontSize: 10,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -1353,7 +1373,7 @@ class _GlobalSettingsTabState extends State<_GlobalSettingsTab> {
       ),
       child: SwitchListTile(
         value: value,
-        activeColor: activeColor,
+        activeThumbColor: activeColor,
         onChanged: onChanged,
         title: Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
         subtitle: Text(subtitle, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_state.dart';
 import '../models/room_model.dart';
@@ -241,7 +241,7 @@ class MainShellScreen extends StatelessWidget {
                 height: 300,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: VoxTheme.primaryPurple.withOpacity(0.18),
+                  color: VoxTheme.primaryPurple.withValues(alpha: 0.18),
                 ),
               ),
             ),
@@ -333,12 +333,12 @@ class MainShellScreen extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: const Color(0xFF1B1438).withOpacity(0.95),
+          color: const Color(0xFF1B1438).withValues(alpha: 0.95),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: const Color(0xFF8A2BE2), width: 1.5),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF8A2BE2).withOpacity(0.4),
+              color: const Color(0xFF8A2BE2).withValues(alpha: 0.4),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),
@@ -387,7 +387,7 @@ class MainShellScreen extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF8A2BE2).withOpacity(0.3),
+                          color: const Color(0xFF8A2BE2).withValues(alpha: 0.3),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(

@@ -1,10 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../../models/room_model.dart';
 import '../../../providers/app_state.dart';
 import '../../../theme/vox_theme.dart';
 import '../../modals/report_modal_sheet.dart';
-import 'audio_settings_sheet.dart';
 import '../../../services/media_upload_service.dart';
 import 'room_music_sheet.dart';
 
@@ -62,15 +61,23 @@ class RoomToolsSheet extends StatelessWidget {
               children: [
                 const Icon(Icons.tune_rounded, color: Color(0xFF00E5FF), size: 22),
                 const SizedBox(width: 8),
-                const Text(
-                  'Room Tools & Settings',
-                  style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+                const Expanded(
+                  child: Text(
+                    'Room Tools & Settings',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 6),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF8A2BE2).withOpacity(0.3),
+                    color: const Color(0xFF8A2BE2).withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: const Color(0xFF8A2BE2)),
                   ),
@@ -91,7 +98,7 @@ class RoomToolsSheet extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               'Manage audio controls, room rewards, security modes & live stage soundboard',
-              style: TextStyle(color: Colors.white.withOpacity(0.55), fontSize: 11),
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 11),
             ),
             const SizedBox(height: 18),
 
@@ -201,8 +208,7 @@ class RoomToolsSheet extends StatelessWidget {
                       builder: (_) => RoomMusicSheet(
                         room: room,
                         currentUserId: appState.currentUser.id,
-                        canManageMusic: room.creatorUid == appState.currentUser.id ||
-                            room.hostId == appState.currentUser.id,
+                        canManageMusic: room.canManageRoomMusic(appState.currentUser.id),
                         musicService: appState.roomMusicService,
                       ),
                     );
@@ -325,7 +331,7 @@ class RoomToolsSheet extends StatelessWidget {
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFEF4444).withOpacity(0.15),
+                    backgroundColor: const Color(0xFFEF4444).withValues(alpha: 0.15),
                     foregroundColor: const Color(0xFFEF4444),
                     side: const BorderSide(color: Color(0xFFEF4444)),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -359,7 +365,18 @@ class RoomToolsSheet extends StatelessWidget {
           children: const [
             Icon(Icons.warning_amber_rounded, color: Color(0xFFEF4444)),
             SizedBox(width: 8),
-            Text('Leave Your Room?', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+            const Expanded(
+              child: Text(
+                'Leave Your Room?',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+            ),
           ],
         ),
         content: const Text(
@@ -417,10 +434,10 @@ class RoomToolsSheet extends StatelessWidget {
             decoration: BoxDecoration(
               color: const Color(0xFF1E1742),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: color.withOpacity(0.35), width: 1.5),
+              border: Border.all(color: color.withValues(alpha: 0.35), width: 1.5),
               boxShadow: [
                 BoxShadow(
-                  color: color.withOpacity(0.18),
+                  color: color.withValues(alpha: 0.18),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -437,7 +454,7 @@ class RoomToolsSheet extends StatelessWidget {
           ),
           Text(
             subtitle,
-            style: TextStyle(color: Colors.white.withOpacity(0.45), fontSize: 9),
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.45), fontSize: 9),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -485,92 +502,6 @@ class RoomToolsSheet extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  // --- 1. Room Reward Modal ---
-  void _showRewardDialog(BuildContext context, AppState appState) {
-    Navigator.pop(context);
-    final room = appState.activeRoom;
-    if (room == null) return;
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1742),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: Row(
-          children: const [
-            Icon(Icons.card_giftcard_rounded, color: Color(0xFFF59E0B)),
-            SizedBox(width: 8),
-            Text('Room Reward Pool', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFF140F2D),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFF59E0B).withOpacity(0.3)),
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('Current Room Tier:', style: TextStyle(color: Colors.white70, fontSize: 12)),
-                      Text('Level ${room.roomLevel} [${room.roomBadge}]', style: const TextStyle(color: Color(0xFFF59E0B), fontWeight: FontWeight.bold, fontSize: 12)),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('Room Exp Progress:', style: TextStyle(color: Colors.white70, fontSize: 12)),
-                      Text('${room.roomExp} XP', style: const TextStyle(color: Color(0xFF00E5FF), fontWeight: FontWeight.bold, fontSize: 12)),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('Diamond Pool:', style: TextStyle(color: Colors.white70, fontSize: 12)),
-                      Text('💎 ${room.diamondsCount}', style: const TextStyle(color: Color(0xFFE879F9), fontWeight: FontWeight.bold, fontSize: 12)),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              'Broadcasters and room members unlock higher beans settlement splits as room reaches higher levels (up to V10).',
-              style: TextStyle(color: Colors.white54, fontSize: 11, height: 1.3),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close', style: TextStyle(color: Colors.white54)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFF59E0B),
-              foregroundColor: Colors.black,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            onPressed: () {
-              Navigator.pop(ctx);
-              appState.claimRoomReward();
-            },
-            child: const Text('Claim 2,500 Beans', style: TextStyle(fontWeight: FontWeight.bold)),
-          ),
-        ],
       ),
     );
   }
@@ -646,6 +577,7 @@ class RoomToolsSheet extends StatelessWidget {
 
   // --- Seat Mode: persistent room capacity selector ---
   void _showSeatModeDialog(BuildContext context, AppState appState) {
+    final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
     final room = appState.activeRoom;
     if (room == null) return;
@@ -677,17 +609,17 @@ class RoomToolsSheet extends StatelessWidget {
                 ),
               ),
               trailing: selected ? const Icon(Icons.check_rounded, color: Color(0xFF00E5FF)) : null,
-              onTap: () {
+              onTap: () async {
                 Navigator.pop(ctx);
                 try {
-                  appState.updateRoomSettings(
+                  await appState.updateRoomSettings(
                     title: room.title,
                     mode: room.roomMode,
                     theme: room.activeTheme,
                     seatCount: count,
                   );
                 } catch (e) {
-                  ScaffoldMessenger.of(context).showSnackBar(
+                  messenger.showSnackBar(
                     SnackBar(
                       content: Text(e.toString().replaceAll('Exception: ', '')),
                       backgroundColor: const Color(0xFFEF4444),
@@ -702,39 +634,6 @@ class RoomToolsSheet extends StatelessWidget {
     );
   }
 
-  // --- 6. Clear Chat Confirmation ---
-  void _confirmClearChat(BuildContext context, AppState appState) {
-    Navigator.pop(context);
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1742),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Clear Chat Stream?', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-        content: const Text('This will purge all previous live messages from this room stream for all active participants.', style: TextStyle(color: Colors.white70, fontSize: 12)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            onPressed: () {
-              Navigator.pop(ctx);
-              appState.clearChat();
-            },
-            child: const Text('Clear Now', style: TextStyle(fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // --- 7. Live Sound Effect Soundboard ---
   void _showSoundEffectSheet(BuildContext context, AppState appState) {
     Navigator.pop(context);
 
@@ -761,7 +660,18 @@ class RoomToolsSheet extends StatelessWidget {
               children: const [
                 Icon(Icons.music_note_rounded, color: Color(0xFFE879F9)),
                 SizedBox(width: 8),
-                Text('Broadcast Soundboard', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                Expanded(
+                  child: Text(
+                    'Broadcast Soundboard',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 6),
@@ -788,7 +698,7 @@ class RoomToolsSheet extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: const Color(0xFF1E1742),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: (sfx['color'] as Color).withOpacity(0.4)),
+                      border: Border.all(color: (sfx['color'] as Color).withValues(alpha: 0.4)),
                     ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,

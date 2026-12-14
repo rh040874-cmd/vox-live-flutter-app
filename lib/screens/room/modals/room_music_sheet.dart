@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../models/room_model.dart';
 import '../../../services/room_music_service.dart';
 
@@ -202,7 +202,7 @@ class _RoomMusicSheetState extends State<RoomMusicSheet> {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                border: Border.all(color: const Color(0xFFE879F9).withOpacity(0.35)),
+                border: Border.all(color: const Color(0xFFE879F9).withValues(alpha: 0.35)),
               ),
               child: Row(
                 children: [
@@ -210,7 +210,7 @@ class _RoomMusicSheetState extends State<RoomMusicSheet> {
                     width: 52,
                     height: 52,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE879F9).withOpacity(0.18),
+                      color: const Color(0xFFE879F9).withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Icon(Icons.album_rounded, color: Color(0xFFE879F9), size: 30),
@@ -315,7 +315,7 @@ class _RoomMusicSheetState extends State<RoomMusicSheet> {
                           contentPadding: EdgeInsets.zero,
                           leading: CircleAvatar(
                             backgroundColor: isCurrent
-                                ? const Color(0xFFE879F9).withOpacity(0.2)
+                                ? const Color(0xFFE879F9).withValues(alpha: 0.2)
                                 : const Color(0xFF1E1742),
                             child: Icon(
                               isCurrent && _isPlaying
@@ -364,9 +364,9 @@ class _RoomMusicSheetState extends State<RoomMusicSheet> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF7F1D1D).withOpacity(0.2),
+                  color: const Color(0xFF7F1D1D).withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFEF4444).withOpacity(0.5)),
+                  border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.5)),
                 ),
                 child: Text(_error!, style: const TextStyle(color: Color(0xFFFCA5A5), fontSize: 10)),
               ),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/gift_model.dart';
 import '../models/wallet_model.dart';
 import '../services/couple_service.dart';
@@ -69,7 +69,6 @@ class _GiftBottomSheetState extends State<GiftBottomSheet> {
   String _activeCategory = 'All';
 
   late final WalletService _walletService;
-  late final CoupleService _coupleService;
   GiftModel? _selectedGift;
   bool _isSending = false;
   int _optimisticCoinDelta = 0;
@@ -79,7 +78,6 @@ class _GiftBottomSheetState extends State<GiftBottomSheet> {
   void initState() {
     super.initState();
     _walletService = widget.walletService ?? WalletService();
-    _coupleService = widget.coupleService ?? CoupleService();
     _selectedGift = defaultGifts.isNotEmpty ? defaultGifts.first : null;
   }
 
@@ -387,7 +385,7 @@ class _GiftBottomSheetState extends State<GiftBottomSheet> {
                                           horizontal: 4, vertical: 1),
                                       decoration: BoxDecoration(
                                         color: const Color(0xFFFF2E93)
-                                            .withOpacity(0.85),
+                                            .withValues(alpha: 0.85),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: const Text('🔥',
@@ -456,23 +454,29 @@ class _GiftBottomSheetState extends State<GiftBottomSheet> {
                       size: 18,
                     ),
                     const SizedBox(width: 6),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text(
-                          'Coin Balance',
-                          style: TextStyle(color: Colors.white54, fontSize: 10),
-                        ),
-                        Text(
-                          '$effectiveBalance',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'Coin Balance',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: Colors.white54, fontSize: 10),
                           ),
-                        ),
-                      ],
+                          Text(
+                            '$effectiveBalance',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(width: 8),
 

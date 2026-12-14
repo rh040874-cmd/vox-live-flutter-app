@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
 import '../../services/room_backend_api.dart';
-import '../../theme/vox_theme.dart';
 
 /// Comprehensive Google Play Safety, Privacy, Support & Account Deletion Center
 class SafetyCenterScreen extends StatefulWidget {
@@ -150,7 +149,18 @@ class _SafetyCenterScreenState extends State<SafetyCenterScreen> with SingleTick
               children: const [
                 Icon(Icons.check_circle_rounded, color: Color(0xFF10B981)),
                 SizedBox(width: 8),
-                Text('Request Submitted', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                Expanded(
+                  child: Text(
+                    'Request Submitted',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
               ],
             ),
             content: const Text(
@@ -386,7 +396,7 @@ class _SafetyCenterScreenState extends State<SafetyCenterScreen> with SingleTick
           decoration: BoxDecoration(
             color: const Color(0xFF140F2D),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFEF4444).withOpacity(0.4)),
+            border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.4)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -613,7 +623,7 @@ class _SafetyCenterScreenState extends State<SafetyCenterScreen> with SingleTick
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: statusColor.withOpacity(0.2),
+                          color: statusColor.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(color: statusColor, width: 0.8),
                         ),
@@ -667,9 +677,9 @@ class _SafetyCenterScreenState extends State<SafetyCenterScreen> with SingleTick
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEF4444).withOpacity(0.12),
+                  color: const Color(0xFFEF4444).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFEF4444).withOpacity(0.5)),
+                  border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.5)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -678,9 +688,17 @@ class _SafetyCenterScreenState extends State<SafetyCenterScreen> with SingleTick
                       children: const [
                         Icon(Icons.hourglass_top_rounded, color: Color(0xFFEF4444), size: 22),
                         SizedBox(width: 8),
-                        Text(
-                          'Active Deletion Request: Pending Purge',
-                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                        Expanded(
+                          child: Text(
+                            'Active Deletion Request: Pending Purge',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -792,7 +810,7 @@ class _SafetyCenterScreenState extends State<SafetyCenterScreen> with SingleTick
       decoration: BoxDecoration(
         color: const Color(0xFF140F2D),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: iconColor.withOpacity(0.4)),
+        border: Border.all(color: iconColor.withValues(alpha: 0.4)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

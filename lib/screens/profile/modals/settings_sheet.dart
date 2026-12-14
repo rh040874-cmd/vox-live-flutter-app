@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../../providers/app_state.dart';
-import '../../../theme/vox_theme.dart';
 import '../../safety/safety_center_screen.dart';
 
 class SettingsSheet extends StatefulWidget {
@@ -54,7 +53,15 @@ class _SettingsSheetState extends State<SettingsSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('User: ${appState.currentUser.name}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            Text(
+              'User: ${appState.currentUser.name}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             const SizedBox(height: 4),
             Text('Numeric ID: #${appState.currentUser.numericId}', style: const TextStyle(color: Color(0xFFF59E0B))),
             const SizedBox(height: 10),
@@ -105,11 +112,19 @@ class _SettingsSheetState extends State<SettingsSheet> {
               children: [
                 const Icon(Icons.settings_rounded, color: Color(0xFFF59E0B), size: 22),
                 const SizedBox(width: 10),
-                const Text(
-                  'Settings & Preferences',
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17),
+                const Expanded(
+                  child: Text(
+                    'Settings & Preferences',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 16,
+                    ),
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 IconButton(
                   icon: const Icon(Icons.close_rounded, color: Colors.white54),
                   onPressed: () => Navigator.pop(context),
@@ -214,7 +229,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF00E5FF).withOpacity(0.15),
+                          color: const Color(0xFF00E5FF).withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(Icons.cleaning_services_rounded, color: Color(0xFF00E5FF), size: 18),
@@ -386,7 +401,7 @@ class _SettingsSheetState extends State<SettingsSheet> {
         leading: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: iconColor.withOpacity(0.15),
+            color: iconColor.withValues(alpha: 0.15),
             shape: BoxShape.circle,
           ),
           child: Icon(icon, color: iconColor, size: 18),
@@ -416,11 +431,11 @@ class _SettingsSheetState extends State<SettingsSheet> {
       child: SwitchListTile(
         value: value,
         onChanged: onChanged,
-        activeColor: const Color(0xFFF59E0B),
+        activeThumbColor: const Color(0xFFF59E0B),
         secondary: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: iconColor.withOpacity(0.15),
+            color: iconColor.withValues(alpha: 0.15),
             shape: BoxShape.circle,
           ),
           child: Icon(icon, color: iconColor, size: 18),

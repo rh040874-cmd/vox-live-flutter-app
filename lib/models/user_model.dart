@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../data/iso_countries.dart';
 
 class SpecialBadge {
@@ -26,7 +26,7 @@ class SpecialBadge {
       'name': name,
       'icon': icon,
       'description': description,
-      'color': color.value,
+      'color': color.toARGB32(),
       'grantedBy': grantedBy,
       'grantedAt': grantedAt,
     };

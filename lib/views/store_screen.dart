@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../models/store_item_model.dart';
 import '../models/wallet_model.dart';
@@ -176,7 +176,7 @@ class _StoreScreenState extends State<StoreScreen>
                       color: const Color(0xFF1E1742),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: const Color(0xFFF59E0B).withOpacity(0.45),
+                        color: const Color(0xFFF59E0B).withValues(alpha: 0.45),
                       ),
                     ),
                     child: Row(
@@ -326,7 +326,7 @@ class _StoreItemCard extends StatelessWidget {
         border: Border.all(
           color: isEquipped
               ? const Color(0xFF00E5FF)
-              : primary.withOpacity(0.35),
+              : primary.withValues(alpha: 0.35),
           width: isEquipped ? 1.8 : 1.0,
         ),
       ),
@@ -339,7 +339,7 @@ class _StoreItemCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
-                  color: primary.withOpacity(0.2),
+                  color: primary.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -384,8 +384,8 @@ class _StoreItemCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
-                            primary.withOpacity(0.35),
-                            secondary.withOpacity(0.25),
+                            primary.withValues(alpha: 0.35),
+                            secondary.withValues(alpha: 0.25),
                           ],
                         ),
                         borderRadius: BorderRadius.circular(14),
@@ -408,7 +408,7 @@ class _StoreItemCard extends StatelessWidget {
                         gradient: LinearGradient(colors: [primary, secondary]),
                         boxShadow: [
                           BoxShadow(
-                            color: primary.withOpacity(0.45),
+                            color: primary.withValues(alpha: 0.45),
                             blurRadius: 12,
                           ),
                         ],

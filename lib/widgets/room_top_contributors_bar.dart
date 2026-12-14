@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/room_leaderboard_model.dart';
 import '../services/room_service.dart';
 import 'couple_badge_widget.dart';
@@ -67,15 +67,22 @@ class RoomTopContributorsBar extends StatelessWidget {
             const SizedBox(height: 12),
             const Row(
               children: [
-                Icon(Icons.emoji_events_rounded,
-                    color: Color(0xFFFFD700), size: 20),
+                Icon(
+                  Icons.emoji_events_rounded,
+                  color: Color(0xFFFFD700),
+                  size: 20,
+                ),
                 SizedBox(width: 8),
-                Text(
-                  'Room Top 10 Contributors',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    'Room Top 10 Contributors',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
@@ -109,7 +116,7 @@ class RoomTopContributorsBar extends StatelessWidget {
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: rank <= 3
-                              ? badgeColor.withOpacity(0.55)
+                              ? badgeColor.withValues(alpha: 0.55)
                               : Colors.white10,
                         ),
                       ),
@@ -186,6 +193,8 @@ class RoomTopContributorsBar extends StatelessWidget {
                               const SizedBox(width: 3),
                               Text(
                                 '${item.totalGiftsSent}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   color: rank <= 3
                                       ? badgeColor
@@ -224,7 +233,7 @@ class RoomTopContributorsBar extends StatelessWidget {
             margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.28),
+              color: Colors.black.withValues(alpha: 0.28),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: Colors.white12),
             ),
@@ -233,15 +242,19 @@ class RoomTopContributorsBar extends StatelessWidget {
                 const Icon(Icons.emoji_events_rounded,
                     color: Color(0xFFFFD700), size: 14),
                 const SizedBox(width: 5),
-                const Text(
-                  'Top Contributors',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
+                const Expanded(
+                  child: Text(
+                    'Top Contributors',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 6),
                 if (topThree.isEmpty)
                   const Text(
                     'Be #1 🥇',

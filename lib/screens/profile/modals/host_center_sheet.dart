@@ -1,14 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../../../providers/app_state.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HostCenterSheet extends StatelessWidget {
   const HostCenterSheet({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final appState = context.watch<AppState>();
-
     return Container(
       height: MediaQuery.of(context).size.height * 0.85,
       decoration: const BoxDecoration(
@@ -34,8 +30,19 @@ class HostCenterSheet extends StatelessWidget {
               children: [
                 const Icon(Icons.mic_rounded, color: Color(0xFF00E5FF), size: 22),
                 const SizedBox(width: 10),
-                const Text('Host Center & Broadcast Stats', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-                const Spacer(),
+                const Expanded(
+                  child: Text(
+                    'Host Center & Broadcast Stats',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
                 IconButton(
                   icon: const Icon(Icons.close_rounded, color: Colors.white54),
                   onPressed: () => Navigator.pop(context),
@@ -58,7 +65,7 @@ class HostCenterSheet extends StatelessWidget {
                     gradient: const LinearGradient(
                       colors: [Color(0xFF104A44), Color(0xFF0D2E2B), Color(0xFF071B19)],
                     ),
-                    border: Border.all(color: const Color(0xFF10B981).withOpacity(0.5)),
+                    border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.5)),
                   ),
                   child: Column(
                     children: [
@@ -70,13 +77,28 @@ class HostCenterSheet extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 6),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        runAlignment: WrapAlignment.start,
+                        spacing: 8,
+                        runSpacing: 2,
                         children: const [
-                          Text('\$485.50', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 26)),
-                          SizedBox(width: 8),
-                          Text('USD Earned (94,200 Beans)', style: TextStyle(color: Color(0xFF10B981), fontWeight: FontWeight.bold, fontSize: 11)),
+                          Text(
+                            '\$485.50',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 26,
+                            ),
+                          ),
+                          Text(
+                            'USD Earned (94,200 Beans)',
+                            style: TextStyle(
+                              color: Color(0xFF10B981),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 11,
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 14),
@@ -138,7 +160,18 @@ class HostCenterSheet extends StatelessWidget {
                         children: const [
                           Icon(Icons.military_tech_rounded, color: Color(0xFFF59E0B), size: 18),
                           SizedBox(width: 8),
-                          Text('Host Star Level: Silver Broadcaster', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                          const Expanded(
+                            child: Text(
+                              'Host Star Level: Silver Broadcaster',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 6),
@@ -178,7 +211,17 @@ class HostCenterSheet extends StatelessWidget {
             children: [
               Icon(icon, color: color, size: 16),
               const SizedBox(width: 6),
-              Text(title, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10)),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFF94A3B8),
+                    fontSize: 10,
+                  ),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 6),

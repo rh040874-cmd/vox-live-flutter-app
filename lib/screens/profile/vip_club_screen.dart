@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../models/user_model.dart';
 import '../../providers/app_state.dart';
@@ -441,7 +441,7 @@ class _VipClubScreenState extends State<VipClubScreen> {
                 ),
               ),
 
-              Divider(color: Colors.white.withOpacity(0.10), height: 1),
+              Divider(color: Colors.white.withValues(alpha: 0.10), height: 1),
 
               // Seven Distinct VIP Tier Badges (Horizontal Selector)
               Container(
@@ -473,8 +473,8 @@ class _VipClubScreenState extends State<VipClubScreen> {
                           gradient: isSel
                               ? LinearGradient(
                                   colors: [
-                                    chipColor.withOpacity(0.32),
-                                    chipSecondary.withOpacity(0.65),
+                                    chipColor.withValues(alpha: 0.32),
+                                    chipSecondary.withValues(alpha: 0.65),
                                   ],
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
@@ -489,7 +489,7 @@ class _VipClubScreenState extends State<VipClubScreen> {
                           boxShadow: isSel
                               ? [
                                   BoxShadow(
-                                    color: chipColor.withOpacity(0.30),
+                                    color: chipColor.withValues(alpha: 0.30),
                                     blurRadius: 12,
                                     offset: const Offset(0, 3),
                                   ),
@@ -504,9 +504,9 @@ class _VipClubScreenState extends State<VipClubScreen> {
                               height: 26,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: chipColor.withOpacity(isSel ? 0.28 : 0.14),
+                                color: chipColor.withValues(alpha: isSel ? 0.28 : 0.14),
                                 border: Border.all(
-                                  color: chipColor.withOpacity(isSel ? 0.9 : 0.45),
+                                  color: chipColor.withValues(alpha: isSel ? 0.9 : 0.45),
                                 ),
                               ),
                               child: Center(
@@ -579,20 +579,20 @@ class _VipClubScreenState extends State<VipClubScreen> {
                         borderRadius: BorderRadius.circular(24),
                         gradient: LinearGradient(
                           colors: [
-                            tierColor.withOpacity(0.42),
+                            tierColor.withValues(alpha: 0.42),
                             const Color(0xFF23154E),
-                            tierSecondary.withOpacity(0.85),
+                            tierSecondary.withValues(alpha: 0.85),
                           ],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
                         border: Border.all(
-                          color: tierColor.withOpacity(0.75),
+                          color: tierColor.withValues(alpha: 0.75),
                           width: 1.4,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: tierColor.withOpacity(0.24),
+                            color: tierColor.withValues(alpha: 0.24),
                             blurRadius: 20,
                             offset: const Offset(0, 8),
                           ),
@@ -606,7 +606,7 @@ class _VipClubScreenState extends State<VipClubScreen> {
                             child: Icon(
                               activeTier['emblemIcon'] as IconData,
                               size: 118,
-                              color: tierColor.withOpacity(0.10),
+                              color: tierColor.withValues(alpha: 0.10),
                             ),
                           ),
                           Padding(
@@ -621,10 +621,10 @@ class _VipClubScreenState extends State<VipClubScreen> {
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 10, vertical: 4),
                                       decoration: BoxDecoration(
-                                        color: Colors.black.withOpacity(0.30),
+                                        color: Colors.black.withValues(alpha: 0.30),
                                         borderRadius: BorderRadius.circular(12),
                                         border: Border.all(
-                                            color: tierColor.withOpacity(0.65)),
+                                            color: tierColor.withValues(alpha: 0.65)),
                                       ),
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
@@ -651,18 +651,18 @@ class _VipClubScreenState extends State<VipClubScreen> {
                                           horizontal: 10, vertical: 4),
                                       decoration: BoxDecoration(
                                         color: isSelectedTierUnlocked
-                                            ? tierColor.withOpacity(0.22)
+                                            ? tierColor.withValues(alpha: 0.22)
                                             : isAvailableUpgrade
                                                 ? const Color(0xFF00E5FF)
-                                                    .withOpacity(0.16)
-                                                : Colors.white.withOpacity(0.08),
+                                                    .withValues(alpha: 0.16)
+                                                : Colors.white.withValues(alpha: 0.08),
                                         borderRadius: BorderRadius.circular(12),
                                         border: Border.all(
                                           color: isSelectedTierUnlocked
-                                              ? tierColor.withOpacity(0.8)
+                                              ? tierColor.withValues(alpha: 0.8)
                                               : isAvailableUpgrade
                                                   ? const Color(0xFF00E5FF)
-                                                      .withOpacity(0.6)
+                                                      .withValues(alpha: 0.6)
                                                   : Colors.white24,
                                         ),
                                       ),
@@ -690,16 +690,16 @@ class _VipClubScreenState extends State<VipClubScreen> {
                                     shape: BoxShape.circle,
                                     gradient: RadialGradient(
                                       colors: [
-                                        tierColor.withOpacity(0.36),
+                                        tierColor.withValues(alpha: 0.36),
                                         const Color(0xFF140F2D)
-                                            .withOpacity(0.85),
+                                            .withValues(alpha: 0.85),
                                       ],
                                     ),
                                     border:
                                         Border.all(color: tierColor, width: 2),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: tierColor.withOpacity(0.38),
+                                        color: tierColor.withValues(alpha: 0.38),
                                         blurRadius: 18,
                                       ),
                                     ],
@@ -728,10 +728,10 @@ class _VipClubScreenState extends State<VipClubScreen> {
                                       horizontal: 12, vertical: 6),
                                   decoration: BoxDecoration(
                                     color: const Color(0xFF140F2D)
-                                        .withOpacity(0.68),
+                                        .withValues(alpha: 0.68),
                                     borderRadius: BorderRadius.circular(14),
                                     border: Border.all(
-                                        color: tierColor.withOpacity(0.35)),
+                                        color: tierColor.withValues(alpha: 0.35)),
                                   ),
                                   child: Column(
                                     children: [
@@ -793,26 +793,38 @@ class _VipClubScreenState extends State<VipClubScreen> {
                         children: [
                           Row(
                             children: [
-                              Icon(Icons.trending_up_rounded,
-                                  color: tierColor, size: 17),
+                              Icon(
+                                Icons.trending_up_rounded,
+                                color: tierColor,
+                                size: 17,
+                              ),
                               const SizedBox(width: 6),
-                              const Text(
-                                'VIP Tier Progression',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 12,
+                              const Expanded(
+                                child: Text(
+                                  'VIP Tier Progression',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 12,
+                                  ),
                                 ),
                               ),
-                              const Spacer(),
-                              Text(
-                                currentVipLevel > 0
-                                    ? 'Your Tier: VIP $currentVipLevel / 7'
-                                    : 'Viewing: ${activeTier['level']} / VIP 7',
-                                style: TextStyle(
-                                  color: tierColor,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 11,
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  currentVipLevel > 0
+                                      ? 'Your Tier: VIP $currentVipLevel / 7'
+                                      : 'Viewing: ${activeTier['level']} / VIP 7',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.end,
+                                  style: TextStyle(
+                                    color: tierColor,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 11,
+                                  ),
                                 ),
                               ),
                             ],
@@ -856,7 +868,7 @@ class _VipClubScreenState extends State<VipClubScreen> {
                                         color: isSelected
                                             ? nodeColor
                                             : (isCurrent
-                                                ? nodeColor.withOpacity(0.28)
+                                                ? nodeColor.withValues(alpha: 0.28)
                                                 : const Color(0xFF140F2D)),
                                         border: Border.all(
                                           color: isSelected || isCurrent
@@ -925,10 +937,10 @@ class _VipClubScreenState extends State<VipClubScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: tierColor.withOpacity(0.16),
+                            color: tierColor.withValues(alpha: 0.16),
                             borderRadius: BorderRadius.circular(10),
                             border:
-                                Border.all(color: tierColor.withOpacity(0.4)),
+                                Border.all(color: tierColor.withValues(alpha: 0.4)),
                           ),
                           child: Text(
                             '${perks.length} Privileges',
@@ -978,13 +990,13 @@ class _VipClubScreenState extends State<VipClubScreen> {
                                 borderRadius: BorderRadius.circular(18),
                                 border: Border.all(
                                   color: isSelectedTierUnlocked
-                                      ? tierColor.withOpacity(0.55)
-                                      : tierColor.withOpacity(0.24),
+                                      ? tierColor.withValues(alpha: 0.55)
+                                      : tierColor.withValues(alpha: 0.24),
                                   width: isSelectedTierUnlocked ? 1.3 : 1.0,
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: tierColor.withOpacity(0.08),
+                                    color: tierColor.withValues(alpha: 0.08),
                                     blurRadius: 10,
                                     offset: const Offset(0, 4),
                                   ),
@@ -1003,12 +1015,12 @@ class _VipClubScreenState extends State<VipClubScreen> {
                                         width: 40,
                                         height: 40,
                                         decoration: BoxDecoration(
-                                          color: tierColor.withOpacity(0.18),
+                                          color: tierColor.withValues(alpha: 0.18),
                                           borderRadius:
                                               BorderRadius.circular(12),
                                           border: Border.all(
                                               color:
-                                                  tierColor.withOpacity(0.45)),
+                                                  tierColor.withValues(alpha: 0.45)),
                                         ),
                                         child: Icon(
                                           _resolvePerkIcon(perk),
@@ -1055,7 +1067,7 @@ class _VipClubScreenState extends State<VipClubScreen> {
                         margin: const EdgeInsets.only(bottom: 12),
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.red.withOpacity(0.14),
+                          color: Colors.red.withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: Colors.redAccent),
                         ),
@@ -1088,7 +1100,7 @@ class _VipClubScreenState extends State<VipClubScreen> {
                       decoration: BoxDecoration(
                         color: const Color(0xFF1A133B),
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: tierColor.withOpacity(0.32)),
+                        border: Border.all(color: tierColor.withValues(alpha: 0.32)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

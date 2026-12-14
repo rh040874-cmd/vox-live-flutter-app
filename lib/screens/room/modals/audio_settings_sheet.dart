@@ -1,6 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../../../providers/app_state.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AudioSettingsSheet extends StatefulWidget {
   const AudioSettingsSheet({super.key});
@@ -17,8 +15,6 @@ class _AudioSettingsSheetState extends State<AudioSettingsSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final appState = Provider.of<AppState>(context);
-
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       decoration: const BoxDecoration(
@@ -50,7 +46,7 @@ class _AudioSettingsSheetState extends State<AudioSettingsSheet> {
             title: const Text('AI Noise Suppression', style: TextStyle(color: Colors.white, fontSize: 15)),
             subtitle: const Text('Filters out keyboard clicks, wind and background noise', style: TextStyle(color: Colors.white54, fontSize: 12)),
             value: _noiseSuppression,
-            activeColor: const Color(0xFF00E5FF),
+            activeThumbColor: const Color(0xFF00E5FF),
             contentPadding: EdgeInsets.zero,
             onChanged: (val) => setState(() => _noiseSuppression = val),
           ),
@@ -59,7 +55,7 @@ class _AudioSettingsSheetState extends State<AudioSettingsSheet> {
             title: const Text('Echo Cancellation', style: TextStyle(color: Colors.white, fontSize: 15)),
             subtitle: const Text('Prevents speaker feedback loop when on loudspeaker', style: TextStyle(color: Colors.white54, fontSize: 12)),
             value: _echoCancellation,
-            activeColor: const Color(0xFF00E5FF),
+            activeThumbColor: const Color(0xFF00E5FF),
             contentPadding: EdgeInsets.zero,
             onChanged: (val) => setState(() => _echoCancellation = val),
           ),
@@ -68,7 +64,7 @@ class _AudioSettingsSheetState extends State<AudioSettingsSheet> {
             title: const Text('Stereo Sound Output', style: TextStyle(color: Colors.white, fontSize: 15)),
             subtitle: const Text('Spatial 3D audio for music rooms and singing', style: TextStyle(color: Colors.white54, fontSize: 12)),
             value: _stereoMode,
-            activeColor: const Color(0xFF00E5FF),
+            activeThumbColor: const Color(0xFF00E5FF),
             contentPadding: EdgeInsets.zero,
             onChanged: (val) => setState(() => _stereoMode = val),
           ),

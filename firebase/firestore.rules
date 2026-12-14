@@ -478,9 +478,9 @@ service cloud.firestore {
         allow read: if isAuthenticated()
                     && request.auth.uid in get(/databases/$(database)/documents/direct_chats/$(chatId)).data.participants;
         allow create: if isAuthenticated()
-                      && request.auth.uid in get(/databases/$(database)/documents/direct_chats/$(chatId)).data.participants
+                      && request.auth.uid in getAfter(/databases/$(database)/documents/direct_chats/$(chatId)).data.participants
                       && request.resource.data.senderId == request.auth.uid
-                      && request.resource.data.recipientId in get(/databases/$(database)/documents/direct_chats/$(chatId)).data.participants
+                      && request.resource.data.recipientId in getAfter(/databases/$(database)/documents/direct_chats/$(chatId)).data.participants
                       && request.resource.data.recipientId != request.auth.uid
                       && request.resource.data.text is string
                       && request.resource.data.text.size() > 0
@@ -694,34 +694,10 @@ service cloud.firestore {
       allow delete: if isSuperAdmin() || isPlatformAdmin();
     }
     match /wallets/{userId} {
+      // Legacy wallet documents are read-only. Every balance mutation and wallet
+      // initialization is performed by the authenticated Worker, never by clients.
       allow read: if isUser(userId) || isPlatformAdmin() || isSuperAdmin();
-      allow create: if isAuthenticated()
-                    && isValidId(userId)
-                    && request.resource.data.userId == userId
-                    && request.resource.data.coinBalance is int
-                    && request.resource.data.coinBalance == 0
-                    && request.resource.data.diamondBalance is int
-                    && (
-                      (isUser(userId) && request.resource.data.diamondBalance == 0) ||
-                      (request.auth.uid != userId && request.resource.data.diamondBalance >= 0)
-                    );
-      allow update: if isAuthenticated() && isValidId(userId) && (
-        (
-          isUser(userId)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coinBalance', 'updatedAt'])
-          && request.resource.data.coinBalance is int
-          && request.resource.data.coinBalance >= 0
-          && request.resource.data.coinBalance < resource.data.coinBalance
-        )
-        ||
-        (
-          request.auth.uid != userId
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['diamondBalance', 'updatedAt'])
-          && request.resource.data.diamondBalance is int
-          && request.resource.data.diamondBalance > resource.data.diamondBalance
-        )
-      );
-      allow delete: if false;
+      allow create, update, delete: if false;
     }
     match /transactions/{txId} {
       allow read: if isAuthenticated() && (
@@ -729,48 +705,18 @@ service cloud.firestore {
         resource.data.receiverId == request.auth.uid ||
         isStaff()
       );
-      allow create: if isAuthenticated()
-                    && isValidId(txId)
-                    && request.resource.data.senderId == request.auth.uid
-                    && request.resource.data.coinAmount is int
-                    && request.resource.data.coinAmount > 0
-                    && request.resource.data.diamondAmount is int
-                    && request.resource.data.diamondAmount >= 0
-                    && request.resource.data.roomId is string
-                    && request.resource.data.roomId.size() > 0
-                    && request.resource.data.roomId.size() <= 128
-                    && request.resource.data.giftId is string
-                    && request.resource.data.giftId.size() > 0
-                    && request.resource.data.giftId.size() <= 128
-                    && !request.resource.data.giftId.matches('^(wheel_spin|lucky_wheel|svip_.*)$')
-                    && (!('type' in request.resource.data) || (
-                      request.resource.data.type is string
-                      && request.resource.data.type != 'wheel_spin'
-                      && !request.resource.data.type.matches('^svip_.*')
-                    ));
-      allow update, delete: if false;
+      // Financial transaction records are server-authored by the Worker.
+      allow create, update, delete: if false;
     }
     match /couples/{coupleId} {
-      allow read: if isAuthenticated();
-      allow create: if isAuthenticated()
-                    && (request.auth.uid == request.resource.data.user1Id || request.auth.uid == request.resource.data.user2Id)
-                    && request.resource.data.user1Id != request.resource.data.user2Id
-                    && request.resource.data.intimacyPoints is int
-                    && request.resource.data.intimacyPoints >= 0
-                    && request.resource.data.badgeLevel is int
-                    && request.resource.data.badgeLevel >= 1
-                    && request.resource.data.badgeLevel <= 6
-                    && request.resource.data.status in ['active', 'pending'];
-      allow update: if isAuthenticated()
-                    && (request.auth.uid == resource.data.user1Id || request.auth.uid == resource.data.user2Id)
-                    && request.resource.data.user1Id == resource.data.user1Id
-                    && request.resource.data.user2Id == resource.data.user2Id
-                    && request.resource.data.intimacyPoints is int
-                    && request.resource.data.intimacyPoints >= resource.data.intimacyPoints
-                    && request.resource.data.badgeLevel is int
-                    && request.resource.data.badgeLevel >= 1
-                    && request.resource.data.badgeLevel <= 6;
-      allow delete: if false;
+      // Couple status, consent, intimacy points, and badge level are trusted state.
+      // Members can read their own pair; creation and progression must be server-authored.
+      allow read: if isAuthenticated() && (
+        request.auth.uid == resource.data.user1Id ||
+        request.auth.uid == resource.data.user2Id ||
+        isStaff()
+      );
+      allow create, update, delete: if false;
     }
     match /room_spins/{spinId} {
       allow get: if isAuthenticated() && isValidId(spinId);
@@ -782,36 +728,12 @@ service cloud.firestore {
       allow list: if isAuthenticated() && resource.data.itemType in ['frame', 'bubble', 'entry_effect'];
       allow write: if isSuperAdmin() || isPlatformAdmin();
     }
-    function isValidUserInventory(data, userId) {
-      return data.keys().hasAll(['userId', 'ownedItems', 'activeFrameId', 'activeBubbleId', 'expiryMap', 'updatedAt'])
-          && data.keys().hasOnly(['userId', 'ownedItems', 'activeFrameId', 'activeBubbleId', 'activeEntryEffectId', 'expiryMap', 'updatedAt'])
-          && data.userId is string && data.userId == userId
-          && data.ownedItems is list && data.ownedItems.size() <= 100
-          && (data.ownedItems.size() == 0 || data.ownedItems[0] is string)
-          && data.activeFrameId is string && data.activeFrameId.size() > 0 && data.activeFrameId.size() <= 80
-          && data.activeBubbleId is string && data.activeBubbleId.size() > 0 && data.activeBubbleId.size() <= 80
-          && (!('activeEntryEffectId' in data) || (data.activeEntryEffectId is string && data.activeEntryEffectId.size() <= 80))
-          && data.expiryMap is map
-          && data.updatedAt == request.time
-          && (data.activeFrameId == 'default_frame' || data.activeFrameId in data.ownedItems)
-          && (data.activeBubbleId == 'default_bubble' || data.activeBubbleId in data.ownedItems)
-          && (!('activeEntryEffectId' in data) || data.activeEntryEffectId == '' || data.activeEntryEffectId in data.ownedItems);
-    }
     match /userInventory/{userId} {
+      // Legacy inventory is read-only. Purchases and equipment changes use Worker APIs
+      // and the current users/{uid}/inventory records; never accept client grants here.
       allow get: if isAuthenticated() && isValidId(userId);
       allow list: if isAuthenticated() && resource.data.userId is string;
-      allow create: if isUser(userId)
-                    && isValidId(userId)
-                    && isValidUserInventory(request.resource.data, userId);
-      allow update: if isUser(userId)
-                    && isValidId(userId)
-                    && isValidUserInventory(request.resource.data, userId)
-                    && request.resource.data.userId == resource.data.userId
-                    && request.resource.data.ownedItems.hasAll(resource.data.ownedItems)
-                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-                      'userId', 'ownedItems', 'activeFrameId', 'activeBubbleId', 'activeEntryEffectId', 'expiryMap', 'updatedAt'
-                    ]);
-      allow delete: if false;
+      allow create, update, delete: if false;
     }
   }
 }

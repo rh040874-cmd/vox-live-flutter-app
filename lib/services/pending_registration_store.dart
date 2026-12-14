@@ -14,9 +14,8 @@ class PendingRegistrationStorageException implements Exception {
 }
 
 /// Abstract encrypted key-value storage backend so production uses
-/// [FlutterSecureStorage] (Android Keystore/EncryptedSharedPreferences & WebCrypto)
-/// while Dart unit tests can exercise full persistence & failure paths without
-/// native platform channels.
+/// [FlutterSecureStorage] platform-backed encryption while Dart unit tests can
+/// exercise full persistence & failure paths without native platform channels.
 abstract class SecureKeyValueStorage {
   Future<String?> read({required String key});
   Future<void> write({required String key, required String value});
@@ -29,7 +28,7 @@ class FlutterSecureKeyValueStorage implements SecureKeyValueStorage {
   FlutterSecureKeyValueStorage({FlutterSecureStorage? storage})
       : _storage = storage ??
             const FlutterSecureStorage(
-              aOptions: AndroidOptions(encryptedSharedPreferences: true),
+              aOptions: AndroidOptions(migrateOnAlgorithmChange: true),
               webOptions: WebOptions(
                 dbName: 'vox_live_secure_reg',
                 publicKey: 'vox_live_reg_v1',

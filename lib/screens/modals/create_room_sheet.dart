@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../data/iso_countries.dart';
 import '../../providers/app_state.dart';
@@ -35,11 +35,11 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
   String? _selectedRoomImageUrl;
   String? _roomImageOwnerUid;
 
+  // PIN locking is a separate action after room creation; never create a locked room without a PIN.
   static const List<String> _roomModes = [
     'Public',
     'Private',
     'VIP Only',
-    'Locked',
   ];
 
   final List<String> _categories = const [
@@ -131,15 +131,23 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
               children: [
                 const Icon(Icons.mic_external_on_rounded, color: Color(0xFF00E5FF)),
                 const SizedBox(width: 8),
-                const Text(
-                  'Start Live Audio Stage',
-                  style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                const Expanded(
+                  child: Text(
+                    'Start Live Audio Stage',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withOpacity(0.2),
+                    color: const Color(0xFF10B981).withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: const Color(0xFF10B981)),
                   ),
@@ -331,7 +339,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: isSel ? const Color(0xFF00E5FF).withOpacity(0.22) : const Color(0xFF1E1742),
+                      color: isSel ? const Color(0xFF00E5FF).withValues(alpha: 0.22) : const Color(0xFF1E1742),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: isSel ? const Color(0xFF00E5FF) : Colors.white12),
                     ),
@@ -394,7 +402,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: _selectedCountry != null
-                        ? const Color(0xFF00E5FF).withOpacity(0.5)
+                        ? const Color(0xFF00E5FF).withValues(alpha: 0.5)
                         : Colors.white12,
                   ),
                 ),
@@ -430,7 +438,7 @@ class _CreateRoomSheetState extends State<CreateRoomSheet> {
                   backgroundColor: const Color(0xFF8A2BE2),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   elevation: 8,
-                  shadowColor: const Color(0xFF8A2BE2).withOpacity(0.5),
+                  shadowColor: const Color(0xFF8A2BE2).withValues(alpha: 0.5),
                 ),
                 onPressed: (_isCreating || _isUploadingRoomImage) ? null : () async {
                   setState(() => _isCreating = true);

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../vip_club_screen.dart';
 
 /// Backward-compatible full-screen VIP Club entry wrapper.

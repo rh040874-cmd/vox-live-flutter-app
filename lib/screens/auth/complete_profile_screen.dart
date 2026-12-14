@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../data/iso_countries.dart';
 import '../../providers/app_state.dart';
@@ -84,9 +84,9 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(22),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF161033).withOpacity(0.94),
+                    color: const Color(0xFF161033).withValues(alpha: 0.94),
                     borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: Colors.white.withOpacity(0.12)),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
                   ),
                   child: Form(
                     key: _formKey,
@@ -114,9 +114,9 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                             padding: const EdgeInsets.all(12),
                             margin: const EdgeInsets.only(bottom: 14),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF43F5E).withOpacity(0.15),
+                              color: const Color(0xFFF43F5E).withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: const Color(0xFFF43F5E).withOpacity(0.4)),
+                              border: Border.all(color: const Color(0xFFF43F5E).withValues(alpha: 0.4)),
                             ),
                             child: Text(
                               _errorMessage!,

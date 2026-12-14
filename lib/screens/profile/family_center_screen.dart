@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/app_state.dart';
@@ -37,13 +37,13 @@ class FamilyCenterScreen extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                border: Border.all(color: const Color(0xFF8A2BE2).withOpacity(0.45)),
+                border: Border.all(color: const Color(0xFF8A2BE2).withValues(alpha: 0.45)),
               ),
               child: Row(
                 children: [
                   CircleAvatar(
                     radius: 28,
-                    backgroundColor: const Color(0xFF8A2BE2).withOpacity(0.25),
+                    backgroundColor: const Color(0xFF8A2BE2).withValues(alpha: 0.25),
                     backgroundImage: user.avatar.trim().isNotEmpty
                         ? NetworkImage(user.avatar)
                         : null,
@@ -58,11 +58,19 @@ class FamilyCenterScreen extends StatelessWidget {
                       children: [
                         const Text(
                           'Your VOX Family Space',
-                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 15,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           'Welcome, ${user.name}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: Colors.white70, fontSize: 11),
                         ),
                       ],

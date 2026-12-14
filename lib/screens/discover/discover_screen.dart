@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
 import '../../models/room_model.dart';
@@ -204,7 +204,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: (act['accent'] as Color).withOpacity(0.2),
+                    color: (act['accent'] as Color).withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: act['accent'] as Color),
                   ),
@@ -235,7 +235,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               decoration: BoxDecoration(
                 color: const Color(0xFF1E1742),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: (act['accent'] as Color).withOpacity(0.3)),
+                border: Border.all(color: (act['accent'] as Color).withValues(alpha: 0.3)),
               ),
               child: Column(
                 children: [
@@ -245,7 +245,19 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       const SizedBox(width: 6),
                       const Text('Countdown:', style: TextStyle(color: Colors.white54, fontSize: 11)),
                       const Spacer(),
-                      Text(act['endsIn'] as String, style: const TextStyle(color: Color(0xFF00E5FF), fontWeight: FontWeight.bold, fontSize: 11)),
+                      Flexible(
+                        child: Text(
+                          act['endsIn'] as String,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
+                          style: const TextStyle(
+                            color: Color(0xFF00E5FF),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                   const Divider(color: Colors.white10, height: 16),
@@ -255,7 +267,19 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       const SizedBox(width: 6),
                       const Text('Grand Prize:', style: TextStyle(color: Colors.white54, fontSize: 11)),
                       const Spacer(),
-                      Text(act['reward'] as String, style: TextStyle(color: act['accent'] as Color, fontWeight: FontWeight.bold, fontSize: 11)),
+                      Flexible(
+                        child: Text(
+                          act['reward'] as String,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
+                          style: TextStyle(
+                            color: act['accent'] as Color,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -339,7 +363,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF8A2BE2).withOpacity(0.32),
+                          color: const Color(0xFF8A2BE2).withValues(alpha: 0.32),
                           blurRadius: 16,
                           offset: const Offset(0, 6),
                         ),
@@ -484,7 +508,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
-                      border: Border.all(color: (act['accent'] as Color).withOpacity(0.4)),
+                      border: Border.all(color: (act['accent'] as Color).withValues(alpha: 0.4)),
                     ),
                     child: Row(
                       children: [
@@ -497,7 +521,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                     decoration: BoxDecoration(
-                                      color: (act['accent'] as Color).withOpacity(0.2),
+                                      color: (act['accent'] as Color).withValues(alpha: 0.2),
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(

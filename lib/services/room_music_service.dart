@@ -226,22 +226,27 @@ class RoomMusicService {
       throw StateError('The signed-in account does not match this upload.');
     }
 
-    final result = await FilePicker.platform.pickFiles(
+    final file = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: allowedExtensions,
-      withData: true,
-      allowMultiple: false,
     );
-    if (result == null || result.files.isEmpty) return null;
+    if (file == null) return null;
 
-    final file = result.files.single;
-    if (file.size <= 0) throw StateError('The selected audio file is empty.');
-    if (file.size > maxTrackBytes) {
+    // Reject oversized files before loading the selected file into memory.
+    final reportedSize = file.lengthSync();
+    if (reportedSize != null && reportedSize > maxTrackBytes) {
       throw StateError('Please choose an audio file smaller than 25 MB.');
     }
-    final bytes = file.bytes;
-    if (bytes == null || bytes.isEmpty) {
+    final bytes = await file.readAsBytes();
+    if (bytes.isEmpty) {
       throw StateError('The selected audio file could not be read.');
+    }
+    final fileSize = reportedSize ?? bytes.lengthInBytes;
+    if (fileSize <= 0) {
+      throw StateError('The selected audio file is empty.');
+    }
+    if (fileSize > maxTrackBytes) {
+      throw StateError('Please choose an audio file smaller than 25 MB.');
     }
 
     final extension = _safeExtension(file.extension);
@@ -268,7 +273,7 @@ class RoomMusicService {
         'roomId': cleanRoomId,
         'title': _titleFromFileName(file.name),
         'storagePath': storagePath,
-        'fileSize': file.size,
+        'fileSize': fileSize,
         'format': extension,
       });
     } catch (error) {

@@ -39,6 +39,20 @@ void main() {
       expect(room.roleForUser('current-host'), 'host');
       expect(room.toMap()['ownerId'], 'creator-uid');
       expect(room.toMap()['seatCount'], 10);
+      expect(room.canManageRoomMusic('creator-uid'), isTrue);
+      expect(room.canManageRoomMusic('current-host'), isFalse);
+      expect(room.canManageRoomMusic(''), isFalse);
+    });
+
+    test('legacy room without an explicit owner UID grants no music management fallback', () {
+      final legacyRoom = RoomModel(
+        id: 'legacy-room',
+        title: 'Legacy room',
+        host: _user(uid: 'current-host'),
+        seats: List.generate(15, (index) => VoiceSeat(seatIndex: index)),
+      );
+      expect(legacyRoom.ownerId, '');
+      expect(legacyRoom.canManageRoomMusic('current-host'), isFalse);
     });
 
     test('RoomModel accepts only persisted supported capacity values', () {
@@ -55,6 +69,22 @@ void main() {
         expect(room.seatCount, count);
         expect(room.seats, hasLength(count));
       }
+    });
+
+    test('legacy room host is not silently promoted to immutable room owner', () {
+      final legacyRoom = RoomModel.fromMap('legacy-room', <String, dynamic>{
+        'hostId': 'current-host',
+        'hostName': 'Current Host',
+        'title': 'Legacy room',
+        'status': 'live',
+        'lifecycleState': 'active',
+      });
+
+      expect(legacyRoom.ownerId, isEmpty);
+      expect(legacyRoom.creatorUid, 'current-host');
+      expect(legacyRoom.roleForUser('current-host'), 'host');
+      expect(legacyRoom.canManageRoomMusic('current-host'), isFalse);
+      expect(legacyRoom.toMap().containsKey('ownerId'), isFalse);
     });
 
     test('legacy room without seatCount keeps its old 15-seat capacity', () {

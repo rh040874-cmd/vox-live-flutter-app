@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 import 'dart:ui' show Color;
 import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -588,6 +587,10 @@ class AppState extends ChangeNotifier {
   // Active Room Live Chat Messages
   List<ChatMessage> _chatMessages = [];
   List<ChatMessage> get chatMessages => _chatMessages;
+  bool _isSendingChatMessage = false;
+  bool get isSendingChatMessage => _isSendingChatMessage;
+  String? _chatSendError;
+  String? get chatSendError => _chatSendError;
 
   // Active Animated Gift Banner Overlay in Room
   GiftEvent? _activeGiftBanner;
@@ -2041,28 +2044,42 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void sendChatMessage(String text) {
-    if (text.trim().isEmpty) return;
-    final clean = text.trim();
-    _chatMessages.add(
-      ChatMessage(
-        id: 'msg_${DateTime.now().millisecondsSinceEpoch}',
-        senderId: _currentUser.id,
-        senderName: _currentUser.name,
-        text: clean,
-        userLevel: _currentUser.level,
-      ),
-    );
+  Future<bool> sendChatMessage(String text) async {
+    final cleanText = text.trim();
+    if (cleanText.isEmpty) return false;
+    if (_isSendingChatMessage) return false;
+
+    final room = _activeRoom;
+    if (room == null) {
+      _chatSendError = 'Join a live room before sending a chat message.';
+      notifyListeners();
+      return false;
+    }
+    if (_currentUser.id.isEmpty || _currentUser.id == 'guest') {
+      _chatSendError = 'Sign in before sending a chat message.';
+      notifyListeners();
+      return false;
+    }
+
+    _isSendingChatMessage = true;
+    _chatSendError = null;
     notifyListeners();
 
-    if (_activeRoom != null) {
-      _chatService.sendMessage(
-        roomId: _activeRoom!.id,
+    try {
+      await _chatService.sendMessage(
+        roomId: room.id,
         sender: _currentUser,
-        text: clean,
-      ).catchError((err) {
-        debugPrint('[AppState] Error sending Firestore chat message: $err');
-      });
+        text: cleanText,
+      );
+      _chatSendError = null;
+      return true;
+    } catch (error) {
+      debugPrint('[AppState] Error sending Firestore chat message: $error');
+      _chatSendError = error.toString().replaceFirst('Exception: ', '');
+      return false;
+    } finally {
+      _isSendingChatMessage = false;
+      notifyListeners();
     }
   }
 

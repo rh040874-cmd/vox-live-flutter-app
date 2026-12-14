@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
 import '../../services/inventory_service.dart';
@@ -120,16 +120,16 @@ class _MyBagScreenState extends State<MyBagScreen> with SingleTickerProviderStat
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.inventory_2_outlined, size: 64, color: Colors.white.withOpacity(0.2)),
+                      Icon(Icons.inventory_2_outlined, size: 64, color: Colors.white.withValues(alpha: 0.2)),
                       const SizedBox(height: 12),
                       Text(
                         'No items in this category',
-                        style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 14),
+                        style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 14),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         'Acquire frames and effects from the Store or VIP Club.',
-                        style: TextStyle(color: Colors.white.withOpacity(0.3), fontSize: 11),
+                        style: TextStyle(color: Colors.white.withValues(alpha: 0.3), fontSize: 11),
                       ),
                     ],
                   ),
@@ -165,7 +165,7 @@ class _MyBagScreenState extends State<MyBagScreen> with SingleTickerProviderStat
                       border: Border.all(
                         color: isEquipped
                             ? const Color(0xFF8A2BE2)
-                            : (isExpired ? Colors.red.withOpacity(0.3) : Colors.white10),
+                            : (isExpired ? Colors.red.withValues(alpha: 0.3) : Colors.white10),
                         width: isEquipped ? 1.5 : 1,
                       ),
                     ),
@@ -238,22 +238,37 @@ class _MyBagScreenState extends State<MyBagScreen> with SingleTickerProviderStat
                                 ],
                               ),
                               const SizedBox(height: 3),
-                              Row(
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 2,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   Text(
                                     'Duration: $durationLabel',
-                                    style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Color(0xFF94A3B8),
+                                      fontSize: 11,
+                                    ),
                                   ),
-                                  const SizedBox(width: 8),
                                   if (isExpired)
                                     const Text(
                                       '• EXPIRED',
-                                      style: TextStyle(color: Colors.redAccent, fontSize: 10, fontWeight: FontWeight.bold),
+                                      style: TextStyle(
+                                        color: Colors.redAccent,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     )
                                   else if (isEquipped)
                                     const Text(
                                       '• EQUIPPED',
-                                      style: TextStyle(color: Color(0xFF10B981), fontSize: 10, fontWeight: FontWeight.bold),
+                                      style: TextStyle(
+                                        color: Color(0xFF10B981),
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                 ],
                               ),

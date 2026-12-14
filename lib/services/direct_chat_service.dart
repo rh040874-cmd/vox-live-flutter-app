@@ -64,6 +64,19 @@ class DirectChatMessage {
   }
 }
 
+/// A real Firebase user that can be selected to start a direct conversation.
+class DirectMessageContact {
+  final String userId;
+  final String name;
+  final String avatar;
+
+  const DirectMessageContact({
+    required this.userId,
+    required this.name,
+    required this.avatar,
+  });
+}
+
 /// Representation of a 1-on-1 direct conversation
 class DirectChatConversation {
   final String chatId;
@@ -129,12 +142,75 @@ class DirectChatService {
     return _firestore
         .collection('direct_chats')
         .where('participants', arrayContains: userId)
-        .orderBy('lastMessageTimestamp', descending: true)
         .snapshots()
-        .map((snap) => snap.docs.map((d) => DirectChatConversation.fromFirestore(d)).toList())
-        .handleError((e) {
-      debugPrint('[DirectChatService] streamUserConversations error: $e');
-      return <DirectChatConversation>[];
+        .map((snap) {
+      final conversations = snap.docs
+          .map((document) => DirectChatConversation.fromFirestore(document))
+          .toList();
+      conversations.sort(
+        (a, b) => b.lastMessageTimestamp.compareTo(a.lastMessageTimestamp),
+      );
+      return conversations;
+    }).handleError((Object error, StackTrace stackTrace) {
+      debugPrint('[DirectChatService] streamUserConversations error: $error');
+      Error.throwWithStackTrace(error, stackTrace);
+    });
+  }
+
+  /// Ensures the two real participants have a conversation document before the
+  /// message stream subscribes. Without this, opening a brand-new chat would
+  /// read a child collection whose parent does not exist yet and fail rules checks.
+  Future<void> ensureConversation({
+    required String senderId,
+    required String senderName,
+    required String senderAvatar,
+    required String recipientId,
+    String? recipientName,
+  }) async {
+    final cleanSenderId = senderId.trim();
+    final cleanRecipientId = recipientId.trim();
+    final cleanSenderName = senderName.trim();
+    if (cleanSenderId.isEmpty ||
+        cleanRecipientId.isEmpty ||
+        cleanSenderName.isEmpty ||
+        cleanSenderId == cleanRecipientId) {
+      throw ArgumentError('A valid sender and recipient are required.');
+    }
+
+    final chatId = getChatId(cleanSenderId, cleanRecipientId);
+    final chatRef = _firestore.collection('direct_chats').doc(chatId);
+    await _firestore.runTransaction((transaction) async {
+      final snapshot = await transaction.get(chatRef);
+      if (snapshot.exists) {
+        final data = snapshot.data() ?? <String, dynamic>{};
+        final participants = (data['participants'] as List<dynamic>? ?? [])
+            .map((value) => value.toString())
+            .toSet();
+        if (!participants.contains(cleanSenderId) ||
+            !participants.contains(cleanRecipientId) ||
+            participants.length != 2) {
+          throw StateError('This conversation does not belong to these two users.');
+        }
+        return;
+      }
+
+      transaction.set(chatRef, <String, dynamic>{
+        'chatId': chatId,
+        'participants': <String>[cleanSenderId, cleanRecipientId],
+        'lastMessage': '',
+        'lastMessageSenderId': '',
+        'lastMessageTimestamp': FieldValue.serverTimestamp(),
+        'participantDetails': <String, dynamic>{
+          cleanSenderId: <String, dynamic>{
+            'name': cleanSenderName,
+            'avatar': senderAvatar,
+          },
+          cleanRecipientId: <String, dynamic>{
+            if (recipientName != null && recipientName.trim().isNotEmpty)
+              'name': recipientName.trim(),
+          },
+        },
+      });
     });
   }
 
@@ -150,13 +226,56 @@ class DirectChatService {
         .limit(60)
         .snapshots()
         .map((snap) => snap.docs.map((d) => DirectChatMessage.fromFirestore(d)).toList())
-        .handleError((e) {
-      debugPrint('[DirectChatService] streamMessages error: $e');
-      return <DirectChatMessage>[];
+        .handleError((Object error, StackTrace stackTrace) {
+      debugPrint('[DirectChatService] streamMessages error: $error');
+      Error.throwWithStackTrace(error, stackTrace);
     });
   }
 
-  /// Sends a direct message with atomic metadata updates and notification dispatch
+  /// Loads real users followed by [currentUserId] from their sanitized public profiles.
+  /// Demo IDs and guessed contact records are never used as message recipients.
+  Future<List<DirectMessageContact>> loadFollowingContacts(String currentUserId) async {
+    final cleanUid = currentUserId.trim();
+    if (cleanUid.isEmpty) return const <DirectMessageContact>[];
+
+    final followingSnapshot = await _firestore
+        .collection('users')
+        .doc(cleanUid)
+        .collection('following')
+        .get();
+
+    final contacts = await Future.wait(
+      followingSnapshot.docs.map((followingDoc) async {
+        final contactUid = followingDoc.id.trim();
+        if (contactUid.isEmpty || contactUid == cleanUid) return null;
+
+        final profileSnapshot = await _firestore
+            .collection('publicProfiles')
+            .doc(contactUid)
+            .get();
+        final data = profileSnapshot.data();
+        if (!profileSnapshot.exists || data == null) return null;
+
+        final name = (data['name'] as String? ?? '').trim();
+        final avatar = (data['avatar'] as String? ?? '').trim();
+        if (name.isEmpty) return null;
+
+        return DirectMessageContact(
+          userId: contactUid,
+          name: name,
+          avatar: avatar,
+        );
+      }),
+    );
+
+    final result = contacts.whereType<DirectMessageContact>().toList()
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    return result;
+  }
+
+  /// Sends a direct message and updates the conversation atomically.
+  /// First-message parent creation and message creation are committed in one batch;
+  /// matching Firestore rules must evaluate the parent with getAfter().
   Future<bool> sendMessage({
     required String senderId,
     required String senderName,
@@ -165,20 +284,33 @@ class DirectChatService {
     required String text,
     String? recipientName,
   }) async {
+    final cleanSenderId = senderId.trim();
+    final cleanRecipientId = recipientId.trim();
+    final cleanSenderName = senderName.trim();
     final cleanText = text.trim();
-    if (cleanText.isEmpty || senderId.isEmpty || recipientId.isEmpty) return false;
 
-    final chatId = getChatId(senderId, recipientId);
+    if (cleanSenderId.isEmpty || cleanRecipientId.isEmpty || cleanSenderName.isEmpty) {
+      throw ArgumentError('A signed-in sender and a real recipient are required.');
+    }
+    if (cleanSenderId == cleanRecipientId) {
+      throw ArgumentError('You cannot send a direct message to yourself.');
+    }
+    if (cleanText.isEmpty) return false;
+    if (cleanText.length > 1000) {
+      throw ArgumentError('Direct messages are limited to 1,000 characters.');
+    }
+
+    final chatId = getChatId(cleanSenderId, cleanRecipientId);
     final chatDocRef = _firestore.collection('direct_chats').doc(chatId);
     final msgDocRef = chatDocRef.collection('messages').doc();
 
     final message = DirectChatMessage(
       id: msgDocRef.id,
       chatId: chatId,
-      senderId: senderId,
-      senderName: senderName,
+      senderId: cleanSenderId,
+      senderName: cleanSenderName,
       senderAvatar: senderAvatar,
-      recipientId: recipientId,
+      recipientId: cleanRecipientId,
       text: cleanText,
       timestamp: DateTime.now(),
     );
@@ -186,27 +318,24 @@ class DirectChatService {
     try {
       final batch = _firestore.batch();
 
-      // Write message document
       batch.set(msgDocRef, message.toMap());
-
-      // Update conversation metadata
       batch.set(
         chatDocRef,
-        {
+        <String, dynamic>{
           'chatId': chatId,
-          'participants': [senderId, recipientId],
+          'participants': <String>[cleanSenderId, cleanRecipientId],
           'lastMessage': cleanText,
-          'lastMessageSenderId': senderId,
+          'lastMessageSenderId': cleanSenderId,
           'lastMessageTimestamp': FieldValue.serverTimestamp(),
-          'participantDetails': {
-            senderId: {
-              'name': senderName,
+          'participantDetails': <String, dynamic>{
+            cleanSenderId: <String, dynamic>{
+              'name': cleanSenderName,
               'avatar': senderAvatar,
             },
-            if (recipientName != null)
-              recipientId: {
-                'name': recipientName,
-              },
+            cleanRecipientId: <String, dynamic>{
+              if (recipientName != null && recipientName.trim().isNotEmpty)
+                'name': recipientName.trim(),
+            },
           },
         },
         SetOptions(merge: true),
@@ -214,30 +343,33 @@ class DirectChatService {
 
       await batch.commit();
 
-      // Send in-app notification to recipient (non-fatal if blocked by rules)
+      // Notifications are best-effort. A notification failure must never undo a sent message.
       try {
         await _notificationService.sendNotification(
-          recipientUserId: recipientId,
-          title: 'New message from $senderName',
+          recipientUserId: cleanRecipientId,
+          title: 'New message from $cleanSenderName',
           body: cleanText.length > 50 ? '${cleanText.substring(0, 47)}...' : cleanText,
           type: 'chat_dm',
-          senderId: senderId,
-          senderName: senderName,
+          senderId: cleanSenderId,
+          senderName: cleanSenderName,
           senderAvatar: senderAvatar,
-          data: {
+          data: <String, dynamic>{
             'chatId': chatId,
-            'senderId': senderId,
-            'senderName': senderName,
+            'senderId': cleanSenderId,
+            'senderName': cleanSenderName,
           },
         );
-      } catch (notifErr) {
-        debugPrint('[DirectChatService] Notification dispatch skipped: $notifErr');
+      } catch (notificationError) {
+        debugPrint('[DirectChatService] Notification dispatch skipped: $notificationError');
       }
 
       return true;
-    } catch (e) {
-      debugPrint('[DirectChatService] Error sending message: $e');
-      return false;
+    } catch (error, stackTrace) {
+      debugPrint('[DirectChatService] Error sending direct message: $error');
+      Error.throwWithStackTrace(
+        Exception('Message could not be sent. Check your connection and chat permissions, then try again.'),
+        stackTrace,
+      );
     }
   }
 

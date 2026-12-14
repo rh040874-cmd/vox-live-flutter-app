@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import '../data/iso_countries.dart';
 import 'user_model.dart';
 
@@ -127,6 +126,11 @@ class RoomModel {
   // Convenient getter for security rule and host verification
   String get hostId => host.id;
   String get creatorUid => ownerId.trim().isNotEmpty ? ownerId : host.id;
+
+  /// Only the immutable room creator may manage the shared room playlist.
+  /// The current host may differ after a host transfer and is not automatically the owner.
+  bool canManageRoomMusic(String uid) =>
+      uid.trim().isNotEmpty && ownerId.trim().isNotEmpty && ownerId.trim() == uid.trim();
   bool get isLive =>
       status == 'live' &&
       lifecycleState != 'closed' &&
@@ -276,7 +280,7 @@ class RoomModel {
   Map<String, dynamic> toMap() {
     return {
       'id': id,
-      'ownerId': creatorUid,
+      if (ownerId.trim().isNotEmpty) 'ownerId': ownerId.trim(),
       'title': title,
       'hostId': host.id,
       'hostName': host.name,
@@ -356,7 +360,8 @@ class RoomModel {
 
     return RoomModel(
       id: docId,
-      ownerId: (data['ownerId'] ?? data['createdByUid'] ?? data['hostId'] ?? '').toString(),
+      // Never infer immutable ownership from a mutable hostId on legacy rooms.
+      ownerId: (data['ownerId'] ?? data['createdByUid'] ?? '').toString(),
       title: (data['title'] as String?) ?? 'Live Audio Lounge',
       host: hostUser,
       category: (data['category'] as String?) ?? 'Music Jam',

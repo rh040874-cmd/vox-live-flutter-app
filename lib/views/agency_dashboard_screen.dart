@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../models/agency_model.dart';
 import '../providers/app_state.dart';
@@ -488,7 +488,7 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    border: Border.all(color: VoxTheme.emeraldGreen.withOpacity(0.45)),
+                    border: Border.all(color: VoxTheme.emeraldGreen.withValues(alpha: 0.45)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -498,7 +498,7 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: VoxTheme.emeraldGreen.withOpacity(0.2),
+                              color: VoxTheme.emeraldGreen.withValues(alpha: 0.2),
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(Icons.corporate_fare_rounded, color: VoxTheme.emeraldGreen, size: 22),
@@ -510,11 +510,23 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
                               children: [
                                 Text(
                                   agency.agencyName,
-                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 16,
+                                  ),
                                 ),
                                 Text(
                                   'ID: ${agency.agencyId} · Commission: ${agency.commissionPercent}%',
-                                  style: const TextStyle(color: VoxTheme.emeraldGreen, fontSize: 11, fontWeight: FontWeight.bold),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: VoxTheme.emeraldGreen,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ],
                             ),
@@ -622,7 +634,7 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            border: Border.all(color: VoxTheme.emeraldGreen.withOpacity(0.45)),
+            border: Border.all(color: VoxTheme.emeraldGreen.withValues(alpha: 0.45)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -769,7 +781,9 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
                             ),
                             Text(
                               'UID: ${host.hostUserId} · Agency Cut: ${_formatNumber(host.commissionCut)} 💎',
-                              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10),
                             ),
                           ],
                         ),
@@ -791,22 +805,30 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 10,
+                    runSpacing: 4,
                     children: [
                       Text(
                         'Earned: ${_formatNumber(host.totalDiamondsEarned)} 💎',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Colors.white70, fontSize: 11),
                       ),
                       Text(
                         'Target: ${_formatNumber(host.monthlyTarget)} 💎',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
                       ),
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 8,
+                    runSpacing: 6,
                     children: [
                       OutlinedButton(
                         style: OutlinedButton.styleFrom(
@@ -873,7 +895,7 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: VoxTheme.emeraldGreen.withOpacity(0.16),
+                      color: VoxTheme.emeraldGreen.withValues(alpha: 0.16),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(Icons.receipt_long_rounded, color: VoxTheme.emeraldGreen, size: 18),

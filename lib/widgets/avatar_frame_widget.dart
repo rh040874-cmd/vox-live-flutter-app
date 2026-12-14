@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/store_item_model.dart';
 import '../services/store_service.dart';
 
@@ -134,7 +134,7 @@ class AvatarFrameWidget extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          glowColor: const Color(0xFFFFD700).withOpacity(0.5),
+          glowColor: const Color(0xFFFFD700).withValues(alpha: 0.5),
           badgeEmoji: '👑',
           borderColor: const Color(0xFFFFD700),
         );
@@ -145,7 +145,7 @@ class AvatarFrameWidget extends StatelessWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
-          glowColor: const Color(0xFF8A2BE2).withOpacity(0.5),
+          glowColor: const Color(0xFF8A2BE2).withValues(alpha: 0.5),
           badgeEmoji: '💎',
           borderColor: const Color(0xFFE879F9),
         );
@@ -156,7 +156,7 @@ class AvatarFrameWidget extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          glowColor: const Color(0xFFEF4444).withOpacity(0.55),
+          glowColor: const Color(0xFFEF4444).withValues(alpha: 0.55),
           badgeEmoji: '🐉',
           borderColor: const Color(0xFFF59E0B),
         );
@@ -168,7 +168,7 @@ class AvatarFrameWidget extends StatelessWidget {
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
           ),
-          glowColor: const Color(0xFF00E5FF).withOpacity(0.55),
+          glowColor: const Color(0xFF00E5FF).withValues(alpha: 0.55),
           badgeEmoji: '⚡',
           borderColor: const Color(0xFF00E5FF),
         );
@@ -180,7 +180,7 @@ class AvatarFrameWidget extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          glowColor: const Color(0xFF8A2BE2).withOpacity(0.2),
+          glowColor: const Color(0xFF8A2BE2).withValues(alpha: 0.2),
           badgeEmoji: null,
           borderColor: null,
         );

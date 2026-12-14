@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class VisitorsSheet extends StatelessWidget {
   const VisitorsSheet({super.key});
@@ -129,15 +129,23 @@ class VisitorsSheet extends StatelessWidget {
                           children: [
                             Row(
                               children: [
-                                Text(
-                                  visitor['name'] as String,
-                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                                Flexible(
+                                  child: Text(
+                                    visitor['name'] as String,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
+                                  ),
                                 ),
                                 const SizedBox(width: 6),
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                   decoration: BoxDecoration(
-                                    color: (visitor['badgeColor'] as Color).withOpacity(0.2),
+                                    color: (visitor['badgeColor'] as Color).withValues(alpha: 0.2),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
@@ -148,11 +156,28 @@ class VisitorsSheet extends StatelessWidget {
                               ],
                             ),
                             const SizedBox(height: 3),
-                            Row(
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 2,
                               children: [
-                                Text('ID: #${visitor['id']}', style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10)),
-                                const SizedBox(width: 8),
-                                Text(visitor['time'] as String, style: const TextStyle(color: Color(0xFF64748B), fontSize: 10)),
+                                Text(
+                                  'ID: #${visitor['id']}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Color(0xFF94A3B8),
+                                    fontSize: 10,
+                                  ),
+                                ),
+                                Text(
+                                  visitor['time'] as String,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Color(0xFF64748B),
+                                    fontSize: 10,
+                                  ),
+                                ),
                               ],
                             ),
                           ],

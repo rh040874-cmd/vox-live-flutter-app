@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../../providers/app_state.dart';
 
@@ -81,10 +81,10 @@ class _CpSpaceSheetState extends State<CpSpaceSheet> {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                       ),
-                      border: Border.all(color: const Color(0xFFFF2E93).withOpacity(0.5)),
+                      border: Border.all(color: const Color(0xFFFF2E93).withValues(alpha: 0.5)),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFFF2E93).withOpacity(0.2),
+                          color: const Color(0xFFFF2E93).withValues(alpha: 0.2),
                           blurRadius: 16,
                           offset: const Offset(0, 4),
                         ),
@@ -109,7 +109,20 @@ class _CpSpaceSheetState extends State<CpSpaceSheet> {
                                   child: ClipOval(child: Image.network(user.avatar, fit: BoxFit.cover)),
                                 ),
                                 const SizedBox(height: 6),
-                                Text(user.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                                SizedBox(
+                                  width: 88,
+                                  child: Text(
+                                    user.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
                               ],
                             ),
 
@@ -183,9 +196,32 @@ class _CpSpaceSheetState extends State<CpSpaceSheet> {
                       children: [
                         Row(
                           children: [
-                            const Text('💍 Eternal Amethyst Love Ring', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
-                            const Spacer(),
-                            Text('$_intimacyExp / $_maxIntimacyExp XP', style: const TextStyle(color: Color(0xFFF59E0B), fontSize: 11, fontWeight: FontWeight.bold)),
+                            const Expanded(
+                              child: Text(
+                                '💍 Eternal Amethyst Love Ring',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                '$_intimacyExp / $_maxIntimacyExp XP',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.end,
+                                style: const TextStyle(
+                                  color: Color(0xFFF59E0B),
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 8),
@@ -199,10 +235,23 @@ class _CpSpaceSheetState extends State<CpSpaceSheet> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8,
+                          runSpacing: 8,
                           children: [
-                            const Text('Perk: Glowing Couple Entrance Aura in rooms', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 10)),
+                            const SizedBox(
+                              width: 190,
+                              child: Text(
+                                'Perk: Glowing Couple Entrance Aura in rooms',
+                                softWrap: true,
+                                style: TextStyle(
+                                  color: Color(0xFF94A3B8),
+                                  fontSize: 10,
+                                ),
+                              ),
+                            ),
                             ElevatedButton(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFFFF2E93),

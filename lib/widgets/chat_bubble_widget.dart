@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/room_model.dart';
 import '../models/store_item_model.dart';
 import '../services/store_service.dart';
@@ -115,11 +115,11 @@ class ChatBubbleWidget extends StatelessWidget {
         return _BubbleStyle(
           gradient: LinearGradient(
             colors: [
-              const Color(0xFF00E5FF).withOpacity(0.22),
-              const Color(0xFF3B82F6).withOpacity(0.18),
+              const Color(0xFF00E5FF).withValues(alpha: 0.22),
+              const Color(0xFF3B82F6).withValues(alpha: 0.18),
             ],
           ),
-          borderColor: const Color(0xFF00E5FF).withOpacity(0.65),
+          borderColor: const Color(0xFF00E5FF).withValues(alpha: 0.65),
           nameColor: const Color(0xFF67E8F9),
           badgeEmoji: '⚡',
         );
@@ -127,11 +127,11 @@ class ChatBubbleWidget extends StatelessWidget {
         return _BubbleStyle(
           gradient: LinearGradient(
             colors: [
-              const Color(0xFFF59E0B).withOpacity(0.25),
-              const Color(0xFFFFD700).withOpacity(0.18),
+              const Color(0xFFF59E0B).withValues(alpha: 0.25),
+              const Color(0xFFFFD700).withValues(alpha: 0.18),
             ],
           ),
-          borderColor: const Color(0xFFFFD700).withOpacity(0.75),
+          borderColor: const Color(0xFFFFD700).withValues(alpha: 0.75),
           nameColor: const Color(0xFFFDE68A),
           badgeEmoji: '👑',
         );
@@ -139,11 +139,11 @@ class ChatBubbleWidget extends StatelessWidget {
         return _BubbleStyle(
           gradient: LinearGradient(
             colors: [
-              const Color(0xFFFF2E93).withOpacity(0.22),
-              const Color(0xFFE879F9).withOpacity(0.18),
+              const Color(0xFFFF2E93).withValues(alpha: 0.22),
+              const Color(0xFFE879F9).withValues(alpha: 0.18),
             ],
           ),
-          borderColor: const Color(0xFFFF2E93).withOpacity(0.7),
+          borderColor: const Color(0xFFFF2E93).withValues(alpha: 0.7),
           nameColor: const Color(0xFFF9A8D4),
           badgeEmoji: '🌸',
         );
@@ -151,11 +151,11 @@ class ChatBubbleWidget extends StatelessWidget {
         return _BubbleStyle(
           gradient: LinearGradient(
             colors: [
-              const Color(0xFF10B981).withOpacity(0.22),
-              const Color(0xFF06B6D4).withOpacity(0.18),
+              const Color(0xFF10B981).withValues(alpha: 0.22),
+              const Color(0xFF06B6D4).withValues(alpha: 0.18),
             ],
           ),
-          borderColor: const Color(0xFF10B981).withOpacity(0.7),
+          borderColor: const Color(0xFF10B981).withValues(alpha: 0.7),
           nameColor: const Color(0xFF6EE7B7),
           badgeEmoji: '🛡️',
         );

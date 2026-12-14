@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
@@ -251,7 +251,7 @@ class _BadgeCenterScreenState extends State<BadgeCenterScreen>
         child: Text(
           emptyMessage ?? 'No badges available in this category.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.white.withOpacity(0.4), fontSize: 13),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 13),
         ),
       );
     }
@@ -282,14 +282,14 @@ class _BadgeCenterScreenState extends State<BadgeCenterScreen>
             ),
             border: Border.all(
               color: isUnlocked
-                  ? const Color(0xFF8A2BE2).withOpacity(0.6)
+                  ? const Color(0xFF8A2BE2).withValues(alpha: 0.6)
                   : Colors.white10,
               width: isUnlocked ? 1.5 : 1,
             ),
             boxShadow: isUnlocked
                 ? [
                     BoxShadow(
-                      color: const Color(0xFF8A2BE2).withOpacity(0.2),
+                      color: const Color(0xFF8A2BE2).withValues(alpha: 0.2),
                       blurRadius: 10,
                       offset: const Offset(0, 3),
                     ),
@@ -377,8 +377,8 @@ class _BadgeCenterScreenState extends State<BadgeCenterScreen>
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: isUnlocked
-                      ? const Color(0xFF10B981).withOpacity(0.18)
-                      : Colors.white.withOpacity(0.06),
+                      ? const Color(0xFF10B981).withValues(alpha: 0.18)
+                      : Colors.white.withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(

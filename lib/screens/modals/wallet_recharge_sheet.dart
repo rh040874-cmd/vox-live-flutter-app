@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
@@ -599,14 +599,19 @@ class _WalletRechargeSheetState extends State<WalletRechargeSheet> {
               const Icon(Icons.account_balance_wallet_rounded,
                   color: Color(0xFFF59E0B)),
               const SizedBox(width: 8),
-              const Text(
-                'Coin Recharge Center',
-                style: TextStyle(
+              const Expanded(
+                child: Text(
+                  'Coin Recharge Center',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
-                    fontSize: 16),
+                    fontSize: 15,
+                  ),
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: 6),
               if (_isSupportedPurchasePlatform && _isBillingAvailable)
                 TextButton(
                   onPressed: _isProcessing ? null : _restorePurchasesSafely,
@@ -639,7 +644,7 @@ class _WalletRechargeSheetState extends State<WalletRechargeSheet> {
                 color: const Color(0xFF23184A),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: const Color(0xFFF59E0B).withOpacity(0.55),
+                  color: const Color(0xFFF59E0B).withValues(alpha: 0.55),
                 ),
               ),
               child: Row(
@@ -680,7 +685,7 @@ class _WalletRechargeSheetState extends State<WalletRechargeSheet> {
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.red.withOpacity(0.15),
+                color: Colors.red.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: Colors.red.shade400),
               ),
