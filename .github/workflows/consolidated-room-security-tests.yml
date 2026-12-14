@@ -193,6 +193,20 @@ jobs:
       - name: Resolve migrated dependencies
         run: flutter pub get
 
+      - name: Commit resolved dependency lockfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add pubspec.lock
+          if git diff --cached --quiet; then
+            echo "pubspec.lock already matches the resolved dependencies."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(deps): refresh Flutter lockfile [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
       - name: Analyze all Dart source
         id: analyze
         shell: bash
@@ -234,6 +248,7 @@ jobs:
           ./gradlew help --warning-mode all --no-daemon 2>&1 | tee ../gradle-audit.log
 
       - name: Build Android debug APK
+        id: build_apk
         if: success()
         run: flutter build apk --debug --no-pub
 
@@ -299,6 +314,6 @@ jobs:
             echo "## VOX LIVE pre-build quality gate"
             echo "- Analyzer exit code: ${{ steps.analyze.outputs.status }}"
             echo "- All Flutter tests: ${{ steps.tests.outcome }}"
-            echo "- Android APK build: intentionally not run at this stage"
+            echo "- Android debug APK build: ${{ steps.build_apk.outcome }}"
             echo "- iOS build: intentionally not run at this stage"
           } >> "$GITHUB_STEP_SUMMARY"
