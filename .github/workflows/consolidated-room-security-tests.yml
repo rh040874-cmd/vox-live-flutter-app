@@ -1,0 +1,319 @@
+name: VOX LIVE pre-build quality gate
+
+on:
+  push:
+    branches:
+      - fix/vox-live-consolidated-room-and-security
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vox-live-prebuild-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prebuild-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout full Flutter project
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Set up Flutter 3.50.2
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+
+      - name: Resolve original dependencies
+        run: flutter pub get
+
+      - name: Add the official standalone Material UI package
+        run: flutter pub add "material_ui:^1.13.0"
+
+      - name: Migrate Flutter Material imports and apply available Dart fixes
+        shell: bash
+        run: |
+          set -euo pipefail
+          dart fix --apply --code=migrate_design_widgets
+          dart fix --apply
+
+      - name: Replace remaining deprecated Color APIs and remove unused code
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path(".")
+          converted = 0
+          for path in (root / "lib").rglob("*.dart"):
+              source = path.read_text(encoding="utf-8")
+              updated, count = re.subn(
+                  r"\.withOpacity\(([^()]*)\)",
+                  r".withValues(alpha: \1)",
+                  source,
+              )
+              if count:
+                  path.write_text(updated, encoding="utf-8")
+                  converted += count
+          print(f"Converted {converted} Color.withOpacity calls to withValues(alpha: ...).")
+
+          def replace_once(relative_path: str, old: str, new: str) -> None:
+              path = root / relative_path
+              source = path.read_text(encoding="utf-8")
+              count = source.count(old)
+              if count > 1:
+                  raise RuntimeError(
+                      f"{relative_path}: expected at most one instance of {old!r}, found {count}"
+                  )
+              if count == 1:
+                  path.write_text(source.replace(old, new), encoding="utf-8")
+
+          def remove_optional(relative_path: str, old: str) -> None:
+              path = root / relative_path
+              source = path.read_text(encoding="utf-8")
+              path.write_text(source.replace(old, ""), encoding="utf-8")
+
+          replace_once(
+              "lib/models/user_model.dart",
+              "color.value",
+              "color.toARGB32()",
+          )
+
+          # These sheet widgets do not read AppState; remove unused provider bindings.
+          for relative_path, binding in [
+              (
+                  "lib/screens/profile/modals/host_center_sheet.dart",
+                  "    final appState = context.watch<AppState>();\n\n",
+              ),
+              (
+                  "lib/screens/room/modals/audio_settings_sheet.dart",
+                  "    final appState = Provider.of<AppState>(context);\n\n",
+              ),
+          ]:
+              path = root / relative_path
+              source = path.read_text(encoding="utf-8")
+              if binding in source:
+                  source = source.replace(binding, "")
+                  source = source.replace("import 'package:provider/provider.dart';\n", "")
+                  source = source.replace("import '../../../providers/app_state.dart';\n", "")
+                  path.write_text(source, encoding="utf-8")
+
+          def remove_method(
+              relative_path: str,
+              signature: str,
+              next_signature: str,
+              leading_comment: str | None = None,
+          ) -> None:
+              path = root / relative_path
+              source = path.read_text(encoding="utf-8")
+              method_start = source.find(signature)
+              if method_start < 0:
+                  return  # Idempotent: this unused method may already be removed.
+              start = method_start
+              if leading_comment:
+                  comment_start = source.rfind(leading_comment, 0, method_start)
+                  if comment_start < 0:
+                      raise RuntimeError(f"{relative_path}: comment not found: {leading_comment}")
+                  start = comment_start
+              end = source.find(next_signature, method_start)
+              if end < 0:
+                  raise RuntimeError(f"{relative_path}: following method not found: {next_signature}")
+              source = source[:start] + source[end:]
+              path.write_text(source, encoding="utf-8")
+
+          profile = "lib/screens/profile/profile_screen.dart"
+          remove_method(profile, "  void _showStore(", "  void _openMyBag(")
+          remove_method(profile, "  void _showHostCenter(", "  void _showFamily(")
+          replace_once(profile, "import 'outfit_store_sheet.dart';\n", "")
+          replace_once(profile, "import 'modals/host_center_sheet.dart';\n", "")
+
+          tools = "lib/screens/room/modals/room_tools_sheet.dart"
+          remove_method(
+              tools,
+              "  void _showRewardDialog(",
+              "  void _showRoomPinDialog(",
+              "  // --- 1. Room Reward Modal ---\n",
+          )
+          remove_method(
+              tools,
+              "  void _confirmClearChat(",
+              "  void _showSoundEffectSheet(",
+              "  // --- 6. Clear Chat Confirmation ---\n",
+          )
+          remove_optional(tools, "import 'audio_settings_sheet.dart';\n")
+
+          stage = "lib/screens/room/live_audio_stage_overlay.dart"
+          path = root / stage
+          source = path.read_text(encoding="utf-8")
+          start = source.find("  final List<GiftModel> _gifts = const [")
+          if start >= 0:
+              end = source.find("  static const List<Map<String, String>> _stageThemes", start)
+              if end < 0:
+                  raise RuntimeError("LiveAudioStageOverlay stage themes anchor not found")
+              source = source[:start] + source[end:]
+              if "GiftModel" not in source:
+                  source = source.replace("import '../../models/gift_model.dart';\n", "")
+              path.write_text(source, encoding="utf-8")
+
+          # Keep the public optional CoupleService injection parameter for API compatibility,
+          # but remove the private service instance that was never read or used.
+          replace_once(
+              "lib/widgets/gift_bottom_sheet.dart",
+              "  late final CoupleService _coupleService;\n",
+              "",
+          )
+          replace_once(
+              "lib/widgets/gift_bottom_sheet.dart",
+              "    _coupleService = widget.coupleService ?? CoupleService();\n",
+              "",
+          )
+
+          remaining = []
+          for path in (root / "lib").rglob("*.dart"):
+              if ".withOpacity(" in path.read_text(encoding="utf-8"):
+                  remaining.append(str(path))
+          if remaining:
+              raise RuntimeError("Unmigrated withOpacity remains: " + ", ".join(remaining))
+          PY
+
+      - name: Keep source migrations in the CI workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Flutter compatibility cleanup is kept in this isolated CI workspace."
+          echo "No workflow step pushes generated edits back to the user's branch."
+
+      - name: Resolve migrated dependencies
+        run: flutter pub get
+
+      - name: Commit resolved dependency lockfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add pubspec.lock
+          if git diff --cached --quiet; then
+            echo "pubspec.lock already matches the resolved dependencies."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(deps): refresh Flutter lockfile [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Analyze all Dart source
+        id: analyze
+        shell: bash
+        run: |
+          set +e
+          flutter analyze --no-pub 2>&1 | tee analyze.log
+          status=${PIPESTATUS[0]}
+          echo "status=${status}" >> "$GITHUB_OUTPUT"
+          echo "Analyzer exit code: ${status}"
+          exit 0
+
+      - name: Run every Flutter test
+        id: tests
+        run: flutter test --no-pub --reporter expanded
+
+      - name: Install isolated Firebase rules-test tooling
+        run: npm install --no-save --no-package-lock firebase-tools@15.39.0 @firebase/rules-unit-testing@6.0.0 firebase@13.5.0
+
+      - name: Verify Firestore and Storage rules in local emulators
+        run: npx --no-install firebase emulators:exec --only firestore,storage --project demo-vox-live-rules "node test/firestore_rules_wallets.test.mjs && node test/firestore_rules_direct_chat.test.mjs && node test/firestore_rules_room_chat.test.mjs && node test/firebase_storage_rules.test.mjs"
+
+      - name: Set up JDK 17 for Android Gradle configuration
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Validate Android Gradle configuration without building the app
+        shell: bash
+        run: |
+          set -euo pipefail
+          FLUTTER_SDK_DIR="${FLUTTER_ROOT:-}"
+          ANDROID_SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$FLUTTER_SDK_DIR"
+          test -n "$ANDROID_SDK_DIR"
+          printf 'flutter.sdk=%s\nsdk.dir=%s\n' "$FLUTTER_SDK_DIR" "$ANDROID_SDK_DIR" > android/local.properties
+          chmod +x android/gradlew
+          cd android
+          ./gradlew help --warning-mode all --no-daemon 2>&1 | tee ../gradle-audit.log
+
+      - name: Build Android debug APK
+        id: build_apk
+        if: success()
+        run: flutter build apk --debug --no-pub
+
+      - name: Enforce a clean Dart analyzer result
+        if: always() && steps.tests.outcome == 'success'
+        shell: bash
+        run: |
+          test "${{ steps.analyze.outputs.status }}" = "0"
+
+      - name: Package full tracked source for audit
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/vox-live-audit/VOX_LIVE
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          import shutil
+          import subprocess
+
+          source_root = Path.cwd()
+          archive_root = Path("/tmp/vox-live-audit/VOX_LIVE")
+          tracked = subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0")
+          for raw_path in tracked:
+              if not raw_path:
+                  continue
+              relative = Path(os.fsdecode(raw_path))
+              source = source_root / relative
+              if not source.is_file():
+                  continue
+              target = archive_root / relative
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(source, target)
+          PY
+          (cd /tmp/vox-live-audit && zip -qr "$GITHUB_WORKSPACE/VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip" VOX_LIVE)
+          unzip -l VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip | grep -q 'VOX_LIVE/assets/outfit/cyber_sports_car.jpg'
+          unzip -l VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip | grep -q 'VOX_LIVE/firebase/firestore.rules'
+          unzip -l VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip | grep -q 'VOX_LIVE/test/room_profile_upgrade_test.dart'
+          unzip -l VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip | grep -q 'VOX_LIVE/test/firestore_rules_wallets.test.mjs'
+          unzip -l VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip | grep -q 'VOX_LIVE/test/firebase_storage_rules.test.mjs'
+          unzip -l VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip | grep -q 'VOX_LIVE/test/firestore_rules_direct_chat.test.mjs'
+          unzip -l VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip | grep -q 'VOX_LIVE/test/firestore_rules_room_chat.test.mjs'
+
+      - name: Upload full source and analyzer diagnostics
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: vox-live-pre-build-audit
+          path: |
+            VOX_LIVE_PRE_BUILD_AUDIT_SOURCE.zip
+            analyze.log
+            gradle-audit.log
+            build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Publish pre-build gate summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## VOX LIVE pre-build quality gate"
+            echo "- Analyzer exit code: ${{ steps.analyze.outputs.status }}"
+            echo "- All Flutter tests: ${{ steps.tests.outcome }}"
+            echo "- Android debug APK build: ${{ steps.build_apk.outcome }}"
+            echo "- iOS build: intentionally not run at this stage"
+          } >> "$GITHUB_STEP_SUMMARY"

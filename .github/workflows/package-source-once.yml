@@ -1,0 +1,80 @@
+name: VOX LIVE One-Off Complete Source Package
+
+on:
+  push:
+    branches:
+      - feature/vox-live-room-profile-upgrades
+    paths:
+      - '.github/workflows/package-source-once.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  package-complete-project:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout verified VOX LIVE source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Download iOS CocoaPods lockfile from verified build run
+        uses: actions/download-artifact@v4
+        with:
+          name: vox-live-ios-pod-lock
+          path: /tmp/vox-live-ios-pod-lock
+          repository: ${{ github.repository }}
+          run-id: 48121024503
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build complete cross-platform Flutter project archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s /tmp/vox-live-ios-pod-lock/Podfile.lock
+          mkdir -p /tmp/vox-live-package/VOX_LIVE
+          git archive HEAD | tar -x -C /tmp/vox-live-package/VOX_LIVE
+
+          # This helper is intentionally one-off and must not be in the app ZIP.
+          rm -f /tmp/vox-live-package/VOX_LIVE/.github/workflows/package-source-once.yml
+          cp /tmp/vox-live-ios-pod-lock/Podfile.lock /tmp/vox-live-package/VOX_LIVE/ios/Podfile.lock
+
+          cd /tmp/vox-live-package/VOX_LIVE
+          test -f pubspec.yaml
+          test -s pubspec.lock
+          test -f lib/main.dart
+          test -f lib/firebase_options.dart
+          test -f android/app/build.gradle
+          test -f android/app/google-services.json
+          test -x android/gradlew
+          test -f ios/Runner.xcodeproj/project.pbxproj
+          test -f ios/Runner.xcworkspace/contents.xcworkspacedata
+          test -f ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme
+          test -f ios/Podfile
+          test -s ios/Podfile.lock
+          test -f ios/Runner/Info.plist
+          test -f firebase.json
+          test -f .firebaserc
+          test -f firebase/firestore.rules
+          test -f firebase/storage.rules
+          test -d assets
+          test -d test
+
+          cd /tmp/vox-live-package
+          zip -qr -6 "$GITHUB_WORKSPACE/vox-live-flutter-complete-project.zip" VOX_LIVE
+          unzip -t "$GITHUB_WORKSPACE/vox-live-flutter-complete-project.zip" >/dev/null
+          unzip -l "$GITHUB_WORKSPACE/vox-live-flutter-complete-project.zip" | grep -q 'VOX_LIVE/ios/Podfile.lock'
+          unzip -l "$GITHUB_WORKSPACE/vox-live-flutter-complete-project.zip" | grep -q 'VOX_LIVE/android/app/google-services.json'
+          unzip -l "$GITHUB_WORKSPACE/vox-live-flutter-complete-project.zip" | grep -q 'VOX_LIVE/lib/main.dart'
+
+      - name: Upload complete Flutter project ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: vox-live-flutter-complete-project
+          path: vox-live-flutter-complete-project.zip
+          if-no-files-found: error
+          retention-days: 7

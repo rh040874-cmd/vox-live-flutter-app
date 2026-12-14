@@ -1,0 +1,80 @@
+name: Import VOX LIVE Flutter source
+
+on:
+  push:
+    branches:
+      - import-vox-live-source
+    paths:
+      - VOX_LIVE_FLUTTER_IMPORT_BRANCH.zip
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-flutter-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout import branch
+        uses: actions/checkout@v4
+        with:
+          ref: import-vox-live-source
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Validate and extract Flutter project
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="VOX_LIVE_FLUTTER_IMPORT_BRANCH.zip"
+          test -f "$archive"
+
+          if unzip -Z1 "$archive" | grep -Eq '(^/|(^|/)\.\.(/|$))'; then
+            echo "Unsafe path found in ZIP archive."
+            exit 1
+          fi
+
+          mkdir -p _vox_stage
+          unzip -q "$archive" -d _vox_stage
+
+          test -f _vox_stage/pubspec.yaml
+          test -f _vox_stage/lib/main.dart
+          test -f _vox_stage/android/gradlew
+          test -f _vox_stage/android/gradle/wrapper/gradle-wrapper.jar
+          test -f _vox_stage/android/app/google-services.json
+
+          jq -e '[.client[] | select(.client_info.android_client_info.package_name == "com.voxlive.app")] | length > 0' \
+            _vox_stage/android/app/google-services.json >/dev/null
+
+          if find _vox_stage -type f \( -name '*.jks' -o -name '*.keystore' -o -name '*.p12' -o -name '*.pem' -o -name '.env' -o -name 'serviceAccountKey.json' \) | grep -q .; then
+            echo "Private credential or signing-key file detected. Import stopped."
+            exit 1
+          fi
+
+          if grep -RIl --binary-files=without-match -- '-----BEGIN .*PRIVATE KEY-----' _vox_stage | grep -q .; then
+            echo "Private key material detected. Import stopped."
+            exit 1
+          fi
+
+      - name: Replace starter template with VOX LIVE Flutter project
+        shell: bash
+        run: |
+          set -euo pipefail
+          find . -mindepth 1 -maxdepth 1 \
+            ! -name '.git' \
+            ! -name '.github' \
+            ! -name '_vox_stage' \
+            ! -name 'VOX_LIVE_FLUTTER_IMPORT_BRANCH.zip' \
+            -exec rm -rf {} +
+
+          cp -a _vox_stage/. .
+          rm -rf _vox_stage
+          rm -f VOX_LIVE_FLUTTER_IMPORT_BRANCH.zip
+          chmod 755 android/gradlew
+          test -x android/gradlew
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Import VOX LIVE Flutter application source"
+            git push origin HEAD:import-vox-live-source
+          fi

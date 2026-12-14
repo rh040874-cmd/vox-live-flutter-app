@@ -1,19 +1,17 @@
-# Hello World
+# VOX LIVE Flutter Android project
 
-A new Flutter project created with FlutLab - https://flutlab.io
+This branch imports the Flutter client snapshot from the supplied 2026-12-04 project archive.
 
-## Getting Started
+## Environment wired for this import
+- Firebase project: `vox-live-48978`
+- Android application ID: `com.voxlive.app`
+- Android Firebase App ID: `1:890457654253:android:5cd6adbb8314e0e6ffdde4`
+- Room API: `https://vox-live-room-api.husnain-ifra.workers.dev`
+- Android Google Services file: `android/app/google-services.json`
+- POSIX Gradle wrapper mode: executable (`100755`)
 
-A few resources to get you started if this is your first Flutter project:
+## Before building
+Run `flutter pub get` in FlutLab so it resolves and writes the dependency lockfile for the current Flutter/Dart SDK. Then build the Android APK.
 
-- https://flutter.dev/docs/get-started/codelab
-- https://flutter.dev/docs/cookbook
-
-For help getting started with Flutter, view our
-https://flutter.dev/docs, which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-
-## Getting Started: FlutLab - Flutter Online IDE
-
-- How to use FlutLab? Please, view our https://flutlab.io/docs
-- Join the discussion and conversation on https://flutlab.io/residents
+## Important
+This is a historical source snapshot, not a verified copy of any newer unsaved changes in the live FlutLab editor. Check the app in FlutLab before treating it as the latest release source. No service-account private key, LiveKit API secret, release keystore, or `.env` file is included.

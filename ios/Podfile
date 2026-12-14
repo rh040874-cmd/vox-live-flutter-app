@@ -1,0 +1,183 @@
+platform :ios, '13.0'
+
+ENV['COCOAPODS_DISABLE_STATS'] = 'true'
+
+# Generate module maps for Swift pods that depend on Objective-C/static-library pods.
+use_modular_headers!
+
+project 'Runner', {
+  'Debug' => :debug,
+  'Profile' => :release,
+  'Release' => :release,
+}
+
+def flutter_root
+  generated_xcode_build_settings_path = File.expand_path(File.join('..', 'Flutter', 'Generated.xcconfig'), __FILE__)
+  unless File.exist?(generated_xcode_build_settings_path)
+    raise "#{generated_xcode_build_settings_path} must exist. Run flutter pub get before pod install."
+  end
+
+  File.foreach(generated_xcode_build_settings_path) do |line|
+    matches = line.match(/FLUTTER_ROOT=(.*)/)
+    return matches[1].strip if matches
+  end
+
+  raise "FLUTTER_ROOT was not found in #{generated_xcode_build_settings_path}. Try deleting Generated.xcconfig, then run flutter pub get."
+end
+
+require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelper'), flutter_root)
+
+flutter_ios_podfile_setup
+
+target 'Runner' do
+  flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+
+  target 'RunnerTests' do
+    inherit! :search_paths
+  end
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    flutter_additional_ios_build_settings(target)
+  end
+
+  # gRPC-Core 1.69.0 declares its module map at include/grpc/module.modulemap.
+  # CocoaPods sometimes leaves the private-header module-map link missing or
+  # dangling. Restore the source module map when available; otherwise write
+  # the matching gRPC 1.69.0 module map so Xcode can resolve the declared path.
+  grpc_module_map_destination = File.join(
+    __dir__,
+    'Pods',
+    'Headers',
+    'Private',
+    'grpc',
+    'gRPC-Core.modulemap',
+  )
+  FileUtils.mkdir_p(File.dirname(grpc_module_map_destination))
+
+  grpc_module_map_candidates = Dir.glob(
+    File.join(__dir__, 'Pods', '**', 'grpc', 'module.modulemap'),
+  )
+  grpc_module_map_source = grpc_module_map_candidates.find do |candidate|
+    File.file?(candidate) && File.size?(candidate)
+  end
+
+  FileUtils.rm_f(grpc_module_map_destination)
+  if grpc_module_map_source
+    FileUtils.ln_sf(File.expand_path(grpc_module_map_source), grpc_module_map_destination)
+  else
+    File.write(grpc_module_map_destination, <<~'GRPC_MODULE_MAP')
+framework module grpc {
+  umbrella header "grpc.h"
+
+  header "byte_buffer.h"
+  header "byte_buffer_reader.h"
+  header "census.h"
+  header "compression.h"
+  header "credentials.h"
+  header "fork.h"
+  header "grpc.h"
+  header "grpc_audit_logging.h"
+  header "grpc_crl_provider.h"
+  header "grpc_posix.h"
+  header "grpc_security.h"
+  header "grpc_security_constants.h"
+  header "impl/call.h"
+  header "impl/channel_arg_names.h"
+  header "impl/codegen/atm.h"
+  header "impl/codegen/byte_buffer.h"
+  header "impl/codegen/byte_buffer_reader.h"
+  header "impl/codegen/compression_types.h"
+  header "impl/codegen/connectivity_state.h"
+  header "impl/codegen/fork.h"
+  header "impl/codegen/gpr_types.h"
+  header "impl/codegen/grpc_types.h"
+  header "impl/codegen/log.h"
+  header "impl/codegen/port_platform.h"
+  header "impl/codegen/propagation_bits.h"
+  header "impl/codegen/slice.h"
+  header "impl/codegen/status.h"
+  header "impl/codegen/sync.h"
+  header "impl/codegen/sync_abseil.h"
+  header "impl/codegen/sync_generic.h"
+  header "impl/compression_types.h"
+  header "impl/connectivity_state.h"
+  header "impl/grpc_types.h"
+  header "impl/propagation_bits.h"
+  header "impl/slice_type.h"
+  header "load_reporting.h"
+  header "passive_listener.h"
+  header "slice.h"
+  header "slice_buffer.h"
+  header "status.h"
+  header "support/alloc.h"
+  header "support/atm.h"
+  header "support/cpu.h"
+  header "support/json.h"
+  header "support/log.h"
+  header "support/log_windows.h"
+  header "support/metrics.h"
+  header "support/port_platform.h"
+  header "support/string_util.h"
+  header "support/sync.h"
+  header "support/sync_abseil.h"
+  header "support/sync_generic.h"
+  header "support/thd_id.h"
+  header "support/time.h"
+  header "support/workaround_list.h"
+
+  textual header "impl/codegen/atm_gcc_atomic.h"
+  textual header "impl/codegen/atm_gcc_sync.h"
+  textual header "impl/codegen/atm_windows.h"
+  textual header "impl/codegen/sync_custom.h"
+  textual header "impl/codegen/sync_posix.h"
+  textual header "impl/codegen/sync_windows.h"
+  textual header "support/atm_gcc_atomic.h"
+  textual header "support/atm_gcc_sync.h"
+  textual header "support/atm_windows.h"
+  textual header "support/sync_custom.h"
+  textual header "support/sync_posix.h"
+  textual header "support/sync_windows.h"
+
+  export *
+  module * { export * }
+}
+GRPC_MODULE_MAP
+  end
+
+  unless File.file?(grpc_module_map_destination) && File.size?(grpc_module_map_destination)
+    raise 'Unable to create the required gRPC-Core private module map.'
+  end
+end
+
+# CocoaPods writes the gRPC-Core module map into Target Support Files.
+# Copy it after integration to the private-header path referenced by Xcode.
+post_integrate do |_installer|
+  grpc_module_map_source = File.join(
+    __dir__,
+    'Pods',
+    'Target Support Files',
+    'gRPC-Core',
+    'gRPC-Core.modulemap',
+  )
+  grpc_module_map_destination = File.join(
+    __dir__,
+    'Pods',
+    'Headers',
+    'Private',
+    'grpc',
+    'gRPC-Core.modulemap',
+  )
+
+  unless File.file?(grpc_module_map_source) && File.size?(grpc_module_map_source)
+    raise "CocoaPods did not generate #{grpc_module_map_source}."
+  end
+
+  FileUtils.mkdir_p(File.dirname(grpc_module_map_destination))
+  FileUtils.cp(grpc_module_map_source, grpc_module_map_destination)
+
+  unless File.file?(grpc_module_map_destination) && File.size?(grpc_module_map_destination)
+    raise 'Unable to copy the gRPC-Core module map to the Xcode private-header path.'
+  end
+end
