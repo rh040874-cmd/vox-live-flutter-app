@@ -235,6 +235,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Restore persistent Android debug signing key
+        uses: actions/cache@v5
+        with:
+          path: ~/.android/debug.keystore
+          key: vox-live-android-debug-keystore-v1
+
       - name: Validate Android Gradle configuration without building the app
         shell: bash
         run: |
