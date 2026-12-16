@@ -12,6 +12,8 @@ import 'family_center_screen.dart';
 import '../../views/agency_dashboard_screen.dart';
 import '../../widgets/avatar_frame_widget.dart';
 import '../../widgets/couple_badge_widget.dart';
+import '../../services/social_service.dart';
+import 'social_connections_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   final VoidCallback onOpenRecharge;
@@ -218,11 +220,11 @@ class ProfileScreen extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildSocialStat('Friends', user.friendsCount),
+                SocialStatButton(socialService: appState.socialService, userId: user.id, label: 'Friends', type: SocialConnectionType.friends, initialCount: user.friendsCount),
                 Container(height: 24, width: 1, color: Colors.white10),
-                _buildSocialStat('Followers', user.followersCount),
+                SocialStatButton(socialService: appState.socialService, userId: user.id, label: 'Followers', type: SocialConnectionType.followers, initialCount: user.followersCount),
                 Container(height: 24, width: 1, color: Colors.white10),
-                _buildSocialStat('Following', user.followingCount),
+                SocialStatButton(socialService: appState.socialService, userId: user.id, label: 'Following', type: SocialConnectionType.following, initialCount: user.followingCount),
               ],
             ),
           ),
@@ -552,30 +554,6 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 24),
         ],
       ),
-    );
-  }
-
-  Widget _buildSocialStat(String label, int count) {
-    return Column(
-      children: [
-        Text(
-          '$count',
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w900,
-            fontSize: 15,
-          ),
-        ),
-        const SizedBox(height: 3),
-        Text(
-          label,
-          style: const TextStyle(
-            color: Color(0xFF94A3B8),
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ],
     );
   }
 
