@@ -153,6 +153,17 @@ class AgencyService {
       throw StateError('Please sign in again before applying.');
     }
 
+    final agencySnapshot = await _firestore.collection('agencies').doc(cleanAgencyId).get();
+    if (!agencySnapshot.exists) {
+      throw StateError('No active Host Agency was found with ID $cleanAgencyId.');
+    }
+    final agencyData = agencySnapshot.data() ?? <String, dynamic>{};
+    if ((agencyData['status'] ?? 'active').toString() != 'active') {
+      throw StateError('This Host Agency is not accepting new hosts.');
+    }
+    final agencyName = (agencyData['agencyName'] ?? '').toString().trim();
+    if (agencyName.isEmpty) throw StateError('The selected Host Agency has no valid name.');
+
     final requests = _firestore.collection('agency_join_requests');
     final existing = await requests
         .where('agencyId', isEqualTo: cleanAgencyId)
@@ -167,6 +178,7 @@ class AgencyService {
     final requestRef = requests.doc();
     await requestRef.set(<String, dynamic>{
       'agencyId': cleanAgencyId,
+      'agencyName': agencyName,
       'applicantUid': cleanUid,
       'applicantNumericId': applicantNumericId.trim(),
       'applicantName': applicantName.trim(),
