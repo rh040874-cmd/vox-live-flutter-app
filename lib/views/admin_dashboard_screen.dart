@@ -29,7 +29,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 5, vsync: this);
+    _tabController = TabController(length: 6, vsync: this);
     _resolveTokenRole();
   }
 
@@ -582,6 +582,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
             Tab(text: 'Gifts & Banners'),
             Tab(text: 'Audit Logs'),
             Tab(text: 'Settings'),
+            Tab(text: 'Agency Assign'),
           ],
         ),
       ),
@@ -604,6 +605,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                   _buildCatalogAndBannersTab(appState),
                   _buildAuditLogsTab(appState),
                   _GlobalSettingsTab(
+                    appState: appState,
+                    onBusyChanged: (busy) => setState(() => _isActionLoading = busy),
+                  ),
+                  _AgencyAssignmentTab(
                     appState: appState,
                     onBusyChanged: (busy) => setState(() => _isActionLoading = busy),
                   ),
@@ -1378,6 +1383,327 @@ class _GlobalSettingsTabState extends State<_GlobalSettingsTab> {
         title: Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
         subtitle: Text(subtitle, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
       ),
+    );
+  }
+}
+
+
+/// Admin-only form for assigning an agency identity to a selected VOX account.
+/// The recipient gets a consent popup and must accept before the agency is created.
+class _AgencyAssignmentTab extends StatefulWidget {
+  final AppState appState;
+  final ValueChanged<bool> onBusyChanged;
+
+  const _AgencyAssignmentTab({
+    required this.appState,
+    required this.onBusyChanged,
+  });
+
+  @override
+  State<_AgencyAssignmentTab> createState() => _AgencyAssignmentTabState();
+}
+
+class _AgencyAssignmentTabState extends State<_AgencyAssignmentTab> {
+  final _agencyIdController = TextEditingController();
+  final _agencyNameController = TextEditingController();
+  final _targetVoxIdController = TextEditingController();
+  Map<String, dynamic>? _targetProfile;
+  bool _searching = false;
+  bool _sending = false;
+
+  @override
+  void dispose() {
+    _agencyIdController.dispose();
+    _agencyNameController.dispose();
+    _targetVoxIdController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _findTarget() async {
+    final id = _targetVoxIdController.text.trim();
+    if (id.isEmpty) {
+      _message('Enter the recipient VOX ID first.');
+      return;
+    }
+    setState(() => _searching = true);
+    try {
+      final profile = await widget.appState.agencyService.findPublicProfileByNumericId(id);
+      if (mounted) setState(() => _targetProfile = profile);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _targetProfile = null);
+        _message(error.toString().replaceFirst('Bad state: ', ''));
+      }
+    } finally {
+      if (mounted) setState(() => _searching = false);
+    }
+  }
+
+  Future<void> _sendAssignment() async {
+    final agencyId = _agencyIdController.text.trim();
+    final agencyName = _agencyNameController.text.trim();
+    if (agencyId.isEmpty || agencyName.isEmpty || _targetProfile == null) {
+      _message('Enter Agency ID, Agency Name and find the recipient VOX ID.');
+      return;
+    }
+    if (!RegExp(r'^[a-zA-Z0-9_-]{1,128}$').hasMatch(agencyId)) {
+      _message('Agency ID can use letters, numbers, _ and - only.');
+      return;
+    }
+
+    setState(() => _sending = true);
+    widget.onBusyChanged(true);
+    try {
+      await widget.appState.agencyService.createAgencyAssignmentRequest(
+        agencyId: agencyId,
+        agencyName: agencyName,
+        targetOwnerUid: _targetProfile!['uid'].toString(),
+        targetOwnerNumericId: _targetProfile!['numericId'].toString(),
+        targetOwnerName: _targetProfile!['name'].toString(),
+        requestedByUid: widget.appState.currentUser.id,
+        requestedByName: widget.appState.currentUser.name,
+      );
+      if (!mounted) return;
+      _message('Agency assignment request sent. The selected user must approve it.');
+      _agencyIdController.clear();
+      _agencyNameController.clear();
+      _targetVoxIdController.clear();
+      setState(() => _targetProfile = null);
+    } catch (error) {
+      if (mounted) _message('Could not send assignment: $error');
+    } finally {
+      if (mounted) setState(() => _sending = false);
+      widget.onBusyChanged(false);
+    }
+  }
+
+  void _message(String value) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(value), backgroundColor: VoxTheme.surface),
+    );
+  }
+
+  InputDecoration _decoration(String label, String hint) => InputDecoration(
+        labelText: label,
+        hintText: hint,
+        labelStyle: const TextStyle(color: Colors.white70, fontSize: 12),
+        hintStyle: const TextStyle(color: Colors.white30, fontSize: 12),
+        filled: true,
+        fillColor: const Color(0xFF211A36),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Colors.white10),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: VoxTheme.primaryPurple),
+        ),
+      );
+
+  Widget _sectionTitle(String title, String subtitle) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14)),
+            const SizedBox(height: 3),
+            Text(subtitle, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10, height: 1.4)),
+          ],
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(14),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(17),
+          decoration: BoxDecoration(
+            color: VoxTheme.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0x667C4DDB)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(colors: [Color(0xFFB14EFF), Color(0xFF6336E8)]),
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: const Icon(Icons.business_center_rounded, color: Colors.white),
+                  ),
+                  const SizedBox(width: 11),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Assign Host Agency', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
+                        SizedBox(height: 3),
+                        Text('Send an approval request to a VOX account', style: TextStyle(color: Color(0xFFB5A9CC), fontSize: 10)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 17),
+              _sectionTitle('01  AGENCY INFORMATION', 'The name and ID appear in the recipient approval popup.'),
+              TextField(
+                controller: _agencyNameController,
+                textCapitalization: TextCapitalization.words,
+                style: const TextStyle(color: Colors.white, fontSize: 13),
+                decoration: _decoration('Agency Name', 'Enter the exact Host Agency name'),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _agencyIdController,
+                style: const TextStyle(color: Colors.white, fontSize: 13),
+                decoration: _decoration('Agency ID / Number', 'Enter the Agency ID'),
+              ),
+              const SizedBox(height: 18),
+              _sectionTitle('02  ASSIGN TO VOX ACCOUNT', 'Search by the user-facing numeric VOX ID, not Firebase UID.'),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _targetVoxIdController,
+                      keyboardType: TextInputType.number,
+                      style: const TextStyle(color: Colors.white, fontSize: 13),
+                      decoration: _decoration('Recipient VOX ID', 'Enter user ID number'),
+                      onChanged: (_) => setState(() => _targetProfile = null),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    height: 54,
+                    child: ElevatedButton(
+                      onPressed: _searching ? null : _findTarget,
+                      style: ElevatedButton.styleFrom(backgroundColor: VoxTheme.primaryPurple, foregroundColor: Colors.white),
+                      child: _searching
+                          ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                          : const Icon(Icons.search_rounded),
+                    ),
+                  ),
+                ],
+              ),
+              if (_targetProfile != null) ...[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF241A40),
+                    borderRadius: BorderRadius.circular(15),
+                    border: Border.all(color: const Color(0x887C4DDB)),
+                  ),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 22,
+                        backgroundColor: const Color(0xFF3A2857),
+                        backgroundImage: (_targetProfile!['avatar'] as String?)?.isNotEmpty == true
+                            ? NetworkImage(_targetProfile!['avatar'] as String)
+                            : null,
+                        child: (_targetProfile!['avatar'] as String?)?.isNotEmpty == true
+                            ? null
+                            : const Icon(Icons.person_rounded, color: Colors.white70),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(_targetProfile!['name'].toString(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
+                            const SizedBox(height: 3),
+                            Text('VOX ID  #${_targetProfile!['numericId']}', style: const TextStyle(color: Color(0xFFB77BFF), fontSize: 10, fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.verified_rounded, color: Color(0xFF34D399)),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 18),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton.icon(
+                  onPressed: _sending ? null : _sendAssignment,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: VoxTheme.primaryPurple,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  icon: _sending
+                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      : const Icon(Icons.send_rounded, size: 17),
+                  label: const Text('Send Agency Assignment Request', style: TextStyle(fontWeight: FontWeight.w800)),
+                ),
+              ),
+              const SizedBox(height: 9),
+              const Text(
+                'The agency will not be activated on the recipient account until that user approves the popup. On approval, the account creates the agency through the trusted backend.',
+                style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 9, height: 1.45),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        _sectionTitle('RECENT AGENCY ASSIGNMENTS', 'Track requests sent by the platform team.'),
+        StreamBuilder<List<AgencyAssignmentRequest>>(
+          stream: widget.appState.agencyService.streamAllAgencyAssignmentRequests(),
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return const Text('Unable to load assignment history.', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11));
+            }
+            final requests = snapshot.data ?? const <AgencyAssignmentRequest>[];
+            if (requests.isEmpty) {
+              return const Text('No agency assignments have been sent.', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11));
+            }
+            return Column(
+              children: requests.map((request) => Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: VoxTheme.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.white10),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.apartment_rounded, color: Color(0xFFB77BFF), size: 20),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(request.agencyName, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 3),
+                          Text('Agency ID: ${request.agencyId}  ·  User: #${request.targetOwnerNumericId}', style: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 9)),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                      decoration: BoxDecoration(color: request.status == 'approved' ? const Color(0x2234D399) : request.status == 'rejected' ? const Color(0x22EF4444) : const Color(0x227C4DDB), borderRadius: BorderRadius.circular(12)),
+                      child: Text(request.status.toUpperCase(), style: const TextStyle(color: Colors.white70, fontSize: 8, fontWeight: FontWeight.w900)),
+                    ),
+                  ],
+                ),
+              )).toList(),
+            );
+          },
+        ),
+      ],
     );
   }
 }
