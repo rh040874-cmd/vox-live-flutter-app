@@ -4,12 +4,14 @@ import 'package:provider/provider.dart';
 import '../../data/iso_countries.dart';
 import '../../providers/app_state.dart';
 import '../../services/media_upload_service.dart';
+import '../../services/social_service.dart';
 import '../../models/user_model.dart';
 import '../../theme/vox_theme.dart';
 import '../modals/report_modal_sheet.dart';
 import '../modals/block_confirm_dialog.dart';
 import '../modals/admin_moderation_sheet.dart';
 import 'outfit_store_sheet.dart';
+import 'social_connections_screen.dart';
 import '../../widgets/avatar_frame_widget.dart';
 import '../../widgets/country_picker_sheet.dart';
 import '../../widgets/couple_badge_widget.dart';
@@ -1030,11 +1032,11 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceAround,
                               children: [
-                                _buildStatItem('Friends', '${user.friendsCount}'),
+                                SocialStatButton(socialService: appState.socialService, userId: user.id, label: 'Friends', type: SocialConnectionType.friends, initialCount: user.friendsCount),
                                 Container(width: 1, height: 24, color: Colors.white10),
-                                _buildStatItem('Following', '${user.followingCount}'),
+                                SocialStatButton(socialService: appState.socialService, userId: user.id, label: 'Following', type: SocialConnectionType.following, initialCount: user.followingCount),
                                 Container(width: 1, height: 24, color: Colors.white10),
-                                _buildStatItem('Followers', '${(user.followersCount / 1000).toStringAsFixed(1)}K'),
+                                SocialStatButton(socialService: appState.socialService, userId: user.id, label: 'Followers', type: SocialConnectionType.followers, initialCount: user.followersCount),
                               ],
                             ),
                           ),
@@ -1372,13 +1374,4 @@ class _UserProfileDetailScreenState extends State<UserProfileDetailScreen> {
     );
   }
 
-  Widget _buildStatItem(String label, String value) {
-    return Column(
-      children: [
-        Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16)),
-        const SizedBox(height: 2),
-        Text(label, style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 11)),
-      ],
-    );
-  }
 }
