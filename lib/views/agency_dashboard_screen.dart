@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../models/agency_model.dart';
 import '../providers/app_state.dart';
 import '../theme/vox_theme.dart';
+import 'host_center_application.dart';
 
 /// Phase 5 Module 1: Agency Owner Dashboard for monitoring registered hosts,
 /// real-time monthly diamond targets, atomic earnings settlements, and payout logs.
@@ -23,7 +24,7 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
   }
 
   @override
@@ -52,102 +53,6 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
     final h = local.hour.toString().padLeft(2, '0');
     final min = local.minute.toString().padLeft(2, '0');
     return '${local.year}-$m-$d $h:$min';
-  }
-
-  Future<void> _showCreateAgencyDialog(AppState appState) async {
-    final nameController = TextEditingController();
-    final idController = TextEditingController(
-      text: 'agency_${appState.currentUser.id}_${DateTime.now().millisecondsSinceEpoch % 10000}',
-    );
-    double commissionPercent = 20;
-
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          backgroundColor: VoxTheme.surface,
-          title: const Text('Create Talent Agency', style: TextStyle(color: Colors.white)),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                TextField(
-                  controller: nameController,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: const InputDecoration(
-                    labelText: 'Agency Name',
-                    labelStyle: TextStyle(color: Colors.white70),
-                    hintText: 'e.g. Sovereign Star Talent',
-                    hintStyle: TextStyle(color: Colors.white30),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: idController,
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
-                  decoration: const InputDecoration(
-                    labelText: 'Agency ID',
-                    labelStyle: TextStyle(color: Colors.white70),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  'Agency Commission Rate: ${commissionPercent.round()}%',
-                  style: const TextStyle(color: VoxTheme.goldAccent, fontWeight: FontWeight.bold),
-                ),
-                Slider(
-                  value: commissionPercent,
-                  min: 5,
-                  max: 50,
-                  divisions: 9,
-                  activeColor: VoxTheme.emeraldGreen,
-                  onChanged: (v) => setDialogState(() => commissionPercent = v),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: VoxTheme.emeraldGreen),
-              onPressed: () async {
-                final name = nameController.text.trim();
-                final agencyId = idController.text.trim();
-                if (name.isEmpty || agencyId.isEmpty) return;
-                Navigator.pop(ctx);
-                setState(() => _isBusy = true);
-                try {
-                  await appState.agencyService.createAgency(
-                    agencyId: agencyId,
-                    agencyName: name,
-                    ownerUserId: appState.currentUser.id,
-                    commissionRate: commissionPercent / 100.0,
-                  );
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Created agency "$name"!')),
-                    );
-                  }
-                } catch (e) {
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Failed to create agency: $e')),
-                    );
-                  }
-                } finally {
-                  if (mounted) setState(() => _isBusy = false);
-                }
-              },
-              child: const Text('Create Agency', style: TextStyle(color: Colors.white)),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 
   Future<void> _showRegisterHostDialog(AppState appState, AgencyModel agency) async {
@@ -409,7 +314,7 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
     return Scaffold(
       backgroundColor: VoxTheme.backgroundStart,
       appBar: AppBar(
-        title: const Text('Agency Commission Engine'),
+        title: const Text('Host Center'),
         backgroundColor: VoxTheme.backgroundStart,
       ),
       body: Container(
@@ -424,51 +329,7 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
 
             final agency = agencySnap.data;
             if (agency == null) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Container(
-                    padding: const EdgeInsets.all(22),
-                    decoration: BoxDecoration(
-                      color: VoxTheme.surface,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: VoxTheme.surfaceBorder),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.corporate_fare_rounded, color: VoxTheme.emeraldGreen, size: 48),
-                        const SizedBox(height: 14),
-                        const Text(
-                          'No Active Agency Found',
-                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          appState.currentUser.isAgencyMember
-                              ? 'This account is marked as an agency member, but its verified agency link is unavailable. Contact the agency owner or platform support; creating another agency is blocked.'
-                              : 'Register a Talent Agency to onboard hosts, track monthly diamond quotas, and settle automatic commission splits.',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12, height: 1.5),
-                        ),
-                        if (!appState.currentUser.isAgencyMember) ...[
-                          const SizedBox(height: 18),
-                          ElevatedButton.icon(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: VoxTheme.emeraldGreen,
-                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                            ),
-                            onPressed: _isBusy ? null : () => _showCreateAgencyDialog(appState),
-                            icon: const Icon(Icons.add_business_rounded, color: Colors.white),
-                            label: const Text('Create Talent Agency', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              );
+              return HostCenterApplication(appState: appState);
             }
 
             if (agency.ownerUserId != ownerUid) {
@@ -571,8 +432,9 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
                   labelColor: Colors.white,
                   unselectedLabelColor: Colors.white54,
                   tabs: const [
-                    Tab(text: 'Hosts & Monthly Targets'),
-                    Tab(text: 'Commission Payouts'),
+                    Tab(text: 'Hosts & Targets'),
+                    Tab(text: 'Join Requests'),
+                    Tab(text: 'Payouts'),
                   ],
                 ),
 
@@ -581,6 +443,7 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
                     controller: _tabController,
                     children: [
                       _buildHostsTab(appState, agency),
+                      _buildApplicationsTab(appState, agency),
                       _buildPayoutsTab(appState, agency),
                     ],
                   ),
@@ -590,6 +453,209 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
           },
         ),
       ),
+    );
+  }
+
+  Future<void> _reviewJoinApplication(
+    AppState appState,
+    AgencyModel agency,
+    AgencyJoinRequest request, {
+    required bool approve,
+  }) async {
+    if (_isBusy) return;
+    setState(() => _isBusy = true);
+    try {
+      await appState.agencyService.reviewJoinRequest(
+        request: request,
+        agencyId: agency.agencyId,
+        reviewerUid: appState.currentUser.id,
+        approve: approve,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              approve
+                  ? '${request.applicantName} has been approved and added as a host.'
+                  : 'Application from ${request.applicantName} was rejected.',
+            ),
+          ),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not review application: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isBusy = false);
+    }
+  }
+
+  Widget _buildApplicationsTab(AppState appState, AgencyModel agency) {
+    return StreamBuilder<List<AgencyJoinRequest>>(
+      stream: appState.agencyService.streamJoinRequests(agency.agencyId),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
+          return const Center(
+            child: CircularProgressIndicator(color: VoxTheme.emeraldGreen),
+          );
+        }
+        if (snapshot.hasError) {
+          return const Center(
+            child: Text(
+              'Unable to load host applications.',
+              style: TextStyle(color: Color(0xFF94A3B8)),
+            ),
+          );
+        }
+
+        final requests = snapshot.data ?? const <AgencyJoinRequest>[];
+        final pendingCount = requests.where((request) => request.status == 'pending').length;
+        if (requests.isEmpty) {
+          return const Center(
+            child: Padding(
+              padding: EdgeInsets.all(26),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.inbox_outlined, color: Color(0xFF9B5CF6), size: 42),
+                  SizedBox(height: 10),
+                  Text(
+                    'No host applications yet',
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                  ),
+                  SizedBox(height: 6),
+                  Text(
+                    'Requests sent using your Host Agency ID will appear here.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        requests.sort((a, b) {
+          if (a.status == 'pending' && b.status != 'pending') return -1;
+          if (b.status == 'pending' && a.status != 'pending') return 1;
+          return b.createdAt.compareTo(a.createdAt);
+        });
+
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
+          children: [
+            Text(
+              '$pendingCount pending request${pendingCount == 1 ? '' : 's'}',
+              style: const TextStyle(color: Color(0xFFB77BFF), fontSize: 11, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 10),
+            ...requests.map((request) => Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: VoxTheme.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.white10),
+              ),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 22,
+                        backgroundColor: const Color(0xFF35204F),
+                        backgroundImage: request.applicantAvatar.isNotEmpty
+                            ? NetworkImage(request.applicantAvatar)
+                            : null,
+                        child: request.applicantAvatar.isEmpty
+                            ? const Icon(Icons.person_rounded, color: Colors.white70)
+                            : null,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              request.applicantName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              'VOX ID: #${request.applicantNumericId}',
+                              style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: request.status == 'pending'
+                              ? const Color(0xFF8B5CF6).withValues(alpha: 0.18)
+                              : request.status == 'approved'
+                                  ? const Color(0xFF10B981).withValues(alpha: 0.18)
+                                  : const Color(0xFFEF4444).withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Text(
+                          request.status.toUpperCase(),
+                          style: TextStyle(
+                            color: request.status == 'pending'
+                                ? const Color(0xFFC4A5FF)
+                                : request.status == 'approved'
+                                    ? const Color(0xFF10B981)
+                                    : const Color(0xFFF87171),
+                            fontSize: 9,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (request.status == 'pending') ...[
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: _isBusy
+                                ? null
+                                : () => _reviewJoinApplication(appState, agency, request, approve: false),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFFF87171),
+                              side: const BorderSide(color: Color(0x66EF4444)),
+                            ),
+                            child: const Text('Reject'),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: _isBusy
+                                ? null
+                                : () => _reviewJoinApplication(appState, agency, request, approve: true),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: VoxTheme.primaryPurple,
+                              foregroundColor: Colors.white,
+                            ),
+                            child: const Text('Approve & Add Host'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            )),
+          ],
+        );
+      },
     );
   }
 
