@@ -14,6 +14,7 @@ DateTime _parseDateTime(dynamic raw) {
 class AgencyJoinRequest {
   final String requestId;
   final String agencyId;
+  final String agencyName;
   final String applicantUid;
   final String applicantNumericId;
   final String applicantName;
@@ -26,6 +27,7 @@ class AgencyJoinRequest {
   const AgencyJoinRequest({
     required this.requestId,
     required this.agencyId,
+    required this.agencyName,
     required this.applicantUid,
     required this.applicantNumericId,
     required this.applicantName,
@@ -43,6 +45,7 @@ class AgencyJoinRequest {
     return AgencyJoinRequest(
       requestId: doc.id,
       agencyId: (data['agencyId'] ?? '').toString(),
+      agencyName: (data['agencyName'] ?? '').toString(),
       applicantUid: (data['applicantUid'] ?? '').toString(),
       applicantNumericId: (data['applicantNumericId'] ?? '').toString(),
       applicantName: (data['applicantName'] ?? 'VOX User').toString(),
