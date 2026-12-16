@@ -111,6 +111,22 @@ class FamilyService {
     });
   }
 
+  Future<Map<String, dynamic>> transferOwnership({
+    required String familyId,
+    required String newOwnerUserId,
+  }) {
+    return _api.post('/v1/family/transfer-owner', <String, dynamic>{
+      'familyId': familyId.trim(),
+      'newOwnerUserId': newOwnerUserId.trim(),
+    });
+  }
+
+  Future<Map<String, dynamic>> closeFamily(String familyId) {
+    return _api.post('/v1/family/close', <String, dynamic>{
+      'familyId': familyId.trim(),
+    });
+  }
+
   Future<Map<String, dynamic>> removeMember({
     required String familyId,
     required String targetUserId,
