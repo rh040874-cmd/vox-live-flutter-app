@@ -75,7 +75,7 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  void _showAgency(BuildContext context) {
+  void _showHostCenter(BuildContext context) {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const AgencyDashboardScreen()),
@@ -534,9 +534,9 @@ class ProfileScreen extends StatelessWidget {
                 _buildListTile(
                   icon: Icons.business_center_rounded,
                   iconColor: const Color(0xFF38BDF8),
-                  title: 'Agency',
-                  subtitle: 'Royal Phoenix Talent Agency',
-                  onTap: () => _showAgency(context),
+                  title: 'Host Center',
+                  subtitle: 'Join or manage a Host Agency',
+                  onTap: () => _showHostCenter(context),
                 ),
                 const Divider(color: Colors.white10, height: 1),
 
