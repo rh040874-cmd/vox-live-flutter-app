@@ -224,7 +224,16 @@ class MainShellScreen extends StatelessWidget {
       return const CompleteProfileScreen();
     }
 
-    return Scaffold(
+    return PopScope<Object?>(
+      // While a live room is full-screen, Android back minimizes the stage.
+      // The active room session and audio connection remain running.
+      canPop: appState.activeRoom == null || appState.isStageMinimized,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && appState.activeRoom != null && !appState.isStageMinimized) {
+          appState.setStageMinimized(true);
+        }
+      },
+      child: Scaffold(
       backgroundColor: Colors.transparent,
       body: Container(
         decoration: const BoxDecoration(
@@ -317,6 +326,7 @@ class MainShellScreen extends StatelessWidget {
               controller: navController,
             )
           : null,
+      ),
     );
   }
 
