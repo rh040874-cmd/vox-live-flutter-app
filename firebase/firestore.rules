@@ -861,8 +861,9 @@ service cloud.firestore {
                     );
       allow delete: if isSuperAdmin() || isPlatformAdmin();
     }
-    // Family has no trusted Worker/service or invitation workflow yet.
-    // Deny all client access until the full membership backend is implemented.
+    // Family membership, invitations, ownership and closure are authored only by
+    // the authenticated Worker. Mobile clients must use the Family API; direct
+    // Firestore access to family documents and subcollections remains denied.
     match /families/{familyId} {
       allow read, write: if false;
     }
