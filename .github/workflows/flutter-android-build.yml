@@ -142,13 +142,14 @@ jobs:
               exit 0
             fi
 
-            if [ "$attempt" -eq 2 ] || ! grep -Eq               'Archive is not a ZIP archive|Failed to install.*NDK|InstallFailedException'               "apk-build-attempt-${attempt}.log"; then
+            if [ "$attempt" -eq 2 ] || ! grep -Eq 'Archive is not a ZIP archive|Error reading Zip content from a SeekableByteChannel|Failed to install.*NDK|InstallFailedException' "apk-build-attempt-${attempt}.log"; then
               exit "$build_status"
             fi
 
-            echo "::warning::Detected a corrupted Android NDK archive. Clearing only the incomplete NDK download and retrying once."
+            echo "::warning::Detected a corrupted Android NDK archive. Clearing the incomplete NDK download and retrying once."
             rm -rf "${ANDROID_HOME}/ndk/${NDK_VERSION}"
             rm -rf "${ANDROID_HOME}/.temp/"* "${HOME}/.android/cache/"*
+            sleep 15
           done
 
       - name: Print Android debug signing certificate SHA-1
