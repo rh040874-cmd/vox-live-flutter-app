@@ -107,6 +107,7 @@ try {
   const requestRef = doc(host, 'agency_join_requests', 'request-1');
   await assertSucceeds(setDoc(requestRef, {
     agencyId: '12345678',
+    agencyName: 'VOX Host Agency',
     applicantUid: 'host-applicant',
     applicantNumericId: '100010',
     applicantName: 'Host Applicant',
@@ -146,6 +147,7 @@ try {
 
   await assertFails(setDoc(doc(member, 'agency_join_requests', 'already-member'), {
     agencyId: '12345678',
+    agencyName: 'VOX Host Agency',
     applicantUid: 'existing-host',
     applicantNumericId: '100011',
     applicantName: 'Existing Host',
