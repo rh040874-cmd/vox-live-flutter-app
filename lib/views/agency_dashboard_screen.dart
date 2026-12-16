@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../models/agency_model.dart';
 import '../providers/app_state.dart';
@@ -379,15 +380,36 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
                                     fontSize: 16,
                                   ),
                                 ),
-                                Text(
-                                  'ID: ${agency.agencyId} · Commission: ${agency.commissionPercent}%',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: VoxTheme.emeraldGreen,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        'Host Agency ID: ${agency.agencyId} · Commission: ${agency.commissionPercent}%',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: VoxTheme.emeraldGreen,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                    IconButton(
+                                      tooltip: 'Copy Host Agency ID',
+                                      visualDensity: VisualDensity.compact,
+                                      constraints: const BoxConstraints.tightFor(width: 30, height: 30),
+                                      padding: EdgeInsets.zero,
+                                      onPressed: () async {
+                                        await Clipboard.setData(ClipboardData(text: agency.agencyId));
+                                        if (mounted) {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            const SnackBar(content: Text('Host Agency ID copied.')),
+                                          );
+                                        }
+                                      },
+                                      icon: const Icon(Icons.copy_rounded, size: 15, color: VoxTheme.emeraldGreen),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),
