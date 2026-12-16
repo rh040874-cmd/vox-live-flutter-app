@@ -2,16 +2,20 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import '../models/couple_model.dart';
+import 'room_backend_api.dart';
 
-/// Service managing active Couple / CP relationships, intimacy point progression,
-/// and real-time badge level streams.
+/// Couple / CP real-time reads plus consent-based actions backed by the Worker.
+/// The client never creates or mutates trusted /couples documents directly.
 class CoupleService {
   final FirebaseFirestore _firestore;
+  final RoomBackendApi _api;
 
-  CoupleService({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
+  CoupleService({
+    FirebaseFirestore? firestore,
+    RoomBackendApi? api,
+  })  : _firestore = firestore ?? FirebaseFirestore.instance,
+        _api = api ?? RoomBackendApi();
 
-  /// Streams a specific couple document by [coupleId].
   Stream<CoupleModel?> streamCoupleById(String coupleId) {
     if (coupleId.trim().isEmpty) return Stream<CoupleModel?>.value(null);
     return _firestore
@@ -28,12 +32,10 @@ class CoupleService {
     });
   }
 
-  /// Streams the active [CoupleModel] for [userId], checking both `user1Id` and `user2Id`.
+  /// Streams the active CoupleModel for userId, checking both participant fields.
   Stream<CoupleModel?> streamActiveCoupleForUser(String userId) {
     final cleanUid = userId.trim();
-    if (cleanUid.isEmpty) {
-      return Stream<CoupleModel?>.value(null);
-    }
+    if (cleanUid.isEmpty) return Stream<CoupleModel?>.value(null);
 
     final controller = StreamController<CoupleModel?>.broadcast();
     CoupleModel? matchAsUser1;
@@ -91,8 +93,35 @@ class CoupleService {
     return controller.stream;
   }
 
-  // Creation, consent, and intimacy progression are intentionally not client-writable.
-  // The current UI only reads couple badges; a server-backed invite/accept flow is required
-  // before any client-facing mutation API is exposed.
+  Future<Map<String, dynamic>> getMyStatus() {
+    return _api.post('/v1/couple/status', const <String, dynamic>{});
+  }
 
+  /// Sends a consent invitation. The other user must explicitly accept it.
+  Future<Map<String, dynamic>> invitePartner(String targetUserId) {
+    return _api.post('/v1/couple/invite', <String, dynamic>{
+      'targetUserId': targetUserId.trim(),
+    });
+  }
+
+  /// The invited person can accept or decline; the sender can cancel.
+  Future<Map<String, dynamic>> respondToInvitation({
+    required String inviteId,
+    required bool accept,
+  }) {
+    return _api.post('/v1/couple/respond', <String, dynamic>{
+      'inviteId': inviteId.trim(),
+      'accept': accept,
+    });
+  }
+
+  /// Either partner can end the relationship; the Worker updates both profiles.
+  Future<Map<String, dynamic>> endRelationship(String coupleId) {
+    return _api.post('/v1/couple/end', <String, dynamic>{
+      if (coupleId.trim().isNotEmpty) 'coupleId': coupleId.trim(),
+    });
+  }
+
+  @visibleForTesting
+  RoomBackendApi get debugApi => _api;
 }
