@@ -13,6 +13,7 @@ import 'profile/profile_screen.dart';
 import 'modals/wallet_recharge_sheet.dart';
 import 'auth/auth_screen.dart';
 import 'auth/complete_profile_screen.dart';
+import '../views/host_center_request_watcher.dart';
 
 class MainShellScreen extends StatelessWidget {
   const MainShellScreen({super.key});
@@ -296,6 +297,9 @@ class MainShellScreen extends StatelessWidget {
                 ],
               ),
             ),
+
+            // Consent popup for incoming Host Agency invitations and admin assignments.
+            HostCenterRequestWatcher(appState: appState),
 
             // Live Voice Audio Stage Overlay (Full-screen viewport)
             if (appState.activeRoom != null && !appState.isStageMinimized)
