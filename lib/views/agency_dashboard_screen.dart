@@ -710,9 +710,24 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
                   ),
                 ),
                 const SizedBox(height: 10),
-                _requestInfoTile(Icons.business_rounded, 'HOST AGENCY', 'Agency: ${request.agencyId}', 'Request is for this agency'),
-                const SizedBox(height: 8),
-                _requestInfoTile(Icons.badge_outlined, 'AGENCY DETAILS', 'Agency ID: ${request.agencyId}', 'Open the Host Center to view the full agency profile'),
+                _requestInfoTile(Icons.business_rounded, 'HOST AGENCY', request.agencyName, 'Agency ID: ${request.agencyId}'),
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(11),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF211A36),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: Colors.white10),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.schedule_rounded, color: Color(0xFF9A83C9), size: 16),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text('Received: ${_formatTimestamp(request.createdAt)}', style: const TextStyle(color: Color(0xFFB2A8C8), fontSize: 10))),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 16),
                 const Text('Review this application before adding the host to your roster.', style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 10, height: 1.4)),
                 const SizedBox(height: 14),
