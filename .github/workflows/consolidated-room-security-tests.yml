@@ -227,7 +227,7 @@ jobs:
         run: npm install --no-save --no-package-lock firebase-tools@15.39.0 @firebase/rules-unit-testing@6.0.0 firebase@13.5.0
 
       - name: Verify Firestore and Storage rules in local emulators
-        run: npx --no-install firebase emulators:exec --only firestore,storage --project demo-vox-live-rules "node test/firestore_rules_wallets.test.mjs && node test/firestore_rules_direct_chat.test.mjs && node test/firestore_rules_room_chat.test.mjs && node test/firebase_storage_rules.test.mjs"
+        run: npx --no-install firebase emulators:exec --only firestore,storage --project demo-vox-live-rules "node test/firestore_rules_wallets.test.mjs && node test/firestore_rules_direct_chat.test.mjs && node test/firestore_rules_room_chat.test.mjs && node test/firestore_rules_social_graph.test.mjs && node test/firebase_storage_rules.test.mjs"
 
       - name: Set up JDK 17 for Android Gradle configuration
         uses: actions/setup-java@v6
