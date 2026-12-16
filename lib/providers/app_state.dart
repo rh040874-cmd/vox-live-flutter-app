@@ -2092,19 +2092,21 @@ class AppState extends ChangeNotifier {
           targetUserId: targetUserId,
         );
       } else {
-        await _socialService.followUser(
+        final didCreateFollow = await _socialService.followUser(
           currentUserId: _currentUser.id,
           targetUserId: targetUserId,
         );
-        await _notificationService.sendNotification(
-          recipientUserId: targetUserId,
-          title: 'New Follower! 👤',
-          body: '${_currentUser.name} started following you.',
-          type: 'follow',
-          senderId: _currentUser.id,
-          senderName: _currentUser.name,
-          senderAvatar: _currentUser.avatar,
-        );
+        if (didCreateFollow) {
+          await _notificationService.sendNotification(
+            recipientUserId: targetUserId,
+            title: 'New Follower! 👤',
+            body: '${_currentUser.name} started following you.',
+            type: 'follow',
+            senderId: _currentUser.id,
+            senderName: _currentUser.name,
+            senderAvatar: _currentUser.avatar,
+          );
+        }
       }
     } catch (e) {
       debugPrint('[AppState] Error toggling follow: $e');
