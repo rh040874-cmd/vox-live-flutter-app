@@ -687,6 +687,125 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Consent-first invitation from an agency owner to a VOX host.
+    match /agency_host_invitations/{invitationId} {
+      allow create: if isNotBannedAccount()
+                    && isAgencyOwner(request.resource.data.agencyId)
+                    && request.resource.data.agencyOwnerUid == request.auth.uid
+                    && request.resource.data.keys().hasAll([
+                      'agencyId', 'agencyName', 'agencyOwnerUid', 'agencyOwnerName',
+                      'hostUid', 'hostNumericId', 'hostName', 'hostAvatar',
+                      'monthlyTarget', 'status', 'createdAt', 'updatedAt'
+                    ])
+                    && request.resource.data.keys().hasOnly([
+                      'agencyId', 'agencyName', 'agencyOwnerUid', 'agencyOwnerName',
+                      'hostUid', 'hostNumericId', 'hostName', 'hostAvatar',
+                      'monthlyTarget', 'status', 'createdAt', 'updatedAt'
+                    ])
+                    && isValidId(request.resource.data.agencyId)
+                    && request.resource.data.agencyName == get(/databases/$(database)/documents/agencies/$(request.resource.data.agencyId)).data.agencyName
+                    && request.resource.data.agencyOwnerName is string
+                    && request.resource.data.agencyOwnerName.size() > 0
+                    && request.resource.data.agencyOwnerName.size() <= 50
+                    && request.resource.data.hostUid is string
+                    && request.resource.data.hostUid != request.auth.uid
+                    && exists(/databases/$(database)/documents/publicProfiles/$(request.resource.data.hostUid))
+                    && request.resource.data.hostNumericId == get(/databases/$(database)/documents/publicProfiles/$(request.resource.data.hostUid)).data.numericId
+                    && request.resource.data.hostName == get(/databases/$(database)/documents/publicProfiles/$(request.resource.data.hostUid)).data.name
+                    && request.resource.data.hostAvatar == get(/databases/$(database)/documents/publicProfiles/$(request.resource.data.hostUid)).data.avatar
+                    && request.resource.data.monthlyTarget is int
+                    && request.resource.data.monthlyTarget > 0
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time
+                    && !exists(/databases/$(database)/documents/host_earnings/$(request.resource.data.hostUid))
+                    && (!('isAgencyMember' in get(/databases/$(database)/documents/users/$(request.resource.data.hostUid)).data)
+                        || get(/databases/$(database)/documents/users/$(request.resource.data.hostUid)).data.isAgencyMember != true);
+      allow read: if isAuthenticated() && (
+        resource.data.hostUid == request.auth.uid ||
+        isAgencyOwner(resource.data.agencyId) ||
+        isPlatformAdmin() ||
+        isSuperAdmin()
+      );
+      allow update: if isAuthenticated() && (
+        (
+          resource.data.hostUid == request.auth.uid
+          && resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'hostRespondedAt', 'updatedAt'
+          ])
+          && request.resource.data.status in ['accepted_by_host', 'rejected_by_host']
+          && request.resource.data.hostRespondedAt == request.time
+          && request.resource.data.updatedAt == request.time
+        )
+        ||
+        (
+          isAgencyOwner(resource.data.agencyId)
+          && resource.data.status == 'accepted_by_host'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'registeredAt', 'updatedAt'
+          ])
+          && request.resource.data.status == 'registered'
+          && request.resource.data.registeredAt == request.time
+          && request.resource.data.updatedAt == request.time
+        )
+      );
+      allow delete: if false;
+    }
+
+    // Platform-admin assignment of an Agency ID/name to a selected user.
+    // The recipient must accept and create the agency through the trusted Worker.
+    match /agency_assignment_requests/{requestId} {
+      allow create: if isNotBannedAccount()
+                    && (isPlatformAdmin() || isSuperAdmin())
+                    && request.resource.data.keys().hasAll([
+                      'agencyId', 'agencyName', 'targetOwnerUid',
+                      'targetOwnerNumericId', 'targetOwnerName',
+                      'requestedByUid', 'requestedByName',
+                      'status', 'createdAt', 'updatedAt'
+                    ])
+                    && request.resource.data.keys().hasOnly([
+                      'agencyId', 'agencyName', 'targetOwnerUid',
+                      'targetOwnerNumericId', 'targetOwnerName',
+                      'requestedByUid', 'requestedByName',
+                      'status', 'createdAt', 'updatedAt'
+                    ])
+                    && isValidId(request.resource.data.agencyId)
+                    && request.resource.data.agencyName is string
+                    && request.resource.data.agencyName.size() > 0
+                    && request.resource.data.agencyName.size() <= 80
+                    && request.resource.data.targetOwnerUid is string
+                    && exists(/databases/$(database)/documents/publicProfiles/$(request.resource.data.targetOwnerUid))
+                    && request.resource.data.targetOwnerNumericId == get(/databases/$(database)/documents/publicProfiles/$(request.resource.data.targetOwnerUid)).data.numericId
+                    && request.resource.data.targetOwnerName == get(/databases/$(database)/documents/publicProfiles/$(request.resource.data.targetOwnerUid)).data.name
+                    && request.resource.data.requestedByUid == request.auth.uid
+                    && request.resource.data.requestedByName is string
+                    && request.resource.data.requestedByName.size() > 0
+                    && request.resource.data.requestedByName.size() <= 50
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time
+                    && !exists(/databases/$(database)/documents/agencies/$(request.resource.data.agencyId))
+                    && (!('isAgencyMember' in get(/databases/$(database)/documents/users/$(request.resource.data.targetOwnerUid)).data)
+                        || get(/databases/$(database)/documents/users/$(request.resource.data.targetOwnerUid)).data.isAgencyMember != true);
+      allow read: if isAuthenticated() && (
+        resource.data.targetOwnerUid == request.auth.uid ||
+        isPlatformAdmin() ||
+        isSuperAdmin()
+      );
+      allow update: if isAuthenticated()
+                    && resource.data.targetOwnerUid == request.auth.uid
+                    && resource.data.status == 'pending'
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'status', 'reviewedBy', 'reviewedAt', 'updatedAt'
+                    ])
+                    && request.resource.data.status in ['approved', 'rejected']
+                    && request.resource.data.reviewedBy == request.auth.uid
+                    && request.resource.data.reviewedAt == request.time
+                    && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
     match /agencies/{agencyId} {
       allow read: if canReadAgency(agencyId);
       // A newly created agency starts with zero financial counters. Payout
