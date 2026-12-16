@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter/services.dart';
 import '../../providers/app_state.dart';
 import 'my_bag_screen.dart';
 import 'badge_center_screen.dart';
@@ -168,12 +169,23 @@ class ProfileScreen extends StatelessWidget {
                           runSpacing: 4,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Text(
-                              'ID: #${user.numericId}',
-                              style: const TextStyle(
-                                color: Color(0xFF94A3B8),
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
+                            GestureDetector(
+                              onTap: () {
+                                Clipboard.setData(ClipboardData(text: user.id));
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('Account UID copied')),
+                                );
+                              },
+                              child: Tooltip(
+                                message: 'Tap to copy your account UID for Family or CP invites',
+                                child: Text(
+                                  'ID: #${user.numericId}  ⧉',
+                                  style: const TextStyle(
+                                    color: Color(0xFF94A3B8),
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                               ),
                             ),
                             Container(
