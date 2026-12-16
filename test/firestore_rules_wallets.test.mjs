@@ -145,7 +145,8 @@ try {
     giftId: 'rose',
   }));
 
-  console.log('PASS: per-user wallet ledger is private and server-authored.');\n  console.log('PASS: legacy wallet reads stay available to their owner.');
+  console.log('PASS: per-user wallet ledger is private and server-authored.');
+  console.log('PASS: legacy wallet reads stay available to their owner.');
   console.log('PASS: wallet creation and balance mutations are server-only.');
   console.log('PASS: root financial transaction records are server-only.');
   console.log('PASS: couple records are private to their two members.');
