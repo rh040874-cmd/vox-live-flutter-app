@@ -3,6 +3,7 @@ name: VOX LIVE Flutter Build & Verification
 on:
   push:
     branches:
+      - master
       - import-vox-live-source
       - feature/vox-live-room-profile-upgrades
     paths:
