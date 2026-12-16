@@ -1,8 +1,8 @@
 import 'dart:math';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/agency_model.dart';
 import '../providers/app_state.dart';
@@ -65,15 +65,22 @@ class _HostCenterApplicationState extends State<HostCenterApplication> {
   }
 
   Future<void> _createAgency() async {
-    final phone = _phoneController.text.trim();
+    final rawPhone = _phoneController.text.trim();
     final name = _agencyNameController.text.trim();
     final bdId = _bdIdController.text.trim();
-    if (phone.isEmpty || name.isEmpty) {
+    if (rawPhone.isEmpty || name.isEmpty) {
       _showMessage('Phone number and agency name are required.');
       return;
     }
-    if (phone.length < 7 || phone.length > 20) {
-      _showMessage('Please enter a valid phone number.');
+    final phoneDigits = rawPhone.replaceAll(RegExp(r'[^0-9]'), '');
+    final nationalNumber = phoneDigits.startsWith('92')
+        ? phoneDigits.substring(2)
+        : phoneDigits.startsWith('0')
+            ? phoneDigits.substring(1)
+            : phoneDigits;
+    final phone = '+92$nationalNumber';
+    if (nationalNumber.length < 7 || nationalNumber.length > 12) {
+      _showMessage('Please enter a valid Pakistan phone number.');
       return;
     }
 
