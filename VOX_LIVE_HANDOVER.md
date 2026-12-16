@@ -7,37 +7,59 @@
 - Android application ID: `com.voxlive.app`
 - iOS bundle ID: `com.voxlive.app`
 - Storage bucket: `vox-live-48978.firebasestorage.app`
+- Cloudflare Worker API: `https://vox-live-room-api.husnain-ifra.workers.dev`
+- Flutter/Dart CI SDK: Flutter 3.50.3 (Dart 3.13+)
+- iOS deployment target: 15.0
 
 ## Included Flutter project
 
-This archive contains the full tracked Flutter project, not just `lib/`:
-
-- `lib/`, `test/`, `assets/`
-- `android/`, `ios/`
-- `pubspec.yaml`, `pubspec.lock`
-- `lib/firebase_options.dart`
-- `android/app/google-services.json` (the matching `com.voxlive.app` Firebase client is included)
-- `firebase/firestore.rules`, `firebase/storage.rules`, `firebase.json`, `.firebaserc`
+This archive contains the full tracked Flutter project, not just `lib/`: `lib/`, `test/`, `assets/`, `android/`, `ios/`, `pubspec.yaml`, `pubspec.lock`, Android Gradle wrapper, `lib/firebase_options.dart`, `android/app/google-services.json`, `firebase/firestore.rules`, `firebase/storage.rules`, `firebase.json`, and `.firebaserc`.
 
 ## FlutLab import
 
 1. Import the complete ZIP as a Flutter project in FlutLab.
 2. Keep the full folder structure; do not upload only the `lib` directory.
 3. Run package resolution / `flutter pub get`.
-4. Build Android after the import. The project was configured and verified through GitHub Actions.
+4. Build Android after the import.
 
-The Android Firebase config was checked against the Gradle `applicationId` and Dart `FirebaseOptions.android.appId`.
+GitHub changes do not appear in FlutLab automatically. Download and import the newly generated full project ZIP after code changes are verified.
+
+## Room, Family and Couple functionality
+
+- Room creation defaults to 10 seats; supported capacities are 10, 15 and 20. Room settings retain seat capacity, room cover and theme.
+- Room lock requires a four-digit PIN; the server verifies the PIN before allowing entry.
+- Room music is uploaded to private owner-scoped storage and streamed through the authenticated Worker. Only permitted owners/hosts can manage playback; original room owner permissions survive host transfer.
+- Rooms persist when a host/owner leaves; ordinary leave does not archive a room. Platform-admin-only archive behavior is enforced in the staging Worker candidate.
+- Mine/Profile exposes the user's own room shortcut, profile-picture upload and a copy-account-UID action.
+- Family Center uses authenticated Worker endpoints for create, invite, accept/decline, member removal, leave, ownership transfer, close and status. A user can only join after accepting an invitation; family size is limited to 20.
+- Couple Center provides consent-based CP invite, accept/decline/cancel, status and end actions. Both profiles are unlinked when CP ends.
+- Couple and Family direct client writes are blocked by Firestore rules; trusted state is server-authored.
 
 ## Validation and deployment boundary
 
-- Flutter tests and Android debug build are verified by GitHub Actions for the specific source commit recorded in the handover.
-- Firestore and Storage rules passed the Firebase Emulator Suite on the demo project `demo-vox-live-room-security`.
-- Family collection access is intentionally denied until a trusted Family backend and membership/invitation flow exist.
-- **Firebase rules have not been deployed to the live project.**
-- **The Cloudflare Worker candidate has not been deployed to production.** The staged build is included separately under `cloudflare-worker-staging/` in the consolidated delivery.
-- Do not paste or commit Cloudflare secret values. Configure them only as encrypted Worker secrets in the Cloudflare dashboard.
-- No release signing keystore is included. The verified Android output is a debug APK; Play Store release signing requires the owner's own release keystore.
+- The GitHub quality gate runs Dart analysis, Flutter tests, Firestore and Storage Emulator tests, and Android Gradle configuration checks.
+- Family/Couple security tests verify that family documents and subcollections are not directly readable or writable by app clients, Couple records can only be read by their participants, and CP invitations remain server-only.
+- The Cloudflare Worker changes including Family/Couple lifecycle endpoints, Anti-Kick, room PIN, 10/15/20 seats, room music and persistent-room protections are on the private `worker-bundle-staging` branch. The staging CI test suite passed, but this candidate has **not** been deployed to production.
+- The live Cloudflare Worker remains on the previously deployed production version. Do not assume the staging-only features are active in the live app until a separate non-production Firebase/Worker end-to-end test and production release are completed.
+- Firebase Firestore and Storage rules have only been tested in local emulators; they have **not** been deployed to the live Firebase project.
+- Preserve the existing Cloudflare production `ALLOWED_ORIGINS` list, including the FlutLab preview origin, during any future release.
 
-## Free-tier note
+## Google Sign-In
 
-The project targets the Firebase Spark project ID above. No paid-plan upgrade or card entry was performed as part of this work. Always check provider quotas and current plan limits before opening the service publicly.
+- The sign-in screen already includes Google sign-in and the Android Firebase config has exactly one matching `com.voxlive.app` client.
+- Add the SHA-1 fingerprint of the actual APK signing certificate used for the installed build to Firebase Console → Project Settings → Android app `com.voxlive.app` → SHA certificate fingerprints. Then download a fresh `google-services.json`, replace `android/app/google-services.json`, and rebuild.
+- Google account 2-Step Verification is not a substitute for adding the APK signing certificate fingerprint.
+- Google Sign-In still requires a physical-device test after the matching SHA-1 is registered.
+
+## Google Play Billing
+
+- The Android Wallet screen verifies purchase tokens through the authenticated Worker; client-side success alone does not credit coins.
+- The Worker requires encrypted secrets `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY` and `BILLING_BINDING_SECRET` (optional `BILLING_BINDING_SECRET_PREVIOUS` during rotation). These values must be added in Cloudflare Worker Settings → Variables and Secrets as Secret values; do not commit or paste them into chat.
+- The Google Play Console products must exist and match the Android product IDs: `vox_coins_starter_10k`, `vox_coins_starter_50k`, `vox_coins_bronze_220k`, `vox_coins_silver_600k`, `vox_coins_gold_1350k`, `vox_coins_diamond_3000k`.
+- Service-account access, secrets, Play Console product setup and an internal-testing purchase must all be completed before recharge is enabled for public users.
+
+## Release signing and rollout
+
+- A debug APK is for testing only. No owner's Play Store release keystore is included; create/use the owner's secure release keystore before generating a Play Store AAB.
+- Do not deploy the Worker candidate or Firebase rules directly to live from a staging build. First test on a separate non-production Firebase/Worker environment, verify FlutLab preview CORS, room audio, uploads, Family/CP flows and billing, then use a separately reviewed production release.
+- No paid-plan upgrade or card entry was performed as part of this work. Check provider quotas and current plan limits before public launch.
