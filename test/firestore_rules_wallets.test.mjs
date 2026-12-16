@@ -31,6 +31,13 @@ try {
       coinBalance: 0,
       diamondBalance: 50,
     });
+    await setDoc(doc(db, 'users/alice/transactions/recharge'), {
+      type: 'recharge',
+      coinsAmount: 10000,
+      diamondsAmount: 0,
+      description: 'Verified Google Play recharge',
+      timestamp: new Date(),
+    });
     await setDoc(doc(db, 'transactions/seeded'), {
       senderId: 'alice',
       receiverId: 'bob',
@@ -58,6 +65,19 @@ try {
   });
 
   const aliceDb = testEnv.authenticatedContext('alice').firestore();
+
+  // A user can read their own server-authored wallet ledger, but cannot
+  // read another account's ledger or forge a transaction entry.
+  await assertSucceeds(getDoc(doc(aliceDb, 'users/alice/transactions/recharge')));
+  const bobDb = testEnv.authenticatedContext('bob').firestore();
+  await assertFails(getDoc(doc(bobDb, 'users/alice/transactions/recharge')));
+  await assertFails(setDoc(doc(aliceDb, 'users/alice/transactions/forged'), {
+    type: 'recharge',
+    coinsAmount: 999999999,
+    diamondsAmount: 0,
+    description: 'Forged recharge',
+    timestamp: new Date(),
+  }));
 
   // Legacy wallet reads remain available to the account owner.
   await assertSucceeds(getDoc(doc(aliceDb, 'wallets/alice')));
@@ -125,7 +145,7 @@ try {
     giftId: 'rose',
   }));
 
-  console.log('PASS: legacy wallet reads stay available to their owner.');
+  console.log('PASS: per-user wallet ledger is private and server-authored.');\n  console.log('PASS: legacy wallet reads stay available to their owner.');
   console.log('PASS: wallet creation and balance mutations are server-only.');
   console.log('PASS: root financial transaction records are server-only.');
   console.log('PASS: couple records are private to their two members.');
