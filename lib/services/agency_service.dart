@@ -526,6 +526,21 @@ class AgencyService {
     });
   }
 
+  /// Streams agency assignment requests for the platform-admin review ledger.
+  Stream<List<AgencyAssignmentRequest>> streamAllAgencyAssignmentRequests() {
+    return _firestore
+        .collection('agency_assignment_requests')
+        .snapshots()
+        .map((snapshot) {
+      final values = snapshot.docs.map(AgencyAssignmentRequest.fromDocument).toList();
+      values.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return values;
+    }).handleError((Object error) {
+      debugPrint('[AgencyService] streamAllAgencyAssignmentRequests error: $error');
+      return <AgencyAssignmentRequest>[];
+    });
+  }
+
   /// Recipient accepts/rejects an agency assignment. Accepting uses the existing
   /// Worker create route under the target user's own verified Firebase identity.
   Future<void> respondToAgencyAssignmentRequest({
