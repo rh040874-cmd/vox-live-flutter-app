@@ -284,15 +284,111 @@ class _HostCenterApplicationState extends State<HostCenterApplication> {
                         child: Row(
                           children: [
                             Expanded(
-                              child: Text(
-                                'Agency ID: ${request.agencyId}',
-                                style: const TextStyle(color: Colors.white70, fontSize: 12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    request.agencyName,
+                                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    'Agency ID: ${request.agencyId}',
+                                    style: const TextStyle(color: Color(0xFFB77BFF), fontSize: 10),
+                                  ),
+                                ],
                               ),
                             ),
                             _statusChip(request.status),
                           ],
                         ),
                       )),
+                ],
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 14),
+        StreamBuilder<List<AgencyHostInvitation>>(
+          stream: widget.appState.agencyService.streamMyHostInvitations(uid),
+          builder: (context, snapshot) {
+            final invitations = snapshot.data ?? const <AgencyHostInvitation>[];
+            if (invitations.isEmpty) return const SizedBox.shrink();
+            return Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFF171329),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: Colors.white10),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Host Agency Invitations', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 9),
+                  ...invitations.map((invite) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.business_center_rounded, color: Color(0xFFB77BFF), size: 20),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(invite.agencyName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 11)),
+                              const SizedBox(height: 2),
+                              Text('Agency ID: ${invite.agencyId} · From ${invite.agencyOwnerName}', style: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 9)),
+                            ],
+                          ),
+                        ),
+                        _statusChip(invite.status),
+                      ],
+                    ),
+                  )),
+                ],
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 14),
+        StreamBuilder<List<AgencyAssignmentRequest>>(
+          stream: widget.appState.agencyService.streamMyAgencyAssignmentRequests(uid),
+          builder: (context, snapshot) {
+            final assignments = snapshot.data ?? const <AgencyAssignmentRequest>[];
+            if (assignments.isEmpty) return const SizedBox.shrink();
+            return Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFF171329),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: Colors.white10),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Agency Assignments', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 9),
+                  ...assignments.map((request) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.apartment_rounded, color: Color(0xFFB77BFF), size: 20),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(request.agencyName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 11)),
+                              const SizedBox(height: 2),
+                              Text('Agency ID: ${request.agencyId}', style: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 9)),
+                            ],
+                          ),
+                        ),
+                        _statusChip(request.status),
+                      ],
+                    ),
+                  )),
                 ],
               ),
             );
