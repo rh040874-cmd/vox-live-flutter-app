@@ -42,10 +42,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Flutter 3.41.7
+      - name: Set up Flutter 3.50.3
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.41.7'
+          flutter-version: '3.50.3'
           channel: stable
           cache: true
 
@@ -168,7 +168,7 @@ jobs:
         run: |
           {
             echo "## VOX LIVE Android Debug Build"
-            echo "- Flutter version: 3.41.7"
+            echo "- Flutter version: 3.50.3"
             echo "- Dart analysis step outcome: ${{ steps.analyze.outcome }}"
             echo "- Flutter test step outcome: ${{ steps.tests.outcome }}"
             echo "- APK build outcome: ${{ job.status }}"
@@ -199,10 +199,10 @@ jobs:
           git commit -m "assets(ios): generate VOX LIVE app icon variants"
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
-      - name: Set up Flutter 3.41.7
+      - name: Set up Flutter 3.50.3
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.41.7'
+          flutter-version: '3.50.3'
           channel: stable
           cache: true
 
