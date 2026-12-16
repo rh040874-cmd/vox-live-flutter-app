@@ -618,16 +618,18 @@ service cloud.firestore {
     match /agency_join_requests/{requestId} {
       allow create: if isNotBannedAccount()
                     && request.resource.data.keys().hasAll([
-                      'agencyId', 'applicantUid', 'applicantNumericId',
+                      'agencyId', 'agencyName', 'applicantUid', 'applicantNumericId',
                       'applicantName', 'applicantAvatar', 'status',
                       'createdAt', 'updatedAt'
                     ])
                     && request.resource.data.keys().hasOnly([
-                      'agencyId', 'applicantUid', 'applicantNumericId',
+                      'agencyId', 'agencyName', 'applicantUid', 'applicantNumericId',
                       'applicantName', 'applicantAvatar', 'status',
                       'createdAt', 'updatedAt'
                     ])
                     && isValidId(request.resource.data.agencyId)
+                    && request.resource.data.agencyName is string
+                    && request.resource.data.agencyName == get(/databases/$(database)/documents/agencies/$(request.resource.data.agencyId)).data.agencyName
                     && request.resource.data.applicantUid == request.auth.uid
                     && request.resource.data.applicantNumericId is string
                     && request.resource.data.applicantNumericId.size() <= 32
