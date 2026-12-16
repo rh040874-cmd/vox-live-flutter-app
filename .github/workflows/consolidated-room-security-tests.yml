@@ -131,7 +131,7 @@ jobs:
 
           profile = "lib/screens/profile/profile_screen.dart"
           remove_method(profile, "  void _showStore(", "  void _openMyBag(")
-          remove_method(profile, "  void _showHostCenter(", "  void _showFamily(")
+          # Keep _showHostCenter: the Mine menu now routes through this method.
           replace_once(profile, "import 'outfit_store_sheet.dart';\n", "")
           replace_once(profile, "import 'modals/host_center_sheet.dart';\n", "")
 
