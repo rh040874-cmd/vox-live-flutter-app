@@ -613,6 +613,76 @@ service cloud.firestore {
           && data.monthlyTarget is int && data.monthlyTarget > 0
           && data.commissionCut is int && data.commissionCut >= 0;
     }
+    // Host applicants may submit a pending request for an existing active agency.
+    // The Worker performs actual membership creation after an owner approves.
+    match /agency_join_requests/{requestId} {
+      allow create: if isNotBannedAccount()
+                    && request.resource.data.keys().hasAll([
+                      'agencyId', 'applicantUid', 'applicantNumericId',
+                      'applicantName', 'applicantAvatar', 'status',
+                      'createdAt', 'updatedAt'
+                    ])
+                    && request.resource.data.keys().hasOnly([
+                      'agencyId', 'applicantUid', 'applicantNumericId',
+                      'applicantName', 'applicantAvatar', 'status',
+                      'createdAt', 'updatedAt'
+                    ])
+                    && isValidId(request.resource.data.agencyId)
+                    && request.resource.data.applicantUid == request.auth.uid
+                    && request.resource.data.applicantNumericId is string
+                    && request.resource.data.applicantNumericId.size() <= 32
+                    && request.resource.data.applicantName is string
+                    && request.resource.data.applicantName.size() > 0
+                    && request.resource.data.applicantName.size() <= 50
+                    && request.resource.data.applicantAvatar is string
+                    && request.resource.data.applicantAvatar.size() <= 500
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.createdAt == request.time
+                    && request.resource.data.updatedAt == request.time
+                    && exists(/databases/$(database)/documents/agencies/$(request.resource.data.agencyId))
+                    && get(/databases/$(database)/documents/agencies/$(request.resource.data.agencyId)).data.status == 'active'
+                    && (!('isAgencyMember' in liveUserData()) || liveUserData().isAgencyMember != true)
+                    && !exists(/databases/$(database)/documents/host_earnings/$(request.auth.uid));
+      allow read: if isAuthenticated() && (
+        resource.data.applicantUid == request.auth.uid ||
+        isAgencyOwner(resource.data.agencyId) ||
+        isStaff()
+      );
+      // Only the agency owner can approve or reject a pending application.
+      // Approval alone does not create membership; the Flutter app calls the
+      // trusted Worker register-host endpoint first.
+      allow update: if isAgencyOwner(resource.data.agencyId)
+                    && resource.data.status == 'pending'
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                      'status', 'reviewedBy', 'reviewedAt', 'updatedAt'
+                    ])
+                    && request.resource.data.status in ['approved', 'rejected']
+                    && request.resource.data.reviewedBy == request.auth.uid
+                    && request.resource.data.reviewedAt == request.time
+                    && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Private contact and BD referral details are visible/editable only by
+    // the verified owner of the corresponding Host Agency.
+    match /agency_private_details/{agencyId} {
+      allow read: if isAgencyOwner(agencyId) || isStaff();
+      allow create, update: if isAgencyOwner(agencyId)
+                            && request.resource.data.keys().hasAll([
+                              'phoneNumber', 'bdId', 'updatedAt'
+                            ])
+                            && request.resource.data.keys().hasOnly([
+                              'phoneNumber', 'bdId', 'updatedAt'
+                            ])
+                            && request.resource.data.phoneNumber is string
+                            && request.resource.data.phoneNumber.size() >= 7
+                            && request.resource.data.phoneNumber.size() <= 32
+                            && request.resource.data.bdId is string
+                            && request.resource.data.bdId.size() <= 64
+                            && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
     match /agencies/{agencyId} {
       allow read: if canReadAgency(agencyId);
       // A newly created agency starts with zero financial counters. Payout
