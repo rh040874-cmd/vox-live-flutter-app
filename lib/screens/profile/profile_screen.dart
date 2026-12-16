@@ -9,6 +9,7 @@ import 'modals/visitors_sheet.dart';
 import 'vip_club_screen.dart';
 import 'my_wallet_screen.dart';
 import 'family_center_screen.dart';
+import 'couple_center_screen.dart';
 import '../../views/agency_dashboard_screen.dart';
 import '../../widgets/avatar_frame_widget.dart';
 import '../../widgets/couple_badge_widget.dart';
@@ -190,9 +191,17 @@ class ProfileScreen extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            CoupleBadgeWidget(
-                              userId: user.id,
-                              fallbackLevel: user.cpLevel,
+                            GestureDetector(
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => CoupleCenterScreen(userId: user.id),
+                                ),
+                              ),
+                              child: CoupleBadgeWidget(
+                                userId: user.id,
+                                fallbackLevel: user.cpLevel,
+                              ),
                             ),
                           ],
                         ),
