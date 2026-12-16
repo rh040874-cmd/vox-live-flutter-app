@@ -49,6 +49,18 @@ try {
       isSuspended: false,
       isAgencyMember: true,
     });
+    await setDoc(doc(db, 'publicProfiles', 'host-applicant'), {
+      id: 'host-applicant',
+      numericId: '100010',
+      name: 'Host Applicant',
+      avatar: '',
+    });
+    await setDoc(doc(db, 'publicProfiles', 'existing-host'), {
+      id: 'existing-host',
+      numericId: '100011',
+      name: 'Existing Host',
+      avatar: '',
+    });
     await setDoc(doc(db, 'agencies', '12345678'), {
       agencyId: '12345678',
       agencyName: 'VOX Host Agency',
