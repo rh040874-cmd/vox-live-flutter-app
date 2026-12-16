@@ -55,6 +55,105 @@ class AgencyJoinRequest {
   }
 }
 
+/// Invitation sent by a Host Agency owner to a verified VOX user.
+class AgencyHostInvitation {
+  final String invitationId;
+  final String agencyId;
+  final String agencyName;
+  final String agencyOwnerUid;
+  final String agencyOwnerName;
+  final String hostUid;
+  final String hostNumericId;
+  final String hostName;
+  final String hostAvatar;
+  final String status;
+  final int monthlyTarget;
+  final DateTime createdAt;
+
+  const AgencyHostInvitation({
+    required this.invitationId,
+    required this.agencyId,
+    required this.agencyName,
+    required this.agencyOwnerUid,
+    required this.agencyOwnerName,
+    required this.hostUid,
+    required this.hostNumericId,
+    required this.hostName,
+    required this.hostAvatar,
+    required this.status,
+    required this.monthlyTarget,
+    required this.createdAt,
+  });
+
+  factory AgencyHostInvitation.fromDocument(
+    DocumentSnapshot<Map<String, dynamic>> doc,
+  ) {
+    final data = doc.data() ?? <String, dynamic>{};
+    return AgencyHostInvitation(
+      invitationId: doc.id,
+      agencyId: (data['agencyId'] ?? '').toString(),
+      agencyName: (data['agencyName'] ?? '').toString(),
+      agencyOwnerUid: (data['agencyOwnerUid'] ?? '').toString(),
+      agencyOwnerName: (data['agencyOwnerName'] ?? '').toString(),
+      hostUid: (data['hostUid'] ?? '').toString(),
+      hostNumericId: (data['hostNumericId'] ?? '').toString(),
+      hostName: (data['hostName'] ?? 'VOX User').toString(),
+      hostAvatar: (data['hostAvatar'] ?? '').toString(),
+      status: (data['status'] ?? 'pending').toString(),
+      monthlyTarget: (data['monthlyTarget'] is num)
+          ? (data['monthlyTarget'] as num).toInt()
+          : 100000,
+      createdAt: _parseDateTime(data['createdAt']),
+    );
+  }
+}
+
+/// Platform-admin request to assign a new Host Agency to a selected VOX user.
+/// The selected user creates the agency after accepting, using the trusted Worker.
+class AgencyAssignmentRequest {
+  final String requestId;
+  final String agencyId;
+  final String agencyName;
+  final String targetOwnerUid;
+  final String targetOwnerNumericId;
+  final String targetOwnerName;
+  final String requestedByUid;
+  final String requestedByName;
+  final String status;
+  final DateTime createdAt;
+
+  const AgencyAssignmentRequest({
+    required this.requestId,
+    required this.agencyId,
+    required this.agencyName,
+    required this.targetOwnerUid,
+    required this.targetOwnerNumericId,
+    required this.targetOwnerName,
+    required this.requestedByUid,
+    required this.requestedByName,
+    required this.status,
+    required this.createdAt,
+  });
+
+  factory AgencyAssignmentRequest.fromDocument(
+    DocumentSnapshot<Map<String, dynamic>> doc,
+  ) {
+    final data = doc.data() ?? <String, dynamic>{};
+    return AgencyAssignmentRequest(
+      requestId: doc.id,
+      agencyId: (data['agencyId'] ?? '').toString(),
+      agencyName: (data['agencyName'] ?? '').toString(),
+      targetOwnerUid: (data['targetOwnerUid'] ?? '').toString(),
+      targetOwnerNumericId: (data['targetOwnerNumericId'] ?? '').toString(),
+      targetOwnerName: (data['targetOwnerName'] ?? 'VOX User').toString(),
+      requestedByUid: (data['requestedByUid'] ?? '').toString(),
+      requestedByName: (data['requestedByName'] ?? 'VOX Admin').toString(),
+      status: (data['status'] ?? 'pending').toString(),
+      createdAt: _parseDateTime(data['createdAt']),
+    );
+  }
+}
+
 /// Talent Agency metadata & accumulated commission ledger stored in `/agencies/{agencyId}`.
 class AgencyModel {
   final String agencyId;
