@@ -128,6 +128,96 @@ class _FamilyCenterScreenState extends State<FamilyCenterScreen> {
     }
   }
 
+  Future<void> _transferOwnership() async {
+    final candidates = _snapshot.members
+        .where((member) => member.userId != context.read<AppState>().currentUser.id)
+        .toList(growable: false);
+    if (candidates.isEmpty) {
+      _showMessage('Add another member before transferring ownership.');
+      return;
+    }
+    final selectedUid = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1742),
+        title: const Text('Transfer Family Ownership', style: TextStyle(color: Colors.white)),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final member in candidates)
+                ListTile(
+                  leading: CircleAvatar(
+                    backgroundImage: member.avatar.trim().isNotEmpty ? NetworkImage(member.avatar) : null,
+                    child: member.avatar.trim().isEmpty ? const Icon(Icons.person_rounded) : null,
+                  ),
+                  title: Text(member.name, style: const TextStyle(color: Colors.white)),
+                  subtitle: Text(member.userId, style: const TextStyle(color: Colors.white54, fontSize: 10)),
+                  onTap: () => Navigator.pop(dialogContext, member.userId),
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+        ],
+      ),
+    );
+    if (selectedUid == null || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await _service.transferOwnership(
+        familyId: _snapshot.familyId,
+        newOwnerUserId: selectedUid,
+      );
+      await _refresh();
+      _showMessage('Family ownership transferred.');
+    } catch (error) {
+      _showMessage(error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _closeFamily() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1742),
+        title: const Text('Close this Family?', style: TextStyle(color: Colors.white)),
+        content: const Text(
+          'This will close the family and remove all members from it. This action cannot be undone.',
+          style: TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Close Family'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await _service.closeFamily(_snapshot.familyId);
+      await _refresh();
+      _showMessage('Family closed. All members have been unlinked.');
+    } catch (error) {
+      _showMessage(error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _leaveFamily() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -401,6 +491,30 @@ class _FamilyCenterScreenState extends State<FamilyCenterScreen> {
                               child: Text(
                                 'You are the Family Owner. Transfer ownership or close the family before leaving.',
                                 style: TextStyle(color: Colors.white54, fontSize: 11),
+                              ),
+                            ),
+                          if (isOwner && _snapshot.members.any((member) => member.userId != user.id))
+                            Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: OutlinedButton.icon(
+                                  onPressed: _busy ? null : _transferOwnership,
+                                  icon: const Icon(Icons.swap_horiz_rounded),
+                                  label: const Text('Transfer Ownership'),
+                                ),
+                              ),
+                            ),
+                          if (isOwner)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: OutlinedButton.icon(
+                                  onPressed: _busy ? null : _closeFamily,
+                                  icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
+                                  label: const Text('Close Family', style: TextStyle(color: Colors.redAccent)),
+                                ),
                               ),
                             ),
                         ],
