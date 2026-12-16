@@ -133,6 +133,153 @@ class AgencyService {
     }
   }
 
+  /// Submits a pending request to join an agency by its shareable agency ID.
+  /// The Firestore rules verify that the target agency exists and that the
+  /// applicant is not already a registered agency host.
+  Future<String> submitJoinRequest({
+    required String agencyId,
+    required String applicantUid,
+    required String applicantNumericId,
+    required String applicantName,
+    String applicantAvatar = '',
+  }) async {
+    final cleanAgencyId = agencyId.trim();
+    final cleanUid = applicantUid.trim();
+    if (cleanAgencyId.isEmpty || cleanUid.isEmpty || applicantName.trim().isEmpty) {
+      throw ArgumentError('Agency ID and applicant profile are required.');
+    }
+    final callerUid = FirebaseAuth.instance.currentUser?.uid;
+    if (callerUid == null || callerUid != cleanUid) {
+      throw StateError('Please sign in again before applying.');
+    }
+
+    final requests = _firestore.collection('agency_join_requests');
+    final existing = await requests
+        .where('agencyId', isEqualTo: cleanAgencyId)
+        .where('applicantUid', isEqualTo: cleanUid)
+        .where('status', isEqualTo: 'pending')
+        .limit(1)
+        .get();
+    if (existing.docs.isNotEmpty) {
+      throw StateError('You already have a pending request for this agency.');
+    }
+
+    final requestRef = requests.doc();
+    await requestRef.set(<String, dynamic>{
+      'agencyId': cleanAgencyId,
+      'applicantUid': cleanUid,
+      'applicantNumericId': applicantNumericId.trim(),
+      'applicantName': applicantName.trim(),
+      'applicantAvatar': applicantAvatar.trim(),
+      'status': 'pending',
+      'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+    return requestRef.id;
+  }
+
+  /// Streams applications created by one applicant.
+  Stream<List<AgencyJoinRequest>> streamMyJoinRequests(String applicantUid) {
+    final uid = applicantUid.trim();
+    if (uid.isEmpty) return Stream.value(const <AgencyJoinRequest>[]);
+    return _firestore
+        .collection('agency_join_requests')
+        .where('applicantUid', isEqualTo: uid)
+        .snapshots()
+        .map((snapshot) {
+      final requests = snapshot.docs
+          .map(AgencyJoinRequest.fromDocument)
+          .toList();
+      requests.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return requests;
+    }).handleError((Object error) {
+      debugPrint('[AgencyService] streamMyJoinRequests error: $error');
+      return <AgencyJoinRequest>[];
+    });
+  }
+
+  /// Streams all join applications for an agency owner.
+  Stream<List<AgencyJoinRequest>> streamJoinRequests(String agencyId) {
+    final cleanId = agencyId.trim();
+    if (cleanId.isEmpty) return Stream.value(const <AgencyJoinRequest>[]);
+    return _firestore
+        .collection('agency_join_requests')
+        .where('agencyId', isEqualTo: cleanId)
+        .snapshots()
+        .map((snapshot) {
+      final requests = snapshot.docs
+          .map(AgencyJoinRequest.fromDocument)
+          .toList();
+      requests.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return requests;
+    }).handleError((Object error) {
+      debugPrint('[AgencyService] streamJoinRequests error: $error');
+      return <AgencyJoinRequest>[];
+    });
+  }
+
+  /// Approves or rejects an application. Approval first goes through the
+  /// existing trusted Worker host-registration transaction.
+  Future<void> reviewJoinRequest({
+    required AgencyJoinRequest request,
+    required String agencyId,
+    required String reviewerUid,
+    required bool approve,
+    int monthlyTarget = 100000,
+  }) async {
+    final cleanAgencyId = agencyId.trim();
+    final cleanReviewerUid = reviewerUid.trim();
+    if (cleanAgencyId.isEmpty || cleanReviewerUid.isEmpty ||
+        request.agencyId != cleanAgencyId || request.status != 'pending') {
+      throw StateError('This application is no longer available for review.');
+    }
+    final callerUid = FirebaseAuth.instance.currentUser?.uid;
+    if (callerUid == null || callerUid != cleanReviewerUid) {
+      throw StateError('Only the signed-in agency owner can review applications.');
+    }
+
+    if (approve) {
+      await registerHostToAgency(
+        agencyId: cleanAgencyId,
+        hostUserId: request.applicantUid,
+        monthlyTarget: monthlyTarget,
+      );
+    }
+
+    await _firestore
+        .collection('agency_join_requests')
+        .doc(request.requestId)
+        .update(<String, dynamic>{
+      'status': approve ? 'approved' : 'rejected',
+      'reviewedBy': cleanReviewerUid,
+      'reviewedAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  /// Stores agency contact/referral details separately from the public agency
+  /// and financial ledger. Only the verified owner can access this document.
+  Future<void> saveAgencyPrivateDetails({
+    required String agencyId,
+    required String phoneNumber,
+    String? bdId,
+  }) async {
+    final cleanId = agencyId.trim();
+    final cleanPhone = phoneNumber.trim();
+    final cleanBdId = bdId?.trim() ?? '';
+    if (cleanId.isEmpty || cleanPhone.isEmpty) {
+      throw ArgumentError('Agency ID and phone number are required.');
+    }
+    await _firestore.collection('agency_private_details').doc(cleanId).set(
+      <String, dynamic>{
+        'phoneNumber': cleanPhone,
+        'bdId': cleanBdId,
+        'updatedAt': FieldValue.serverTimestamp(),
+      },
+      SetOptions(merge: true),
+    );
+  }
+
   /// Streams commission payout settlement history for [agencyId] newest-first.
   Stream<List<AgencyPayoutModel>> streamPayoutHistory(
     String agencyId, {
