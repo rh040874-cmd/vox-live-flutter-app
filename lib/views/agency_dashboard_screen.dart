@@ -21,11 +21,14 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
   bool _isBusy = false;
+  final Set<String> _promptedJoinRequestIds = <String>{};
+  final List<AgencyJoinRequest> _joinRequestPopupQueue = <AgencyJoinRequest>[];
+  bool _isJoinRequestPopupOpen = false;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
   }
 
   @override
@@ -57,83 +60,218 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
   }
 
   Future<void> _showRegisterHostDialog(AppState appState, AgencyModel agency) async {
-    final uidController = TextEditingController();
+    final hostIdController = TextEditingController();
     final targetController = TextEditingController(text: '100000');
+    Map<String, dynamic>? selectedHost;
+    var isSearching = false;
+    var isSending = false;
 
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: VoxTheme.surface,
-        title: const Text('Register Broadcaster Host', style: TextStyle(color: Colors.white)),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: uidController,
-                style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(
-                  labelText: 'Host User ID (UID)',
-                  labelStyle: TextStyle(color: Colors.white70),
-                ),
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (dialogContext, setDialogState) => AlertDialog(
+            backgroundColor: const Color(0xFF17112D),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+              side: const BorderSide(color: Color(0x555B35A4)),
+            ),
+            title: const Text(
+              'Invite Host to Agency',
+              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17),
+            ),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${agency.agencyName}  ·  ID: ${agency.agencyId}',
+                    style: const TextStyle(color: Color(0xFFB77BFF), fontSize: 11, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text('Host VOX ID', style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 7),
+                  TextField(
+                    controller: hostIdController,
+                    keyboardType: TextInputType.number,
+                    style: const TextStyle(color: Colors.white),
+                    decoration: InputDecoration(
+                      hintText: 'Enter host VOX ID number',
+                      hintStyle: const TextStyle(color: Colors.white38),
+                      filled: true,
+                      fillColor: const Color(0xFF241D3C),
+                      suffixIcon: IconButton(
+                        tooltip: 'Find Host',
+                        onPressed: isSearching ? null : () async {
+                          final id = hostIdController.text.trim();
+                          if (id.isEmpty) return;
+                          setDialogState(() => isSearching = true);
+                          try {
+                            final profile = await appState.agencyService.findPublicProfileByNumericId(id);
+                            if (!dialogContext.mounted) return;
+                            setDialogState(() => selectedHost = profile);
+                          } catch (error) {
+                            if (dialogContext.mounted) {
+                              ScaffoldMessenger.of(dialogContext).showSnackBar(
+                                SnackBar(content: Text(error.toString().replaceFirst('Bad state: ', ''))),
+                              );
+                              setDialogState(() => selectedHost = null);
+                            }
+                          } finally {
+                            if (dialogContext.mounted) setDialogState(() => isSearching = false);
+                          }
+                        },
+                        icon: isSearching
+                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                            : const Icon(Icons.search_rounded, color: Color(0xFFB77BFF)),
+                      ),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white12)),
+                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF9C55F5))),
+                    ),
+                    onChanged: (_) => setDialogState(() => selectedHost = null),
+                  ),
+                  if (selectedHost != null) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF251A43),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: const Color(0x889B5CF6)),
+                      ),
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 23,
+                            backgroundColor: const Color(0xFF39245B),
+                            backgroundImage: (selectedHost!['avatar'] as String?)?.isNotEmpty == true
+                                ? NetworkImage(selectedHost!['avatar'] as String)
+                                : null,
+                            child: (selectedHost!['avatar'] as String?)?.isNotEmpty == true
+                                ? null
+                                : const Icon(Icons.person_rounded, color: Colors.white70),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  (selectedHost!['name'] ?? 'VOX User').toString(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  'VOX ID: #${selectedHost!['numericId']}',
+                                  style: const TextStyle(color: Color(0xFFB77BFF), fontSize: 10, fontWeight: FontWeight.w700),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.verified_rounded, color: Color(0xFF34D399), size: 20),
+                        ],
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  const Text('Monthly Diamond Target', style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 7),
+                  TextField(
+                    controller: targetController,
+                    keyboardType: TextInputType.number,
+                    style: const TextStyle(color: Colors.white),
+                    decoration: InputDecoration(
+                      hintText: '100000',
+                      hintStyle: const TextStyle(color: Colors.white38),
+                      filled: true,
+                      fillColor: const Color(0xFF241D3C),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'The host will receive an invitation popup with your Agency Name and ID. They must accept before you can finalize membership.',
+                    style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 10, height: 1.45),
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
-              const Text(
-                'The host name and profile picture will be read from the verified VOX account profile.',
-                style: TextStyle(color: Colors.white54, fontSize: 11),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: targetController,
-                keyboardType: TextInputType.number,
-                style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(
-                  labelText: 'Monthly Diamond Target',
-                  labelStyle: TextStyle(color: Colors.white70),
-                ),
+            ),
+            actionsPadding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
+            actions: [
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: isSending ? null : () => Navigator.pop(dialogContext),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.white70,
+                        side: const BorderSide(color: Colors.white24),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                      child: const Text('Cancel'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: isSending || selectedHost == null ? null : () async {
+                        final target = int.tryParse(targetController.text.trim()) ?? 0;
+                        if (target <= 0) {
+                          ScaffoldMessenger.of(dialogContext).showSnackBar(
+                            const SnackBar(content: Text('Enter a valid monthly diamond target.')),
+                          );
+                          return;
+                        }
+                        setDialogState(() => isSending = true);
+                        try {
+                          await appState.agencyService.createHostInvitation(
+                            agency: agency,
+                            agencyOwnerUid: appState.currentUser.id,
+                            agencyOwnerName: appState.currentUser.name,
+                            hostUid: selectedHost!['uid'].toString(),
+                            hostNumericId: selectedHost!['numericId'].toString(),
+                            hostName: selectedHost!['name'].toString(),
+                            hostAvatar: (selectedHost!['avatar'] ?? '').toString(),
+                            monthlyTarget: target,
+                          );
+                          if (!dialogContext.mounted) return;
+                          Navigator.pop(dialogContext);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Invitation sent to ${selectedHost!['name']}.')),
+                          );
+                        } catch (error) {
+                          if (dialogContext.mounted) {
+                            ScaffoldMessenger.of(dialogContext).showSnackBar(
+                              SnackBar(content: Text('Could not send invitation: $error')),
+                            );
+                            setDialogState(() => isSending = false);
+                          }
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: VoxTheme.primaryPurple,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                      child: isSending
+                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                          : const Text('Send Invitation', style: TextStyle(fontWeight: FontWeight.w800)),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: Colors.white54)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: VoxTheme.primaryPurple),
-            onPressed: () async {
-              final hostUid = uidController.text.trim();
-              final target = int.tryParse(targetController.text.trim()) ?? 0;
-              if (hostUid.isEmpty || target <= 0) return;
-              Navigator.pop(ctx);
-              setState(() => _isBusy = true);
-              try {
-                await appState.agencyService.registerHostToAgency(
-                  agencyId: agency.agencyId,
-                  hostUserId: hostUid,
-                  monthlyTarget: target,
-                );
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Registered host $hostUid to ${agency.agencyName}')),
-                  );
-                }
-              } catch (e) {
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Failed to register host: $e')),
-                  );
-                }
-              } finally {
-                if (mounted) setState(() => _isBusy = false);
-              }
-            },
-            child: const Text('Register', style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
+      );
+    } finally {
+      hostIdController.dispose();
+      targetController.dispose();
+    }
   }
 
   Future<void> _showUpdateTargetDialog(
@@ -329,6 +467,7 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
             }
 
             final agency = agencySnap.data;
+            _currentAgencyForPopup = agency;
             if (agency == null) {
               return HostCenterApplication(appState: appState);
             }
@@ -456,6 +595,7 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
                   tabs: const [
                     Tab(text: 'Hosts & Targets'),
                     Tab(text: 'Join Requests'),
+                    Tab(text: 'Host Invitations'),
                     Tab(text: 'Payouts'),
                   ],
                 ),
@@ -466,6 +606,7 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
                     children: [
                       _buildHostsTab(appState, agency),
                       _buildApplicationsTab(appState, agency),
+                      _buildHostInvitationsTab(appState, agency),
                       _buildPayoutsTab(appState, agency),
                     ],
                   ),
@@ -474,6 +615,187 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
             );
           },
         ),
+      ),
+    );
+  }
+
+  void _queueNewJoinRequestPopups(List<AgencyJoinRequest> requests) {
+    for (final request in requests) {
+      if (request.status == 'pending' && _promptedJoinRequestIds.add(request.requestId)) {
+        _joinRequestPopupQueue.add(request);
+      }
+    }
+    if (_joinRequestPopupQueue.isNotEmpty && !_isJoinRequestPopupOpen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showNextJoinRequestPopup());
+    }
+  }
+
+  Future<void> _showNextJoinRequestPopup() async {
+    if (!mounted || _isJoinRequestPopupOpen || _joinRequestPopupQueue.isEmpty) return;
+    _isJoinRequestPopupOpen = true;
+    final request = _joinRequestPopupQueue.removeAt(0);
+    try {
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => Dialog(
+          backgroundColor: const Color(0xFF17112D),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: const BorderSide(color: Color(0x667C4DDB)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(colors: [Color(0xFFB14EFF), Color(0xFF6336E8)]),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(Icons.person_add_alt_1_rounded, color: Colors.white, size: 22),
+                    ),
+                    const SizedBox(width: 11),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('HOST JOIN REQUEST', style: TextStyle(color: Color(0xFFC4A5FF), fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                          SizedBox(height: 3),
+                          Text('New Host Application', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Close',
+                      onPressed: () => Navigator.pop(dialogContext),
+                      icon: const Icon(Icons.close_rounded, color: Colors.white54),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(13),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF241A40),
+                    borderRadius: BorderRadius.circular(17),
+                    border: Border.all(color: Colors.white10),
+                  ),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 24,
+                        backgroundColor: const Color(0xFF3C285A),
+                        backgroundImage: request.applicantAvatar.isNotEmpty ? NetworkImage(request.applicantAvatar) : null,
+                        child: request.applicantAvatar.isEmpty ? const Icon(Icons.person_rounded, color: Colors.white70) : null,
+                      ),
+                      const SizedBox(width: 11),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(request.applicantName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800)),
+                            const SizedBox(height: 4),
+                            Text('HOST VOX ID  #${request.applicantNumericId}', style: const TextStyle(color: Color(0xFFB77BFF), fontSize: 10, fontWeight: FontWeight.w800)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                _requestInfoTile(Icons.business_rounded, 'HOST AGENCY', 'Agency: ${request.agencyId}', 'Request is for this agency'),
+                const SizedBox(height: 8),
+                _requestInfoTile(Icons.badge_outlined, 'AGENCY DETAILS', 'Agency ID: ${request.agencyId}', 'Open the Host Center to view the full agency profile'),
+                const SizedBox(height: 16),
+                const Text('Review this application before adding the host to your roster.', style: TextStyle(color: Color(0xFF9CA3AF), fontSize: 10, height: 1.4)),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: _isBusy ? null : () async {
+                          await _reviewJoinApplication(context.read<AppState>(), _currentAgencyForPopup!, request, approve: false);
+                          if (dialogContext.mounted) Navigator.pop(dialogContext);
+                        },
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFFF87171),
+                          side: const BorderSide(color: Color(0x88EF4444)),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        child: const Text('Reject', style: TextStyle(fontWeight: FontWeight.w800)),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(colors: [Color(0xFFB14EFF), Color(0xFF6336E8)]),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: ElevatedButton(
+                          onPressed: _isBusy ? null : () async {
+                            await _reviewJoinApplication(context.read<AppState>(), _currentAgencyForPopup!, request, approve: true);
+                            if (dialogContext.mounted) Navigator.pop(dialogContext);
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          ),
+                          child: const Text('Approve & Add', style: TextStyle(fontWeight: FontWeight.w800)),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    } finally {
+      _isJoinRequestPopupOpen = false;
+      if (mounted && _joinRequestPopupQueue.isNotEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _showNextJoinRequestPopup());
+      }
+    }
+  }
+
+  AgencyModel? _currentAgencyForPopup;
+
+  Widget _requestInfoTile(IconData icon, String label, String value, String caption) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFF211A36),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white10),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: const Color(0xFFB77BFF), size: 18),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 0.7)),
+                const SizedBox(height: 2),
+                Text(value, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
+                Text(caption, style: const TextStyle(color: Color(0xFF8B83A4), fontSize: 8)),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -534,6 +856,7 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
         }
 
         final requests = snapshot.data ?? const <AgencyJoinRequest>[];
+        _queueNewJoinRequestPopups(requests);
         final pendingCount = requests.where((request) => request.status == 'pending').length;
         if (requests.isEmpty) {
           return const Center(
@@ -676,6 +999,91 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
               ),
             )),
           ],
+        );
+      },
+    );
+  }
+
+  Widget _buildHostInvitationsTab(AppState appState, AgencyModel agency) {
+    return StreamBuilder<List<AgencyHostInvitation>>(
+      stream: appState.agencyService.streamAgencyHostInvitations(agency.agencyId),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator(color: VoxTheme.emeraldGreen));
+        }
+        if (snapshot.hasError) {
+          return const Center(child: Text('Unable to load host invitations.', style: TextStyle(color: Color(0xFF94A3B8))));
+        }
+        final invitations = snapshot.data ?? const <AgencyHostInvitation>[];
+        if (invitations.isEmpty) {
+          return const Center(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Text('Host invitations will appear here. Hosts must accept before you can add them to the agency roster.', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11, height: 1.5)),
+            ),
+          );
+        }
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
+          children: invitations.map((invite) => Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: VoxTheme.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white10)),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 22,
+                      backgroundColor: const Color(0xFF35204F),
+                      backgroundImage: invite.hostAvatar.isNotEmpty ? NetworkImage(invite.hostAvatar) : null,
+                      child: invite.hostAvatar.isEmpty ? const Icon(Icons.person_rounded, color: Colors.white70) : null,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(invite.hostName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                          const SizedBox(height: 3),
+                          Text('HOST VOX ID  #${invite.hostNumericId}', style: const TextStyle(color: Color(0xFFB77BFF), fontSize: 10, fontWeight: FontWeight.bold)),
+                        ],
+                      ),
+                    ),
+                    _statusChip(invite.status),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                _requestInfoTile(Icons.business_rounded, 'HOST AGENCY', invite.agencyName, 'Agency ID: ${invite.agencyId}'),
+                if (invite.status == 'accepted_by_host') ...[
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: _isBusy ? null : () async {
+                        setState(() => _isBusy = true);
+                        try {
+                          await appState.agencyService.finalizeAcceptedHostInvitation(
+                            invitation: invite,
+                            agencyOwnerUid: appState.currentUser.id,
+                          );
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${invite.hostName} added to your agency.')));
+                          }
+                        } catch (error) {
+                          if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not add host: $error')));
+                        } finally {
+                          if (mounted) setState(() => _isBusy = false);
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(backgroundColor: VoxTheme.primaryPurple, foregroundColor: Colors.white),
+                      child: const Text('Approve & Add Host'),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          )).toList(),
         );
       },
     );
