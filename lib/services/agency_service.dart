@@ -280,6 +280,270 @@ class AgencyService {
     );
   }
 
+  /// Looks up a public VOX profile by its user-facing numeric ID.
+  /// Multiple matches are treated as a data-integrity error rather than guessed.
+  Future<Map<String, dynamic>> findPublicProfileByNumericId(String numericId) async {
+    final cleanId = numericId.trim();
+    if (cleanId.isEmpty) throw ArgumentError('VOX ID is required.');
+    final snapshot = await _firestore
+        .collection('publicProfiles')
+        .where('numericId', isEqualTo: cleanId)
+        .limit(2)
+        .get();
+    if (snapshot.docs.isEmpty) {
+      throw StateError('No VOX account was found with ID #$cleanId.');
+    }
+    if (snapshot.docs.length > 1) {
+      throw StateError('This VOX ID is duplicated. Please contact support.');
+    }
+    final doc = snapshot.docs.single;
+    return <String, dynamic>{'uid': doc.id, ...doc.data()};
+  }
+
+  /// Sends a consent-first invitation from an agency owner to a VOX host.
+  Future<String> createHostInvitation({
+    required AgencyModel agency,
+    required String agencyOwnerUid,
+    required String agencyOwnerName,
+    required String hostUid,
+    required String hostNumericId,
+    required String hostName,
+    required String hostAvatar,
+    int monthlyTarget = 100000,
+  }) async {
+    final ownerUid = agencyOwnerUid.trim();
+    final targetUid = hostUid.trim();
+    if (ownerUid.isEmpty || targetUid.isEmpty || agency.agencyId.trim().isEmpty) {
+      throw ArgumentError('Agency and host account details are required.');
+    }
+    final callerUid = FirebaseAuth.instance.currentUser?.uid;
+    if (callerUid == null || callerUid != ownerUid || callerUid != agency.ownerUserId) {
+      throw StateError('Only the signed-in agency owner can invite a host.');
+    }
+    if (targetUid == ownerUid) throw StateError('You cannot invite yourself.');
+    if (monthlyTarget <= 0) throw ArgumentError('Monthly target must be greater than zero.');
+
+    final target = await _firestore.collection('publicProfiles').doc(targetUid).get();
+    if (!target.exists) throw StateError('The selected VOX profile is no longer available.');
+    final data = target.data() ?? <String, dynamic>{};
+    if ((data['numericId'] ?? '').toString() != hostNumericId.trim() ||
+        (data['name'] ?? '').toString() != hostName.trim() ||
+        (data['avatar'] ?? '').toString() != hostAvatar.trim()) {
+      throw StateError('The selected host profile changed. Please search by VOX ID again.');
+    }
+
+    final existing = await _firestore
+        .collection('agency_host_invitations')
+        .where('agencyId', isEqualTo: agency.agencyId)
+        .where('hostUid', isEqualTo: targetUid)
+        .where('status', whereIn: ['pending', 'accepted_by_host'])
+        .limit(1)
+        .get();
+    if (existing.docs.isNotEmpty) {
+      throw StateError('There is already an active invitation for this host.');
+    }
+
+    final ref = _firestore.collection('agency_host_invitations').doc();
+    await ref.set(<String, dynamic>{
+      'agencyId': agency.agencyId,
+      'agencyName': agency.agencyName,
+      'agencyOwnerUid': ownerUid,
+      'agencyOwnerName': agencyOwnerName.trim(),
+      'hostUid': targetUid,
+      'hostNumericId': hostNumericId.trim(),
+      'hostName': hostName.trim(),
+      'hostAvatar': hostAvatar.trim(),
+      'monthlyTarget': monthlyTarget,
+      'status': 'pending',
+      'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+    return ref.id;
+  }
+
+  /// Streams invitations received by the signed-in host.
+  Stream<List<AgencyHostInvitation>> streamMyHostInvitations(String hostUid) {
+    final uid = hostUid.trim();
+    if (uid.isEmpty) return Stream.value(const <AgencyHostInvitation>[]);
+    return _firestore
+        .collection('agency_host_invitations')
+        .where('hostUid', isEqualTo: uid)
+        .snapshots()
+        .map((snapshot) {
+      final values = snapshot.docs.map(AgencyHostInvitation.fromDocument).toList();
+      values.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return values;
+    }).handleError((Object error) {
+      debugPrint('[AgencyService] streamMyHostInvitations error: $error');
+      return <AgencyHostInvitation>[];
+    });
+  }
+
+  /// Streams host invitations issued by this agency.
+  Stream<List<AgencyHostInvitation>> streamAgencyHostInvitations(String agencyId) {
+    final cleanId = agencyId.trim();
+    if (cleanId.isEmpty) return Stream.value(const <AgencyHostInvitation>[]);
+    return _firestore
+        .collection('agency_host_invitations')
+        .where('agencyId', isEqualTo: cleanId)
+        .snapshots()
+        .map((snapshot) {
+      final values = snapshot.docs.map(AgencyHostInvitation.fromDocument).toList();
+      values.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return values;
+    }).handleError((Object error) {
+      debugPrint('[AgencyService] streamAgencyHostInvitations error: $error');
+      return <AgencyHostInvitation>[];
+    });
+  }
+
+  /// Host accepts/rejects an owner invitation. Acceptance is consent only;
+  /// the owner completes the server-authoritative membership transaction.
+  Future<void> respondToHostInvitation({
+    required AgencyHostInvitation invitation,
+    required String hostUid,
+    required bool accept,
+  }) async {
+    final callerUid = FirebaseAuth.instance.currentUser?.uid;
+    if (callerUid == null || callerUid != hostUid || invitation.hostUid != callerUid ||
+        invitation.status != 'pending') {
+      throw StateError('This host invitation is no longer available.');
+    }
+    await _firestore.collection('agency_host_invitations').doc(invitation.invitationId).update({
+      'status': accept ? 'accepted_by_host' : 'rejected_by_host',
+      'hostRespondedAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  /// Agency owner finalizes registration only after the host has consented.
+  Future<void> finalizeAcceptedHostInvitation({
+    required AgencyHostInvitation invitation,
+    required String agencyOwnerUid,
+  }) async {
+    final callerUid = FirebaseAuth.instance.currentUser?.uid;
+    if (callerUid == null || callerUid != agencyOwnerUid ||
+        callerUid != invitation.agencyOwnerUid ||
+        invitation.status != 'accepted_by_host') {
+      throw StateError('The host has not accepted this invitation or you are not its owner.');
+    }
+    await registerHostToAgency(
+      agencyId: invitation.agencyId,
+      hostUserId: invitation.hostUid,
+      monthlyTarget: invitation.monthlyTarget,
+    );
+    await _firestore
+        .collection('agency_host_invitations')
+        .doc(invitation.invitationId)
+        .update({
+      'status': 'registered',
+      'registeredAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  /// Platform admin assigns a new agency identity to a target VOX account.
+  /// The target user still has to accept and create the agency via the Worker.
+  Future<String> createAgencyAssignmentRequest({
+    required String agencyId,
+    required String agencyName,
+    required String targetOwnerUid,
+    required String targetOwnerNumericId,
+    required String targetOwnerName,
+    required String requestedByUid,
+    required String requestedByName,
+  }) async {
+    final cleanAgencyId = agencyId.trim();
+    final cleanName = agencyName.trim();
+    final targetUid = targetOwnerUid.trim();
+    final callerUid = FirebaseAuth.instance.currentUser?.uid;
+    if (callerUid == null || callerUid != requestedByUid.trim()) {
+      throw StateError('Please sign in again as an administrator.');
+    }
+    if (cleanAgencyId.isEmpty || cleanName.isEmpty || targetUid.isEmpty) {
+      throw ArgumentError('Agency ID, name and target account are required.');
+    }
+    final target = await _firestore.collection('publicProfiles').doc(targetUid).get();
+    if (!target.exists) throw StateError('The target VOX profile is not available.');
+    final data = target.data() ?? <String, dynamic>{};
+    if ((data['numericId'] ?? '').toString() != targetOwnerNumericId.trim() ||
+        (data['name'] ?? '').toString() != targetOwnerName.trim()) {
+      throw StateError('The target account details changed. Search by VOX ID again.');
+    }
+    final existing = await _firestore
+        .collection('agency_assignment_requests')
+        .where('agencyId', isEqualTo: cleanAgencyId)
+        .where('status', isEqualTo: 'pending')
+        .limit(1)
+        .get();
+    if (existing.docs.isNotEmpty) {
+      throw StateError('An assignment request already exists for this Agency ID.');
+    }
+
+    final ref = _firestore.collection('agency_assignment_requests').doc();
+    await ref.set(<String, dynamic>{
+      'agencyId': cleanAgencyId,
+      'agencyName': cleanName,
+      'targetOwnerUid': targetUid,
+      'targetOwnerNumericId': targetOwnerNumericId.trim(),
+      'targetOwnerName': targetOwnerName.trim(),
+      'requestedByUid': callerUid,
+      'requestedByName': requestedByName.trim(),
+      'status': 'pending',
+      'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+    return ref.id;
+  }
+
+  /// Streams agency assignment requests addressed to one VOX user.
+  Stream<List<AgencyAssignmentRequest>> streamMyAgencyAssignmentRequests(String targetOwnerUid) {
+    final uid = targetOwnerUid.trim();
+    if (uid.isEmpty) return Stream.value(const <AgencyAssignmentRequest>[]);
+    return _firestore
+        .collection('agency_assignment_requests')
+        .where('targetOwnerUid', isEqualTo: uid)
+        .snapshots()
+        .map((snapshot) {
+      final values = snapshot.docs.map(AgencyAssignmentRequest.fromDocument).toList();
+      values.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return values;
+    }).handleError((Object error) {
+      debugPrint('[AgencyService] streamMyAgencyAssignmentRequests error: $error');
+      return <AgencyAssignmentRequest>[];
+    });
+  }
+
+  /// Recipient accepts/rejects an agency assignment. Accepting uses the existing
+  /// Worker create route under the target user's own verified Firebase identity.
+  Future<void> respondToAgencyAssignmentRequest({
+    required AgencyAssignmentRequest request,
+    required String targetOwnerUid,
+    required bool accept,
+  }) async {
+    final callerUid = FirebaseAuth.instance.currentUser?.uid;
+    if (callerUid == null || callerUid != targetOwnerUid ||
+        callerUid != request.targetOwnerUid || request.status != 'pending') {
+      throw StateError('This agency assignment request is no longer available.');
+    }
+    if (accept) {
+      await createAgency(
+        agencyId: request.agencyId,
+        agencyName: request.agencyName,
+        ownerUserId: callerUid,
+      );
+    }
+    await _firestore
+        .collection('agency_assignment_requests')
+        .doc(request.requestId)
+        .update(<String, dynamic>{
+      'status': accept ? 'approved' : 'rejected',
+      'reviewedBy': callerUid,
+      'reviewedAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
   /// Streams commission payout settlement history for [agencyId] newest-first.
   Stream<List<AgencyPayoutModel>> streamPayoutHistory(
     String agencyId, {
