@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../models/admin_model.dart';
+import '../models/agency_model.dart';
 import '../models/banner_model.dart';
 import '../models/gift_model.dart';
 import '../models/room_model.dart';
