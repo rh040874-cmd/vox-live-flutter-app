@@ -628,6 +628,8 @@ service cloud.firestore {
                       'createdAt', 'updatedAt'
                     ])
                     && isValidId(request.resource.data.agencyId)
+                    && exists(/databases/$(database)/documents/agencies/$(request.resource.data.agencyId))
+                    && get(/databases/$(database)/documents/agencies/$(request.resource.data.agencyId)).data.status == 'active'
                     && request.resource.data.agencyName is string
                     && request.resource.data.agencyName == get(/databases/$(database)/documents/agencies/$(request.resource.data.agencyId)).data.agencyName
                     && request.resource.data.applicantUid == request.auth.uid
@@ -645,8 +647,6 @@ service cloud.firestore {
                     && request.resource.data.status == 'pending'
                     && request.resource.data.createdAt == request.time
                     && request.resource.data.updatedAt == request.time
-                    && exists(/databases/$(database)/documents/agencies/$(request.resource.data.agencyId))
-                    && get(/databases/$(database)/documents/agencies/$(request.resource.data.agencyId)).data.status == 'active'
                     && (!('isAgencyMember' in liveUserData()) || liveUserData().isAgencyMember != true)
                     && !exists(/databases/$(database)/documents/host_earnings/$(request.auth.uid));
       allow read: if isAuthenticated() && (
@@ -720,6 +720,7 @@ service cloud.firestore {
                     && request.resource.data.status == 'pending'
                     && request.resource.data.createdAt == request.time
                     && request.resource.data.updatedAt == request.time
+                    && exists(/databases/$(database)/documents/users/$(request.resource.data.hostUid))
                     && !exists(/databases/$(database)/documents/host_earnings/$(request.resource.data.hostUid))
                     && (!('isAgencyMember' in get(/databases/$(database)/documents/users/$(request.resource.data.hostUid)).data)
                         || get(/databases/$(database)/documents/users/$(request.resource.data.hostUid)).data.isAgencyMember != true);
@@ -788,6 +789,7 @@ service cloud.firestore {
                     && request.resource.data.createdAt == request.time
                     && request.resource.data.updatedAt == request.time
                     && !exists(/databases/$(database)/documents/agencies/$(request.resource.data.agencyId))
+                    && exists(/databases/$(database)/documents/users/$(request.resource.data.targetOwnerUid))
                     && (!('isAgencyMember' in get(/databases/$(database)/documents/users/$(request.resource.data.targetOwnerUid)).data)
                         || get(/databases/$(database)/documents/users/$(request.resource.data.targetOwnerUid)).data.isAgencyMember != true);
       allow read: if isAuthenticated() && (
@@ -809,6 +811,9 @@ service cloud.firestore {
     }
 
     match /agencies/{agencyId} {
+      // Active agencies expose their basic identity by direct ID lookup only;
+      // financial and roster reads remain owner/host/admin restricted.
+      allow get: if isAuthenticated() && resource.data.status == 'active';
       allow read: if canReadAgency(agencyId);
       // A newly created agency starts with zero financial counters. Payout
       // ledgers and revenue totals are maintained only by the trusted Worker.
