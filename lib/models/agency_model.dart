@@ -8,6 +8,53 @@ DateTime _parseDateTime(dynamic raw) {
   return DateTime.now();
 }
 
+
+/// A host's request to join an agency. Membership is not active until the
+/// agency owner approves the request and the Worker registers the host.
+class AgencyJoinRequest {
+  final String requestId;
+  final String agencyId;
+  final String applicantUid;
+  final String applicantNumericId;
+  final String applicantName;
+  final String applicantAvatar;
+  final String status;
+  final DateTime createdAt;
+  final DateTime? reviewedAt;
+  final String? reviewedBy;
+
+  const AgencyJoinRequest({
+    required this.requestId,
+    required this.agencyId,
+    required this.applicantUid,
+    required this.applicantNumericId,
+    required this.applicantName,
+    required this.applicantAvatar,
+    required this.status,
+    required this.createdAt,
+    this.reviewedAt,
+    this.reviewedBy,
+  });
+
+  factory AgencyJoinRequest.fromDocument(
+    DocumentSnapshot<Map<String, dynamic>> doc,
+  ) {
+    final data = doc.data() ?? <String, dynamic>{};
+    return AgencyJoinRequest(
+      requestId: doc.id,
+      agencyId: (data['agencyId'] ?? '').toString(),
+      applicantUid: (data['applicantUid'] ?? '').toString(),
+      applicantNumericId: (data['applicantNumericId'] ?? '').toString(),
+      applicantName: (data['applicantName'] ?? 'VOX User').toString(),
+      applicantAvatar: (data['applicantAvatar'] ?? '').toString(),
+      status: (data['status'] ?? 'pending').toString(),
+      createdAt: _parseDateTime(data['createdAt']),
+      reviewedAt: data['reviewedAt'] == null ? null : _parseDateTime(data['reviewedAt']),
+      reviewedBy: data['reviewedBy']?.toString(),
+    );
+  }
+}
+
 /// Talent Agency metadata & accumulated commission ledger stored in `/agencies/{agencyId}`.
 class AgencyModel {
   final String agencyId;
