@@ -2097,15 +2097,22 @@ class AppState extends ChangeNotifier {
           targetUserId: targetUserId,
         );
         if (didCreateFollow) {
-          await _notificationService.sendNotification(
-            recipientUserId: targetUserId,
-            title: 'New Follower! 👤',
-            body: '${_currentUser.name} started following you.',
-            type: 'follow',
-            senderId: _currentUser.id,
-            senderName: _currentUser.name,
-            senderAvatar: _currentUser.avatar,
-          );
+          try {
+            await _notificationService.sendNotification(
+              recipientUserId: targetUserId,
+              title: 'New Follower! 👤',
+              body: '${_currentUser.name} started following you.',
+              type: 'follow',
+              senderId: _currentUser.id,
+              senderName: _currentUser.name,
+              senderAvatar: _currentUser.avatar,
+            );
+          } catch (notificationError) {
+            // Notification creation is server-owned by Firestore rules. The
+            // follow transaction already succeeded, so don't report the
+            // relationship itself as failed if an alert cannot be sent.
+            debugPrint('[AppState] Follow saved; notification unavailable: $notificationError');
+          }
         }
       }
     } catch (e) {
