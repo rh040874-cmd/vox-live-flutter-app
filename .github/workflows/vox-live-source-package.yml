@@ -1,0 +1,107 @@
+name: VOX LIVE Complete Source Package
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - '.github/workflows/vox-live-source-package.yml'
+      - 'android/**'
+      - 'ios/**'
+      - 'lib/**'
+      - 'assets/**'
+      - 'test/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'firebase/**'
+      - 'firebase.json'
+      - '.firebaserc'
+      - 'VOX_LIVE_HANDOVER.md'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout complete VOX LIVE repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download generated iOS Podfile.lock from the current verification run
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: vox-live-ios-pod-lock
+          run-id: 49887657450
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/vox-live-ios-pod-lock
+
+      - name: Create and verify the complete Flutter project ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          ROOT="$GITHUB_WORKSPACE"
+          PACKAGE_ROOT="/tmp/vox-live-package"
+          PROJECT_DIR="$PACKAGE_ROOT/VOX_LIVE"
+          rm -rf "$PACKAGE_ROOT"
+          mkdir -p "$PROJECT_DIR"
+          git archive HEAD | tar -x -C "$PROJECT_DIR"
+
+          if [ -s /tmp/vox-live-ios-pod-lock/Podfile.lock ]; then
+            cp /tmp/vox-live-ios-pod-lock/Podfile.lock "$PROJECT_DIR/ios/Podfile.lock"
+            echo "iOS Podfile.lock included from the current verification run."
+          else
+            echo "::warning::The optional generated iOS Podfile.lock artifact was not available; FlutLab/Android project files remain complete."
+          fi
+
+          test -s "$PROJECT_DIR/pubspec.yaml"
+          test -s "$PROJECT_DIR/pubspec.lock"
+          test -s "$PROJECT_DIR/lib/main.dart"
+          test -s "$PROJECT_DIR/lib/firebase_options.dart"
+          test -s "$PROJECT_DIR/android/app/build.gradle"
+          test -s "$PROJECT_DIR/android/app/google-services.json"
+          test -x "$PROJECT_DIR/android/gradlew"
+          test -s "$PROJECT_DIR/ios/Podfile"
+          test -s "$PROJECT_DIR/ios/Runner/Info.plist"
+          test -s "$PROJECT_DIR/ios/Runner.xcodeproj/project.pbxproj"
+          test -s "$PROJECT_DIR/firebase/firestore.rules"
+          test -s "$PROJECT_DIR/firebase/storage.rules"
+          test -s "$PROJECT_DIR/firebase.json"
+          test -s "$PROJECT_DIR/.firebaserc"
+          test -d "$PROJECT_DIR/lib"
+          test -d "$PROJECT_DIR/assets"
+          test -d "$PROJECT_DIR/test"
+
+          mkdir -p "$ROOT/dist"
+          (cd "$PACKAGE_ROOT" && zip -qr "$ROOT/dist/VOX_LIVE_COMPLETE_PROJECT.zip" VOX_LIVE)
+          unzip -t "$ROOT/dist/VOX_LIVE_COMPLETE_PROJECT.zip"
+          unzip -l "$ROOT/dist/VOX_LIVE_COMPLETE_PROJECT.zip" > "$ROOT/dist/project-file-list.txt"
+          grep -q 'VOX_LIVE/android/gradlew' "$ROOT/dist/project-file-list.txt"
+          grep -q 'VOX_LIVE/android/app/google-services.json' "$ROOT/dist/project-file-list.txt"
+          grep -q 'VOX_LIVE/firebase/firestore.rules' "$ROOT/dist/project-file-list.txt"
+          grep -q 'VOX_LIVE/ios/Runner.xcodeproj/project.pbxproj' "$ROOT/dist/project-file-list.txt"
+
+          echo "## VOX LIVE Complete Project ZIP" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Android Gradle wrapper: included" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Firebase configuration and rules: included" >> "$GITHUB_STEP_SUMMARY"
+          echo "- iOS Xcode project and Podfile: included" >> "$GITHUB_STEP_SUMMARY"
+          if [ -s "$PROJECT_DIR/ios/Podfile.lock" ]; then
+            echo "- iOS Podfile.lock: included" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- iOS Podfile.lock: regenerate with pod install when building iOS" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload complete Flutter source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: vox-live-flutter-complete-project
+          path: dist/VOX_LIVE_COMPLETE_PROJECT.zip
+          if-no-files-found: error
+          retention-days: 7
