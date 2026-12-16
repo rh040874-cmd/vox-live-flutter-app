@@ -216,19 +216,21 @@ jobs:
           cd ios
           pod install
 
+          test -s Podfile.lock
+
           grpc_module_map_source="Pods/Target Support Files/gRPC-Core/gRPC-Core.modulemap"
           grpc_module_map_destination="Pods/Headers/Private/grpc/gRPC-Core.modulemap"
-          mkdir -p "$(dirname "$grpc_module_map_destination")"
 
-          # CocoaPods 1.17 may not create Target Support Files module maps.
-          # Podfile post_install already creates the destination fallback in that case.
-          if [ -s "$grpc_module_map_source" ]; then
-            cp "$grpc_module_map_source" "$grpc_module_map_destination"
+          if grep -qE '^[[:space:]]*- gRPC-Core \(' Podfile.lock; then
+            mkdir -p "$(dirname "$grpc_module_map_destination")"
+            if [ -s "$grpc_module_map_source" ]; then
+              cp "$grpc_module_map_source" "$grpc_module_map_destination"
+            fi
+            test -s "$grpc_module_map_destination"
+            echo "CocoaPods gRPC-Core private module map is present."
+          else
+            echo "gRPC-Core is not a CocoaPods dependency in this lockfile; skipping the CocoaPods-only module-map check."
           fi
-
-          test -s "$grpc_module_map_destination"
-          test -s Podfile.lock
-          echo "CocoaPods gRPC-Core private module map is present."
 
       - name: Upload resolved iOS CocoaPods lockfile
         uses: actions/upload-artifact@v4
