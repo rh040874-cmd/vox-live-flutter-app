@@ -786,6 +786,33 @@ class _AgencyDashboardScreenState extends State<AgencyDashboardScreen>
 
   AgencyModel? _currentAgencyForPopup;
 
+  Widget _statusChip(String status) {
+    final normalized = status.trim().toLowerCase();
+    final Color accent = switch (normalized) {
+      'accepted_by_host' || 'registered' || 'approved' => VoxTheme.emeraldGreen,
+      'rejected' || 'rejected_by_host' || 'cancelled' => const Color(0xFFEF4444),
+      _ => const Color(0xFFB77BFF),
+    };
+    final label = normalized.replaceAll('_', ' ').toUpperCase();
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: accent.withValues(alpha: 0.45)),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: accent,
+          fontSize: 8,
+          fontWeight: FontWeight.w900,
+          letterSpacing: 0.4,
+        ),
+      ),
+    );
+  }
+
   Widget _requestInfoTile(IconData icon, String label, String value, String caption) {
     return Container(
       width: double.infinity,
