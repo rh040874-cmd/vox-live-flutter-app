@@ -241,6 +241,13 @@ jobs:
           path: ~/.android/debug.keystore
           key: vox-live-android-debug-keystore-v1
 
+      - name: Add Maven Central fallback to every Gradle build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.gradle/init.d"
+          cp .github/gradle/00-vox-live-maven-central.init.gradle "$HOME/.gradle/init.d/00-vox-live-maven-central.init.gradle"
+
       - name: Validate Android Gradle configuration without building the app
         shell: bash
         run: |
