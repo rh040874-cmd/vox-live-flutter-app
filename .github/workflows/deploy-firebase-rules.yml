@@ -1,0 +1,88 @@
+name: VOX LIVE Deploy Firebase Security Rules
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_production_deploy:
+        description: "Choose deploy only after reviewing the Firebase rules diff and emulator test results"
+        required: true
+        type: choice
+        options:
+          - do-not-deploy
+          - deploy-to-vox-live-48978
+        default: do-not-deploy
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vox-live-firebase-rules-production
+  cancel-in-progress: false
+
+jobs:
+  deploy-rules:
+    if: github.ref == 'refs/heads/master' && inputs.confirm_production_deploy == 'deploy-to-vox-live-48978'
+    runs-on: ubuntu-latest
+    environment: firebase-production
+    timeout-minutes: 30
+    steps:
+      - name: Checkout reviewed production rules from master
+        uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - name: Require Firebase project credentials
+        shell: bash
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::error::Missing GitHub Actions secret FIREBASE_SERVICE_ACCOUNT_JSON. Add the service-account JSON as a repository or firebase-production environment secret; never commit it."
+            exit 1
+          fi
+          node -e 'const x=JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON); if (!x.client_email || !x.private_key || !x.project_id) process.exit(1); if (x.project_id !== "vox-live-48978") throw new Error("Credential project ID does not match vox-live-48978");'
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Verify Firebase project target and rule files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s firebase/firestore.rules
+          test -s firebase/storage.rules
+          node -e 'const p=require("./.firebaserc"); if (p.projects?.default !== "vox-live-48978") throw new Error("Unexpected default Firebase project");'
+          node -e 'const f=require("./firebase.json"); if (f.firestore?.rules !== "firebase/firestore.rules" || f.storage?.rules !== "firebase/storage.rules") throw new Error("firebase.json does not point to the reviewed rules");'
+
+      - name: Install isolated Firebase rules-test tooling
+        run: npm install --no-save --no-package-lock firebase-tools@15.39.0 @firebase/rules-unit-testing@6.0.0 firebase@13.5.0
+
+      - name: Run current Firestore and Storage rules against local emulators
+        run: npx --no-install firebase emulators:exec --only firestore,storage --project demo-vox-live-rules "node test/firestore_rules_wallets.test.mjs && node test/firestore_rules_direct_chat.test.mjs && node test/firestore_rules_room_chat.test.mjs && node test/firestore_rules_social_graph.test.mjs && node test/firestore_rules_agency_join.test.mjs && node test/firestore_rules_family_couple.test.mjs && node test/firebase_storage_rules.test.mjs"
+
+      - name: Write service-account credentials without logging them
+        shell: bash
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/vox-live-firebase-service-account.json"
+          chmod 600 "$RUNNER_TEMP/vox-live-firebase-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/vox-live-firebase-service-account.json" >> "$GITHUB_ENV"
+
+      - name: Deploy only reviewed Firestore and Storage rules to VOX LIVE
+        run: npx --no-install firebase deploy --only firestore:rules,storage --project vox-live-48978 --non-interactive
+
+      - name: Remove temporary credential file
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/vox-live-firebase-service-account.json"
