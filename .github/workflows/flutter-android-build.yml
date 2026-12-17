@@ -8,6 +8,7 @@ on:
       - feature/vox-live-room-profile-upgrades
     paths:
       - '.github/workflows/flutter-android-build.yml'
+      - '.github/gradle/**'
       - 'android/**'
       - 'ios/**'
       - 'ios/Podfile'
@@ -46,6 +47,13 @@ jobs:
         with:
           path: ~/.android/debug.keystore
           key: vox-live-android-debug-keystore-v1
+
+      - name: Add Maven Central fallback to every Gradle build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.gradle/init.d"
+          cp .github/gradle/00-vox-live-maven-central.init.gradle "$HOME/.gradle/init.d/00-vox-live-maven-central.init.gradle"
 
       - name: Set up Flutter 3.50.3
         uses: subosito/flutter-action@v2
