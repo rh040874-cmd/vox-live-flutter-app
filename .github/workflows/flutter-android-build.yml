@@ -132,7 +132,7 @@ jobs:
         run: |
           set -euo pipefail
           NDK_VERSION="28.2.13676358"
-          for attempt in 1 2; do
+          for attempt in 1 2 3; do
             set +e
             flutter build apk --debug --no-pub 2>&1 | tee "apk-build-attempt-${attempt}.log"
             build_status=${PIPESTATUS[0]}
@@ -142,14 +142,21 @@ jobs:
               exit 0
             fi
 
-            if [ "$attempt" -eq 2 ] || ! grep -Eq 'Archive is not a ZIP archive|Error reading Zip content from a SeekableByteChannel|Failed to install.*NDK|InstallFailedException' "apk-build-attempt-${attempt}.log"; then
+            RETRY_PATTERN='Archive is not a ZIP archive|Error reading Zip content from a SeekableByteChannel|Failed to install.*NDK|InstallFailedException|Could not find org\\.jetbrains\\.kotlin:.*2\\.3\\.20|Could not resolve org\\.jetbrains\\.kotlin:.*2\\.3\\.20|Could not parse POM https://plugins\\.gradle\\.org/m2/org/jetbrains/kotlin/|Could not resolve all artifacts for configuration .classpath.'
+            if [ "$attempt" -eq 3 ] || ! grep -Eq "$RETRY_PATTERN" "apk-build-attempt-${attempt}.log"; then
               exit "$build_status"
             fi
 
-            echo "::warning::Detected a corrupted Android NDK archive. Clearing the incomplete NDK download and retrying once."
-            rm -rf "${ANDROID_HOME}/ndk/${NDK_VERSION}"
-            rm -rf "${ANDROID_HOME}/.temp/"* "${HOME}/.android/cache/"*
-            sleep 15
+            if grep -Eq 'Archive is not a ZIP archive|Error reading Zip content from a SeekableByteChannel|Failed to install.*NDK|InstallFailedException' "apk-build-attempt-${attempt}.log"; then
+              echo "::warning::Android NDK archive appears incomplete. Clearing only the incomplete NDK download before retrying."
+              rm -rf "${ANDROID_HOME}/ndk/${NDK_VERSION}"
+              rm -rf "${ANDROID_HOME}/.temp/"* "${HOME}/.android/cache/"*
+            else
+              echo "::warning::Kotlin Gradle artifacts could not be resolved from the remote repository. Clearing Gradle module metadata before retrying."
+              rm -rf "${HOME}/.gradle/caches/modules-2/metadata-"*
+              rm -rf "${HOME}/.gradle/caches/modules-2/descriptors/org.jetbrains.kotlin"
+            fi
+            sleep $((attempt * 20))
           done
 
       - name: Print Android debug signing certificate SHA-1
