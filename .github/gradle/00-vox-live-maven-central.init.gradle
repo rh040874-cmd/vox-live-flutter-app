@@ -1,7 +1,9 @@
-// Add Maven Central to plugin resolution in every Gradle build, including
-// Flutter's included composite Gradle plugin build.
+// Make both plugin markers and their Maven-hosted transitive dependencies
+// available in every Gradle build, including Flutter's included composite build.
 gradle.beforeSettings { settings ->
     settings.pluginManagement.repositories {
         mavenCentral()
+        gradlePluginPortal()
+        google()
     }
 }
