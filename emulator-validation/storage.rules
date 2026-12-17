@@ -1,0 +1,54 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function ownsPath(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function validImage(maxBytes) {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= maxBytes
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    function validAudio() {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 25 * 1024 * 1024
+        && request.resource.contentType.matches('audio/(mpeg|mp4|aac|wav|x-wav)');
+    }
+
+    // Profile and room-cover images are writable only by their owning account.
+    // Authenticated users can read them so profile/room cards can display images.
+    match /users/{uid}/profile/{fileName} {
+      allow read: if signedIn();
+      allow create, update: if ownsPath(uid) && validImage(8 * 1024 * 1024);
+      allow delete: if ownsPath(uid);
+    }
+
+    match /users/{uid}/room-covers/{fileName} {
+      allow read: if signedIn();
+      allow create, update: if ownsPath(uid) && validImage(8 * 1024 * 1024);
+      allow delete: if ownsPath(uid);
+    }
+
+    // Raw room music is private to its uploader. Room listeners receive audio
+    // only through the authenticated Worker stream endpoint.
+    match /users/{uid}/room-music/{roomId}/{fileName} {
+      allow read: if ownsPath(uid);
+      allow create, update: if ownsPath(uid) && validAudio();
+      allow delete: if ownsPath(uid);
+    }
+
+    // All unlisted objects are denied by default.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
