@@ -1,22 +1,13 @@
 name: VOX LIVE Complete Source Package
 
 on:
-  push:
+  workflow_run:
+    workflows:
+      - VOX LIVE Flutter Build & Verification
+    types:
+      - completed
     branches:
       - master
-    paths:
-      - '.github/workflows/vox-live-source-package.yml'
-      - 'android/**'
-      - 'ios/**'
-      - 'lib/**'
-      - 'assets/**'
-      - 'test/**'
-      - 'pubspec.yaml'
-      - 'pubspec.lock'
-      - 'firebase/**'
-      - 'firebase.json'
-      - '.firebaserc'
-      - 'VOX_LIVE_HANDOVER.md'
   workflow_dispatch:
 
 permissions:
@@ -25,20 +16,22 @@ permissions:
 
 jobs:
   package:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout complete VOX LIVE repository
+      - name: Checkout exact verified Flutter revision
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 0
 
-      - name: Download generated iOS Podfile.lock from the current verification run
-        continue-on-error: true
+      - name: Download iOS Podfile.lock from the triggering successful build
+        if: github.event_name == 'workflow_run'
         uses: actions/download-artifact@v4
         with:
           name: vox-live-ios-pod-lock
-          run-id: 49887657450
+          run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: /tmp/vox-live-ios-pod-lock
 
@@ -55,9 +48,10 @@ jobs:
 
           if [ -s /tmp/vox-live-ios-pod-lock/Podfile.lock ]; then
             cp /tmp/vox-live-ios-pod-lock/Podfile.lock "$PROJECT_DIR/ios/Podfile.lock"
-            echo "iOS Podfile.lock included from the current verification run."
+          elif [ -s "$PROJECT_DIR/ios/Podfile.lock" ]; then
+            echo "Using the lockfile committed in the exact source revision."
           else
-            echo "::warning::The optional generated iOS Podfile.lock artifact was not available; FlutLab/Android project files remain complete."
+            echo "::warning::No generated iOS Podfile.lock is available; regenerate it with pod install when building iOS."
           fi
 
           test -s "$PROJECT_DIR/pubspec.yaml"
@@ -88,9 +82,8 @@ jobs:
           grep -q 'VOX_LIVE/ios/Runner.xcodeproj/project.pbxproj' "$ROOT/dist/project-file-list.txt"
 
           echo "## VOX LIVE Complete Project ZIP" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Commit: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Android Gradle wrapper: included" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Firebase configuration and rules: included" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Source revision: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Android Gradle wrapper and Firebase rules/config: included" >> "$GITHUB_STEP_SUMMARY"
           echo "- iOS Xcode project and Podfile: included" >> "$GITHUB_STEP_SUMMARY"
           if [ -s "$PROJECT_DIR/ios/Podfile.lock" ]; then
             echo "- iOS Podfile.lock: included" >> "$GITHUB_STEP_SUMMARY"
