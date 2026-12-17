@@ -8,6 +8,11 @@ on:
       - feature/vox-live-room-profile-upgrades
     paths:
       - '.github/workflows/flutter-android-build.yml'
+      - '.github/workflows/release-android-aab.yml'
+      - '.github/workflows/deploy-firebase-rules.yml'
+      - '.github/workflows/firebase-rules-current-validation.yml'
+      - 'emulator-validation/**'
+      - 'VOX_LIVE_FINAL_PRODUCTION_READINESS.md'
       - '.github/gradle/**'
       - 'android/**'
       - 'ios/**'
