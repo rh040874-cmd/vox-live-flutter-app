@@ -1,0 +1,1 @@
+This directory validates the exact current Firebase rules committed under firebase/firestore.rules and firebase/storage.rules from the base revision of this branch. The validation runs only against the demo project ID `demo-vox-live-room-security`; it never targets production. Keep these copies synchronized whenever the canonical Firebase rules change.

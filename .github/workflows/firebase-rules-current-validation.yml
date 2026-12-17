@@ -1,0 +1,50 @@
+name: VOX LIVE Current Firebase Rules Emulator Validation
+
+on:
+  push:
+    branches:
+      - validation/firebase-rules-current-20261217
+    paths:
+      - 'emulator-validation/**'
+      - '.github/workflows/firebase-rules-current-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firebase-rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout current rules validation branch
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: emulator-validation/package.json
+
+      - name: Verify validation rules match canonical project rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmp firebase/firestore.rules emulator-validation/firestore.rules
+          cmp firebase/storage.rules emulator-validation/storage.rules
+          echo "Both emulator rules files match the canonical Flutter project rules."
+
+      - name: Install validation dependencies
+        working-directory: emulator-validation
+        run: npm install --no-audit --no-fund
+
+      - name: Run isolated Firestore and Storage Rules Emulator tests
+        working-directory: emulator-validation
+        run: npm test
