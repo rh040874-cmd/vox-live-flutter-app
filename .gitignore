@@ -27,6 +27,8 @@ migrate_working_dir/
 /build/
 
 # Android related
+android/app/*.jks
+android/app/*.keystore
 android/app/debug
 android/app/profile
 android/app/release
