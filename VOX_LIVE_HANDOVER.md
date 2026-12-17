@@ -73,3 +73,17 @@ GitHub changes do not appear in FlutLab automatically. Download and import the n
 - Stable CI debug certificate SHA-1: `9a4183ad41a08589fe9f1714ce874ea0493e3c6b`. SHA-256: `e9b485860ff717fda70394953f4ec9a99027d85bb696921b726c869f654ed889`. The CI now restores a persistent debug keystore cache so the fingerprint stays stable across future builds.
 - The APK is a debug/testing build, not a Play Store release AAB. Register the SHA-1 in Firebase Console for Android app `com.voxlive.app`, download fresh `google-services.json`, then physically test Google Sign-In.
 - Latest verified workflow runs: [Flutter build](https://github.com/rh040874-cmd/vox-live-flutter-app/actions/runs/49892625857) and [quality/security gate](https://github.com/rh040874-cmd/vox-live-flutter-app/actions/runs/49892637371).
+
+## Production Cloudflare audit (read-only, Dec 17, 2026)
+
+- Production Worker `vox-live-room-api` was deployed as version `6a52b401` on Dec 5, 2026 at 21:17:31 UTC from the GitHub `main` branch. The read-only health check currently returns `success=true`, canonical Firebase project `vox-live-48978` and `livekitConfigured=true`.
+- Production `ALLOWED_ORIGINS` already contains `https://vox-live-48978.web.app`, `https://vox-live-48978.firebaseapp.com` and `https://preview.flutlab.io`.
+- Existing encrypted production secrets are present: `FIREBASE_SERVICE_ACCOUNT_JSON`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` and `LIVEKIT_URL`.
+- Missing billing secrets: `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY` and `BILLING_BINDING_SECRET`. `BILLING_BINDING_SECRET_PREVIOUS` is optional and should only be added during a secret rotation. Secret values were not read or modified.
+- The read-only audit did not deploy the staging bundle or alter production settings. Family/Couple, Anti-Kick and later room changes in the staging candidate are not live until their separate non-production end-to-end checks and release review are completed.
+
+## CI resilience
+
+- The Android debug signing keystore is restored from a persistent Actions cache so successive debug builds use the same certificate fingerprint.
+- Android build and security-gate workflows retry recognized transient NDK archive and Kotlin Gradle repository metadata failures up to three attempts, clearing only the affected incomplete NDK or Gradle metadata cache.
+- Documentation-only handover edits no longer trigger a full Android/iOS compile. The complete source packaging workflow waits for a successful build and downloads the iOS Podfile.lock from that exact workflow run.
