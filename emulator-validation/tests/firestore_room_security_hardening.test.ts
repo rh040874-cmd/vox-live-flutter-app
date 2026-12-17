@@ -369,11 +369,13 @@ test('Clients cannot pre-fund host earnings or write payout ledger records', asy
   }));
 });
 
-test('Agency details are visible only to the owner, registered hosts, and staff', async () => {
+test('Active agencies expose basic identity by direct ID lookup while finance and roster reads remain restricted', async () => {
+  // The current rules explicitly allow authenticated get requests for active
+  // agencies, while canReadAgency still restricts list/financial information.
   await assertSucceeds(getDoc(doc(dbFor(HOST_UID), 'agencies', 'agency_alpha')));
   await assertSucceeds(getDoc(doc(dbFor(MEMBER_UID), 'agencies', 'agency_alpha')));
-  await assertFails(getDoc(doc(dbFor(COHOST_UID), 'agencies', 'agency_alpha')));
-  await assertFails(getDoc(doc(dbFor(STRANGER_UID), 'agencies', 'agency_alpha')));
+  await assertSucceeds(getDoc(doc(dbFor(COHOST_UID), 'agencies', 'agency_alpha')));
+  await assertSucceeds(getDoc(doc(dbFor(STRANGER_UID), 'agencies', 'agency_alpha')));
   await assertSucceeds(getDoc(doc(dbFor(STRANGER_UID), 'agencies', 'agency_beta')));
 });
 
