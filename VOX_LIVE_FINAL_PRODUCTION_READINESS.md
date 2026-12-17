@@ -71,6 +71,14 @@ The manual-only workflow is `.github/workflows/release-android-aab.yml`. It requ
 
 Keep the upload keystore backed up securely by the app owner. Do not use the CI debug keystore as a Play upload key. Once these four secrets are present, run the AAB workflow from `master` with a new versionCode. The signed AAB is uploaded as a 30-day workflow artifact.
 
+## Staging Worker preview verification (17 Dec 2026)
+
+- Cloudflare Preview Base has the three non-secret variables configured: `FIREBASE_PROJECT_ID=vox-live-48978`, `FIREBASE_DATABASE_ID=(default)`, and `ALLOWED_ORIGINS=https://vox-live-48978.web.app,https://vox-live-48978.firebaseapp.com,https://preview.flutlab.io`.
+- Wrangler preview deployment failed initially because `[previews.vars]` was missing. The staging branch now includes those safe preview values and the generated tested `worker.js` entrypoint.
+- GitHub Worker bundle validation run 50128160728 completed successfully. Cloudflare preview deployment version `81b6f4e9` is Ready; its version-specific `/health` returned `success=true` and canonical Firebase project `vox-live-48978`.
+- That preview health response also reports `livekitConfigured=false`. The Preview Base still has no Firebase service-account or LiveKit secrets, so this proves preview routing/Worker startup only—not authenticated Firestore writes, LiveKit token generation, room audio, Family/Couple, or music streaming end-to-end.
+- Production Worker remains on the previously deployed production version. The staging bundle has not been promoted to production.
+
 ## Release acceptance gate
 
 Do not call the release complete until all of the following are verified:
