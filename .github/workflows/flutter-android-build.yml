@@ -142,7 +142,7 @@ jobs:
               exit 0
             fi
 
-            RETRY_PATTERN='Archive is not a ZIP archive|Error reading Zip content from a SeekableByteChannel|Failed to install.*NDK|InstallFailedException|Could not find org\\.jetbrains\\.kotlin:.*2\\.3\\.20|Could not resolve org\\.jetbrains\\.kotlin:.*2\\.3\\.20|Could not parse POM https://plugins\\.gradle\\.org/m2/org/jetbrains/kotlin/|Could not resolve all artifacts for configuration .classpath.'
+            RETRY_PATTERN='Archive is not a ZIP archive|Error reading Zip content from a SeekableByteChannel|Failed to install.*NDK|InstallFailedException|Could not find org.jetbrains.kotlin:.*2.3.20|Could not resolve org.jetbrains.kotlin:.*2.3.20|Could not parse POM https://plugins.gradle.org/m2/org/jetbrains/kotlin/|Could not resolve all artifacts for configuration .classpath.'
             if [ "$attempt" -eq 3 ] || ! grep -Eq "$RETRY_PATTERN" "apk-build-attempt-${attempt}.log"; then
               exit "$build_status"
             fi
