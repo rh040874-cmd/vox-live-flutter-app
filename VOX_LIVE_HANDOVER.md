@@ -63,3 +63,13 @@ GitHub changes do not appear in FlutLab automatically. Download and import the n
 - A debug APK is for testing only. No owner's Play Store release keystore is included; create/use the owner's secure release keystore before generating a Play Store AAB.
 - Do not deploy the Worker candidate or Firebase rules directly to live from a staging build. First test on a separate non-production Firebase/Worker environment, verify FlutLab preview CORS, room audio, uploads, Family/CP flows and billing, then use a separately reviewed production release.
 - No paid-plan upgrade or card entry was performed as part of this work. Check provider quotas and current plan limits before public launch.
+
+## Wallet history and latest verified build
+
+- The full-screen My Wallet page displays the live coin/diamond balances and the newest 30 entries from the user's server-authored `/users/{userId}/transactions` subcollection.
+- The Worker writes recharge, gift sent, lucky refund, VIP coin purchase and store purchase entries using `type`, `coinsAmount`, `diamondsAmount`, `description` and server timestamps. The history UI displays the available transaction types.
+- Firestore rules allow each user to read only their own transaction subcollection and deny all client-side transaction writes. The emulator regression test verifies owner-only reads and rejected forged writes.
+- Latest completed verification for Flutter revision `b87ef91259c3a139479d6024345aad3bed467e5b`: Android debug APK build SUCCESS, iOS no-signing configuration build SUCCESS, and the pre-build quality/security gate SUCCESS. Flutter analysis reported no issues; all 34 Flutter tests passed; Firestore and Storage Emulator suites passed.
+- Stable CI debug certificate SHA-1: `9a4183ad41a08589fe9f1714ce874ea0493e3c6b`. SHA-256: `e9b485860ff717fda70394953f4ec9a99027d85bb696921b726c869f654ed889`. The CI now restores a persistent debug keystore cache so the fingerprint stays stable across future builds.
+- The APK is a debug/testing build, not a Play Store release AAB. Register the SHA-1 in Firebase Console for Android app `com.voxlive.app`, download fresh `google-services.json`, then physically test Google Sign-In.
+- Latest verified workflow runs: [Flutter build](https://github.com/rh040874-cmd/vox-live-flutter-app/actions/runs/49892625857) and [quality/security gate](https://github.com/rh040874-cmd/vox-live-flutter-app/actions/runs/49892637371).
