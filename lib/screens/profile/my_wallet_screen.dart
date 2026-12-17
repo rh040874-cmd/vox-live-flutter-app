@@ -261,6 +261,7 @@ class MyWalletScreen extends StatelessWidget {
       'gift_sent' => 'Gift sent',
       'lucky_win' => 'Lucky reward',
       'vip_purchase' => 'VIP purchase',
+      'store_purchase' => 'Store purchase',
       _ => 'Wallet activity',
     };
     final icon = switch (type) {
@@ -268,6 +269,7 @@ class MyWalletScreen extends StatelessWidget {
       'gift_sent' => Icons.card_giftcard_rounded,
       'lucky_win' => Icons.casino_rounded,
       'vip_purchase' => Icons.workspace_premium_rounded,
+      'store_purchase' => Icons.shopping_bag_rounded,
       _ => Icons.receipt_long_rounded,
     };
     final amountColor = coinsAmount > 0 || diamondsAmount > 0
