@@ -1,29 +1,29 @@
-# VOX LIVE — Final Production Release Readiness (17 Dec 2026)
+# VOX LIVE — Final Production Release Readiness (18 Dec 2026)
 
 This file records the one-time owner-side credentials and approvals required to complete the production rollout. Do not place secret values in this repository, source code, issues, or chat.
 
 ## Already verified in GitHub
 
-- Flutter 3.50.3 Android debug APK build and iOS no-code-sign configuration build succeeded on 17 Dec 2026.
+- Flutter 3.50.3 Android debug APK build and iOS no-code-sign configuration build succeeded on 17 Dec 2026 (workflow run `50129186214`).
+- Complete Flutter source ZIP packaging and verification succeeded on 18 Dec 2026 (workflow run `50223832756`).
 - The Android debug APK certificate SHA-1 is `9a4183ad41a08589fe9f1714ce874ea0493e3c6b`.
 - The current canonical Firebase rules copies were tested in isolated Firestore and Storage emulators by workflow run 50124649089; the run succeeded.
 - The Worker staging candidate passes its Anti-Kick, PIN, seat-capacity, persistent-room, room music, Agency, Family and Couple bundle test groups in workflow run 50123471206.
 - The production Cloudflare Worker is still on the 5 Dec 2026 production deployment. Do not assume the staging-only endpoints are live.
 
-## Firebase rules deployment
+## Firebase rules deployment status (18 Dec 2026)
 
-The manual-only workflow is `.github/workflows/deploy-firebase-rules.yml`. It runs the current Firestore and Storage emulator tests again before deploying only those rules to `vox-live-48978`.
-
-Add a GitHub Actions secret named `FIREBASE_SERVICE_ACCOUNT_JSON` containing a Google Cloud service-account JSON key for project `vox-live-48978`. The service account must have the permissions required to deploy Firebase Firestore and Storage security rules. Never commit the JSON or paste it into chat.
-
-Run the workflow from `master` and select `deploy-to-vox-live-48978` only after reviewing the current rules. It is manual-only and does not deploy on push.
+- The current canonical Firestore rules passed isolated emulator tests in run `50124649089`.
+- The owner confirmed that the canonical Firestore Rules were manually published in Firebase Console on 18 Dec 2026. This is owner-reported completion; it has not been independently queried from the Firebase Console.
+- Firebase Storage rules are still pending because Storage access/billing is not enabled. Do not enable billing just for this checklist. When Storage becomes available, publish only the canonical `firebase/storage.rules` file from this repository. Do not publish the earlier stale `Pasted text.txt` rules.
+- The manual-only workflow `.github/workflows/deploy-firebase-rules.yml` remains available to run the emulator tests before a rules deployment. It requires a `FIREBASE_SERVICE_ACCOUNT_JSON` GitHub Actions secret with Firestore/Storage rules deployment permissions; never commit the JSON or paste it into chat.
 
 ## Cloudflare Worker staging environment
 
-The Cloudflare Production environment already has the existing Firebase and LiveKit secrets. The audited Previews Base environment was empty. Before real end-to-end tests, configure Previews Base with:
+The Cloudflare Production environment has Firebase and LiveKit secret entries, as confirmed by the owner's 18 Dec screenshot; secret values are encrypted and were not inspected. Preview Base has the non-secret routing variables but was previously audited without the Firebase service-account and LiveKit secrets. Do not copy production credentials into Preview while it points at the production Firebase project. First provision an isolated, non-production Firebase staging project, then configure Preview Base for that project and its dedicated service account. Before real end-to-end tests, configure Preview Base with:
 
 Plaintext variables:
-- `FIREBASE_PROJECT_ID=vox-live-48978`
+- `FIREBASE_PROJECT_ID=<isolated-staging-project-id>`
 - `FIREBASE_DATABASE_ID=(default)`
 - `ALLOWED_ORIGINS=https://vox-live-48978.web.app,https://vox-live-48978.firebaseapp.com,https://preview.flutlab.io`
 
@@ -73,7 +73,7 @@ Keep the upload keystore backed up securely by the app owner. Do not use the CI 
 
 ## Staging Worker preview verification (17 Dec 2026)
 
-- Cloudflare Preview Base has the three non-secret variables configured: `FIREBASE_PROJECT_ID=vox-live-48978`, `FIREBASE_DATABASE_ID=(default)`, and `ALLOWED_ORIGINS=https://vox-live-48978.web.app,https://vox-live-48978.firebaseapp.com,https://preview.flutlab.io`.
+- Cloudflare Preview Base has the three non-secret variables configured, but they currently reference production project `vox-live-48978`; this is suitable only for Worker health/routing checks and must be changed to an isolated staging Firebase project before authenticated integration tests.
 - Wrangler preview deployment failed initially because `[previews.vars]` was missing. The staging branch now includes those safe preview values and the generated tested `worker.js` entrypoint.
 - GitHub Worker bundle validation run 50128160728 completed successfully. Cloudflare preview deployment version `81b6f4e9` is Ready; its version-specific `/health` returned `success=true` and canonical Firebase project `vox-live-48978`.
 - That preview health response also reports `livekitConfigured=false`. The Preview Base still has no Firebase service-account or LiveKit secrets, so this proves preview routing/Worker startup only—not authenticated Firestore writes, LiveKit token generation, room audio, Family/Couple, or music streaming end-to-end.
@@ -83,7 +83,7 @@ Keep the upload keystore backed up securely by the app owner. Do not use the CI 
 
 Do not call the release complete until all of the following are verified:
 1. Previews Base Worker has the staging-only Firebase/LiveKit secrets and the candidate passes live authenticated room/Family/Couple/music tests against a non-production Firebase project.
-2. Current Firestore and Storage rules are deployed to the intended production Firebase project after emulator validation.
+2. Current canonical Firestore rules are published in production (owner-confirmed); Storage rules are published only after Storage becomes available and after emulator validation.
 3. Google Sign-In works on a physical Android device with the correct installed-build certificate registered.
 4. Play Console product catalogue and Publisher API service account are active; internal-test purchase verifies server-side and credits exactly the server catalogue amount.
 5. The production Worker candidate is reviewed and deployed separately after staging acceptance.
