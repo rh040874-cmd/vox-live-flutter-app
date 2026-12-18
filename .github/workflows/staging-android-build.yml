@@ -106,4 +106,5 @@ jobs:
             echo "- Firebase project: vox-live-staging"
             echo "- Android application ID: com.voxlive.app.staging"
             echo "- Worker: isolated Cloudflare Preview"
+            echo "- Production master remains unchanged"
           } >> "$GITHUB_STEP_SUMMARY"
