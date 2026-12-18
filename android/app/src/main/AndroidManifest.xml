@@ -11,7 +11,7 @@
     <uses-permission android:name="com.android.vending.BILLING"/>
 
     <application
-        android:label="VOX LIVE"
+        android:label="VOX LIVE Staging"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
