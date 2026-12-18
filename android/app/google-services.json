@@ -1,44 +1,26 @@
 {
   "project_info": {
-    "project_number": "890457654253",
-    "project_id": "vox-live-48978",
-    "storage_bucket": "vox-live-48978.firebasestorage.app"
+    "project_number": "64320567526",
+    "project_id": "vox-live-staging",
+    "storage_bucket": "vox-live-staging.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:890457654253:android:5cd6adbb8314e0e6ffdde4",
+        "mobilesdk_app_id": "1:64320567526:android:4227e5b0c3ce3fe3e2a327",
         "android_client_info": {
-          "package_name": "com.voxlive.app"
+          "package_name": "com.voxlive.app.staging"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "890457654253-7p4t3nek785bksp5btrscl0o1kmgppj2.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.voxlive.app",
-            "certificate_hash": "57cf4732d5ed0b9eed1f25fbad00238cda77ff80"
-          }
-        },
-        {
-          "client_id": "890457654253-fl4pcdhlb08kiu2l7k39rbblg1v6es09.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAvLsB04aIuoLxBpJNFLbrQ1PyllccuRNw"
+          "current_key": "AIzaSyANBhPvDV9s2YxFHCSEOCk5CQa21SBpZ6c"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "890457654253-fl4pcdhlb08kiu2l7k39rbblg1v6es09.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }
