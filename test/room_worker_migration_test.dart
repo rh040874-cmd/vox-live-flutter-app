@@ -9,7 +9,7 @@ void main() {
   group('VoxAppConfig Worker URL Configuration', () {
     test('normalizes trailing slash safely and validates scheme', () {
       expect(VoxAppConfig.roomApiTimeout, const Duration(seconds: 15));
-      expect(VoxAppConfig.firebaseProjectId, 'vox-live-48978');
+      expect(VoxAppConfig.firebaseProjectId, 'vox-live-staging');
       expect(VoxAppConfig.defaultVoiceRoomSeats, 10);
       expect(VoxAppConfig.maxVoiceRoomSeats, 20);
       expect(VoxAppConfig.supportedVoiceRoomSeatCounts, [10, 15, 20]);
