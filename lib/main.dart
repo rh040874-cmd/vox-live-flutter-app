@@ -20,15 +20,20 @@ void main() async {
       options: DefaultFirebaseOptions.currentPlatform,
     );
     debugPrint('================================================================');
-    debugPrint('[VOX LIVE Init] Firebase App Initialized: name="${app.name}"');
-    debugPrint('[VOX LIVE Init] Active Firebase.app().options.projectId: "${app.options.projectId}"');
-    debugPrint('[VOX LIVE Init] Active Firebase.app().options.authDomain: "${app.options.authDomain}"');
-    debugPrint('[VOX LIVE Init] Active FirebaseAuth.instance.app.options.projectId: "${FirebaseAuth.instance.app.options.projectId}"');
-    debugPrint('[VOX LIVE Init] Expected Target Project ID: "${VoxAppConfig.firebaseProjectId}"');
-    VoxAppConfig.validateProjectIdentity(app.options.projectId);
+    debugPrint('[VOX LIVE Staging Init] Firebase App Initialized: name="${app.name}"');
+    debugPrint('[VOX LIVE Staging Init] Active Firebase project: "${app.options.projectId}"');
+    debugPrint('[VOX LIVE Staging Init] Active Firebase auth domain: "${app.options.authDomain}"');
+    debugPrint('[VOX LIVE Staging Init] Active FirebaseAuth project: "${FirebaseAuth.instance.app.options.projectId}"');
+    debugPrint('[VOX LIVE Staging Init] Expected staging project: "${VoxAppConfig.firebaseProjectId}"');
+
+    if (!VoxAppConfig.validateProjectIdentity(app.options.projectId)) {
+      throw StateError(
+        'Firebase project mismatch. Staging app will not continue with another project.',
+      );
+    }
     debugPrint('================================================================');
   } catch (e) {
-    debugPrint('[VOX LIVE] Firebase initialization error: $e');
+    debugPrint('[VOX LIVE Staging] Firebase initialization error: $e');
     firebaseInitError = e.toString();
   }
 
@@ -48,8 +53,8 @@ void main() async {
   );
 }
 
-/// Fallback screen rendered safely if Firebase initialization encounters a missing
-/// project configuration or platform credentials error, preventing uncaught runtime crashes.
+/// Safely reports configuration errors without allowing the app to initialize
+/// against the production Firebase project.
 class FirebaseConfigErrorApp extends StatelessWidget {
   final String errorMessage;
 
@@ -58,7 +63,7 @@ class FirebaseConfigErrorApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'VOX LIVE - Configuration Error',
+      title: 'VOX LIVE Staging - Configuration Error',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark().copyWith(
         scaffoldBackgroundColor: const Color(0xFF0F0C20),
@@ -93,9 +98,9 @@ class FirebaseConfigErrorApp extends StatelessWidget {
                       style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 10),
-                    const Text(
-                      'Target Firebase Project: vox-live-48978',
-                      style: TextStyle(color: Color(0xFF00E5FF), fontSize: 12, fontWeight: FontWeight.w600),
+                    Text(
+                      'Target Firebase Project: ${VoxAppConfig.firebaseProjectId}',
+                      style: const TextStyle(color: Color(0xFF00E5FF), fontSize: 12, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 12),
                     Container(
@@ -138,23 +143,13 @@ class FirebaseConfigErrorApp extends StatelessWidget {
   }
 }
 
-/// ============================================================================
-/// VOX LIVE - Production-Grade Modular Flutter Application
-/// Complete mobile client matching the VOX LIVE web application:
-/// 1. Dark Violet Gradient Theme (#0F0C20 to #1A1235)
-/// 2. 4-Tab Navigation (Discover, Room, Message, Mine) with VoxNavigationController
-/// 3. Live Audio Voice Stage with 15 Armchair Seats & animated waves
-/// 4. Outfit Store with Frames, Vehicles & Owner Free Grant privilege engine
-/// 5. Lucky Gift Animations & Combo Effects (Lucky Wheel removed from initial launch)
-/// 6. Wallet Recharge Sheet with instant coins & diamond rewards
-/// ============================================================================
 class VoxLiveApp extends StatelessWidget {
   const VoxLiveApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'VOX LIVE',
+      title: 'VOX LIVE Staging',
       debugShowCheckedModeBanner: false,
       themeMode: ThemeMode.dark,
       theme: VoxTheme.darkTheme,
