@@ -25,7 +25,7 @@ The Cloudflare Production environment has Firebase and LiveKit secret entries, a
 Plaintext variables:
 - `FIREBASE_PROJECT_ID=<isolated-staging-project-id>`
 - `FIREBASE_DATABASE_ID=(default)`
-- `ALLOWED_ORIGINS=https://vox-live-48978.web.app,https://vox-live-48978.firebaseapp.com,https://preview.flutlab.io`
+- `ALLOWED_ORIGINS=https://<isolated-staging-project-id>.web.app,https://<isolated-staging-project-id>.firebaseapp.com,https://preview.flutlab.io`
 
 Encrypted secrets:
 - `FIREBASE_SERVICE_ACCOUNT_JSON`
