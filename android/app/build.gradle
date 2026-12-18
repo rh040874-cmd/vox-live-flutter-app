@@ -16,7 +16,6 @@ def flutterVersionCode = localProperties.getProperty('flutter.versionCode')
 if (flutterVersionCode == null) {
     flutterVersionCode = '1'
 }
-
 def flutterVersionName = localProperties.getProperty('flutter.versionName')
 if (flutterVersionName == null) {
     flutterVersionName = '1.0'
@@ -29,6 +28,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
+    // Keep namespace stable; Firebase uses the staging applicationId below.
     namespace = "com.voxlive.app"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
@@ -43,7 +43,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.voxlive.app"
+        applicationId "com.voxlive.app.staging"
         minSdk = 23
         targetSdk = 36
         versionCode = flutterVersionCode.toInteger()
@@ -64,7 +64,6 @@ android {
 
     buildTypes {
         release {
-            // Strict Play Store release security: Never silently fall back to debug signing
             if (keystorePropertiesFile.exists() && keystoreProperties['keyAlias']) {
                 signingConfig = signingConfigs.release
             } else {
