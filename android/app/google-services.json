@@ -12,7 +12,20 @@
           "package_name": "com.voxlive.app.staging"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "64320567526-7ueob3t1d8p3pr6ov9v6ijm524mtprd8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.voxlive.app.staging",
+            "certificate_hash": "9a4183ad41a08589fe9f1714ce874ea0493e3c6b"
+          }
+        },
+        {
+          "client_id": "64320567526-mk2epve6peia3psisec1oppadvbsnlg7.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyANBhPvDV9s2YxFHCSEOCk5CQa21SBpZ6c"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "64320567526-mk2epve6peia3psisec1oppadvbsnlg7.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
